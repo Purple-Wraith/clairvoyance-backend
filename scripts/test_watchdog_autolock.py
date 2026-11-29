@@ -70,8 +70,18 @@ class AutoLock(unittest.TestCase):
         legs = [q("CFB", "far", 200), q("NFL", "too close", 5)]                      # beyond 150 min / inside the 10-minute start margin
         h, left, _ = self.run_wd(legs)
         self.assertEqual(h.calls, [])
-        self.assertEqual(len(left), 2)
-        self.assertTrue(any("WATCHDOG" in s and "unlocked" in s for s in h.owner))
+        self.assertEqual([u["leg"] for u in left], ["too close"])                     # the far one is not due yet (the watchdog locks it from 150 min)
+        self.assertTrue(any("WATCHDOG: 1 " in s and "unlocked" in s for s in h.owner))
+
+    def test_a_leg_beyond_the_auto_lock_window_sends_nothing(self):
+        for minutes in (151, 184, 234):                                              # the real Nov 27 / 29 warnings
+            h, left, _ = self.run_wd([q("NFL", "early", minutes)])
+            self.assertEqual((left, h.owner, h.calls), ([], [], []), minutes)
+
+    def test_with_auto_lock_off_the_early_warning_stays(self):
+        h, left, _ = self.run_wd([q("NFL", "early", 200)], auto=False)               # nobody else will lock it: the owner needs the time
+        self.assertEqual([u["leg"] for u in left], ["early"])
+        self.assertTrue(any("unlocked" in s for s in h.owner))
 
     def test_partial_success_still_alerts_on_what_remained(self):
         legs = [q("CFB", "CFB A", 60), q("CFB", "CFB B", 70)]

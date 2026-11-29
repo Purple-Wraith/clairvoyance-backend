@@ -31,7 +31,7 @@ from __future__ import annotations
 import json
 import math
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -213,11 +213,14 @@ def health_items(doc: dict) -> tuple[list[str], list[str]]:
     return problems, notes
 
 
-def weekly_lines(doc: dict | None) -> list[str]:
-    """Short 'still watching' lines for the weekly digest (empty when nothing is in WATCH or the file is missing)."""
+def weekly_lines(doc: dict | None, today: str | None = None) -> list[str]:
+    """Short 'still watching' lines for the weekly digest (empty when nothing is in WATCH or the file is missing). A key that entered WATCH in the last 7 days is marked: the daily check no longer emails it."""
     if not doc or not doc.get("watch"):
         return []
-    return [f"{k}: stated {doc['keys'][k]['mean_p']:.0%}, won {doc['keys'][k]['win_rate']:.0%}, n={doc['keys'][k]['n']}, since {doc['keys'][k].get('since')}" for k in doc["watch"]]
+    day = datetime.strptime(today, "%Y-%m-%d") if today else datetime.utcnow()
+    cutoff = (day - timedelta(days=7)).strftime("%Y-%m-%d")
+    return [f"{k}: stated {doc['keys'][k]['mean_p']:.0%}, won {doc['keys'][k]['win_rate']:.0%}, n={doc['keys'][k]['n']}, since {doc['keys'][k].get('since')}"
+            + (" -- NEW this week" if str(doc['keys'][k].get('since') or "") >= cutoff else "") for k in doc["watch"]]
 
 
 # ── file / ledger plumbing ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

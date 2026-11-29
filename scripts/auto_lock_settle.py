@@ -5444,6 +5444,13 @@ def run_watchdog(page, live: bool, now=None, auto_lock: bool = False) -> list[di
             owed.append(u)
         else:
             log(f"  not alerted: [{u['sport']}] {u['game']} -- {u['leg']} ({u['why']}): {why_q}")
+    if live and auto_lock:
+        # Not due yet (owner 2026-11-29, "reduce notifications"): the watchdog locks these itself from AUTO_LOCK_WINDOW_MIN before kickoff, so a warning earlier asks for nothing (5 of the 8 watchdog
+        # emails Nov 25-29 were this, and every leg was later cleared). Still recorded as owed above, so a real miss is counted by the daily health check. With auto-lock off, the full watch window stays.
+        early = [u for u in owed if u["startMs"] and (u["startMs"] - now_ms) / 60000.0 > AUTO_LOCK_WINDOW_MIN]
+        for u in early:
+            log(f"  not alerted: [{u['sport']}] {u['game']} -- {u['leg']} ({u['why']}): not due, the watchdog locks it from {AUTO_LOCK_WINDOW_MIN} min before kickoff")
+        owed = [u for u in owed if not any(u is e for e in early)]
     if live and LEGS_PERSIST:
         # Quiet is not invisible: remember what happened to every unlocked leg (and clear the ones no longer unlocked) for the daily health check's count.  Written only when something changed.
         try:

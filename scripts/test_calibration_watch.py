@@ -249,13 +249,14 @@ class DailyHealthCheck(unittest.TestCase):
                 D._report = fake_report
                 calls["rc"] = 1                                                        # send failed
                 self.assertEqual(D.main(), 1)
-                self.assertEqual(len(calls["problems"]), 1)
-                self.assertIn("CALIBRATION WATCH (new): CFB:OU", calls["problems"][0])
+                self.assertEqual(calls["problems"], [])                                # owner 2026-11-29: a watch key never emails on its own
+                self.assertTrue(any("CALIBRATION WATCH (new): CFB:OU" in n for n in calls["notes"]))
                 doc = json.loads((root / "docs" / "calibration_watch.json").read_text())
                 self.assertIsNone(doc["keys"]["CFB:OU"]["notified"])                   # not stamped: will be retried
                 calls["rc"] = 0                                                        # send ok
                 self.assertEqual(D.main(), 0)
-                self.assertEqual(len(calls["problems"]), 1)                            # still new this pass (it was never notified)
+                self.assertEqual(calls["problems"], [])
+                self.assertTrue(any("(new): CFB:OU" in n for n in calls["notes"]))     # still labelled new this pass (it was never stamped)
                 doc = json.loads((root / "docs" / "calibration_watch.json").read_text())
                 self.assertIsNotNone(doc["keys"]["CFB:OU"]["notified"])                # stamped after the successful send
                 self.assertEqual(D.main(), 0)
@@ -354,6 +355,15 @@ class CommittedFile(unittest.TestCase):
         for f in ("auto_lock_settle.py", "lock_prep.py", "lineups.py", "settle_gate.py"):
             self.assertNotIn("calibration_watch", (ROOT / "scripts" / f).read_text(), f)
         self.assertNotIn("calibration_watch", (ROOT / "docs" / "app.html").read_text())
+
+
+class WeeklyLines(unittest.TestCase):
+    def test_a_key_that_entered_watch_this_week_is_marked_new(self):
+        entry = lambda since: {"mean_p": 0.7, "win_rate": 0.6, "n": 100, "since": since}
+        doc = {"watch": ["NHL:ML", "PL:ML"], "keys": {"NHL:ML": entry("2026-11-25"), "PL:ML": entry("2026-11-01")}}
+        lines = cw.weekly_lines(doc, today="2026-11-30")
+        self.assertTrue(lines[0].endswith("NEW this week"), lines)
+        self.assertNotIn("NEW", lines[1])
 
 
 if __name__ == "__main__":
