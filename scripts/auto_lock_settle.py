@@ -3184,6 +3184,7 @@ def build_qualifying(result: dict, only_sports: frozenset[str] | None = None, no
             if qualifies and not guard_ok:
                 game_skipped += 1
                 skipped_detail.append({"sport": sport, "game": f"{gl.get('awA')} @ {gl.get('hA')}", "leg": m.get("label"),
+                                       "hA": gl.get("hA"), "awA": gl.get("awA"), "side": m.get("side"),
                                        "startMs": parse_start_ms(gl.get("startMs")), "why": guard_reason,
                                        "prob": m.get("prob"), "tier": TIER_LABEL.get(tier_n, "?") if tier_n is not None else "?"})
                 continue
@@ -4598,7 +4599,7 @@ def run_lock(page, live: bool, only_sports: frozenset[str] | None = None, label:
     record_nba_totals_shadow(result, live, only_sports)
     rep = {"kind": f"early-{(label or 'all').lower()}", "label": label or "ALL", "dates": [datetime.now(MT).strftime("%Y-%m-%d")],
            "qualifying": len(qualifying), "new": 0, "already": 0, "failed": 0, "skipped": guard.get("skipped", 0),
-           "skippedDetail": guard.get("detail", []), "failedLabels": [], "games": analysis["games"],
+           "skippedDetail": prune_skipped(page, guard.get("detail", [])), "failedLabels": [], "games": analysis["games"],
            "started": analysis["started"], "upcoming": analysis["upcoming"], "nextStartMs": analysis["nextStartMs"],
            "noPrice": analysis["noPrice"], "live": live, "complete": False}
     PASS_REPORTS.append(rep)
@@ -4723,7 +4724,7 @@ def run_euro_early_lock(page, live: bool, send_email: bool = True) -> int:
         analysis = analyze_games(result, only_sports)
         rep = {"kind": f"euro-early-{product}", "label": label, "dates": [datetime.now(MT).strftime("%Y-%m-%d")],
                "qualifying": len(qualifying), "new": 0, "already": 0, "failed": 0, "skipped": guard.get("skipped", 0),
-               "skippedDetail": guard.get("detail", []), "failedLabels": [], "games": analysis["games"],
+               "skippedDetail": prune_skipped(page, guard.get("detail", [])), "failedLabels": [], "games": analysis["games"],
                "started": analysis["started"], "upcoming": analysis["upcoming"], "nextStartMs": analysis["nextStartMs"],
                "noPrice": analysis["noPrice"], "live": live, "complete": False}
         PASS_REPORTS.append(rep)
@@ -4839,7 +4840,7 @@ def _run_rolling_pass(page, live: bool, send_email: bool, to: list[str] | None, 
     for q in qualifying:
         log(f"  [{q['sport']}] {q['label']} ({TIER_LABEL.get(q['tierN'], '?')}) -> pick date {q.get('lockDate')}")
     rep = {"kind": kind, "label": label, "dates": dates, "qualifying": len(qualifying), "new": 0, "already": 0, "failed": 0,
-           "skipped": guard.get("skipped", 0), "skippedDetail": guard.get("detail", []), "failedLabels": [],
+           "skipped": guard.get("skipped", 0), "skippedDetail": prune_skipped(page, guard.get("detail", [])), "failedLabels": [],
            "games": analysis["games"], "started": analysis["started"], "upcoming": analysis["upcoming"],
            "nextStartMs": analysis["nextStartMs"], "noPrice": analysis["noPrice"], "live": live, "complete": False}
     PASS_REPORTS.append(rep)
@@ -5025,7 +5026,7 @@ def run_lock_segmented(page, live: bool, send_email: bool = True, only_new: bool
     seg_analysis = analyze_games(result)
     seg_rep = {"kind": "main", "label": "ALL PRODUCTS", "dates": [datetime.now(MT).strftime("%Y-%m-%d")],
                "qualifying": len(all_qualifying_raw), "new": 0, "already": 0, "failed": 0,
-               "skipped": seg_guard.get("skipped", 0), "skippedDetail": seg_guard.get("detail", []), "failedLabels": [],
+               "skipped": seg_guard.get("skipped", 0), "skippedDetail": prune_skipped(page, seg_guard.get("detail", [])), "failedLabels": [],
                "games": seg_analysis["games"], "started": seg_analysis["started"], "upcoming": seg_analysis["upcoming"],
                "nextStartMs": seg_analysis["nextStartMs"], "noPrice": seg_analysis["noPrice"], "live": live, "complete": False}
     PASS_REPORTS.append(seg_rep)
@@ -5279,6 +5280,43 @@ def leg_locked_in_ledger(page, q: dict, date_key: str | None) -> bool:
 # The sports the MAIN lock pass (run_lock_segmented) is the authority for: every product sport that the rolling CFB / soccer / European-hockey runners do not own.
 MAIN_PASS_SPORTS = frozenset(set().union(*PRODUCT_SPORTS.values()) - {"CFB"} - set(EURO_SOCCER_SPORTS) - set(EARLY_HOCKEY_SPORTS))
 AUTO_LOCK_WINDOW_MIN = 150  # the watchdog only locks a leg itself when its game starts within this many minutes (the regular passes had every earlier chance)
+
+
+def game_has_pick(page, q: dict, date_key: str | None) -> bool:
+    """Read-only: is ANY pick on this game (this Mountain date) in the loaded ledger?"""
+    return bool(page.evaluate(
+        """
+        ({ hA, awA, dateKey }) => {
+          const key = dateKey || today();
+          return !!getP().find(x => x.date === key && x.hA === hA && x.awA === awA);
+        }
+        """,
+        {"hA": q["hA"], "awA": q["awA"], "dateKey": date_key},
+    ))
+
+
+def prune_skipped(page, detail: list[dict]) -> list[dict]:
+    """The legs the owner is told were "not locked before kickoff". The start guard records every qualifying leg of a started / imminent game WITHOUT looking at the ledger, so a pass that GitHub ran
+    hours late listed picks the evening-before pass had long locked (2026-11-29: 113 of 118 such games since Nov 15; 23 alert-sending runs). Dropped: a leg whose market is already locked, and a leg
+    that appeared on an already-STARTED game that has picks (the passes graded it before the start; what qualifies now comes from in-play prices). A ledger that cannot be read keeps the leg."""
+    kept: list[dict] = []
+    for d in detail or []:
+        q = {**d, "label": d.get("leg")}
+        date_key = mt_date_of_ms(d.get("startMs"))
+        try:
+            if leg_locked_in_ledger(page, q, date_key):
+                why = "already locked"
+            elif str(d.get("why") or "").startswith("game already started") and game_has_pick(page, q, date_key):
+                why = "the game already has picks; this leg only qualified once play had started"
+            else:
+                kept.append(d)
+                continue
+        except Exception as exc:
+            log(f"  could not check the ledger for a skipped leg ({type(exc).__name__}) -- keeping it in the alert")
+            kept.append(d)
+            continue
+        log(f"  not alerted: [{d.get('sport')}] {d.get('game')} -- {d.get('leg')}: {why}")
+    return kept
 
 
 def _auto_lock_group(sport: str) -> str:
