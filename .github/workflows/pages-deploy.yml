@@ -56,7 +56,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -138,12 +138,24 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         if: steps.check.outputs.skip != 'true' || steps.kick.outputs.skip == 'false'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      # 2026-11-29: about 1 deploy in 15 failed with "No artifacts named github-pages were found" seconds after the upload succeeded (GitHub's artifact list lagging). Wait, then try once more;
+      # a second failure still fails the run.
+      - name: Wait before retrying the deploy
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+
+      - name: Deploy to GitHub Pages (second try)
+        id: retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
       - name: Warm the CDN with the files a launch fetches first
         # A deploy purges GitHub Pages' cache, and a COLD large file is slow to come back (measured 2026-10-20: app.html 34 s, data.json 4 s; cached 0.4 s), so the first home-screen launch after
         # every deploy could look dead. Fetch the plain URLs and the current cache-bucket URLs the app asks for (see _cb() in docs/app.html) once, right after the deploy. Best effort only.
-        if: steps.deployment.outcome == 'success'
+        if: steps.deployment.outcome == 'success' || steps.retry.outcome == 'success'
         continue-on-error: true
         run: |
           base=https://purple-wraith.github.io/clairvoyance-backend

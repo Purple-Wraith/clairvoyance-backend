@@ -187,16 +187,21 @@ class FileFreshness(unittest.TestCase):
         res = H.check_data_freshness(d, NOW, [("big.json", "Big", "generated_at", 20, 36)])
         self.assertEqual(res[0][0], "alert")
 
+    def test_live_feed_is_never_an_alert_and_a_dead_tracker_still_is_watched(self):
+        # owner 2026-11-29: the file is only the app's fallback; a stale stamp must not email, a tracker with no success in 26h still does
+        self.assertIn(("live-tracker.yml", "Live tracker (live_data.json)", 26, 3), H.REFRESH_MONITORED)
+
     def test_live_feed_uses_tight_limits_only_when_games_are_live(self):
         live = [("live_data.json", "Live", "ts", 1.5, 4)]
         d = self.docs({"live_data.json": {"ts": iso(5), "hasLiveGames": True}})
-        self.assertEqual(H.check_data_freshness(d, NOW, live)[0][0], "alert")
+        self.assertEqual(H.check_data_freshness(d, NOW, live)[0][0], "note")
+        self.assertIn("STALE", H.check_data_freshness(d, NOW, live)[0][1])
         d = self.docs({"live_data.json": {"ts": iso(2), "hasLiveGames": True}})
         self.assertEqual(H.check_data_freshness(d, NOW, live)[0][0], "note")
         d = self.docs({"live_data.json": {"ts": iso(5), "hasLiveGames": False}})        # idle feed: only a 14h/26h deadman
         self.assertEqual(H.check_data_freshness(d, NOW, live), [])
         d = self.docs({"live_data.json": {"ts": iso(30), "hasLiveGames": False}})
-        self.assertEqual(H.check_data_freshness(d, NOW, live)[0][0], "alert")
+        self.assertEqual(H.check_data_freshness(d, NOW, live)[0][0], "note")
 
     def test_live_feed_skipped_while_the_tracker_cron_is_idle(self):
         idle = NOW.replace(hour=8)

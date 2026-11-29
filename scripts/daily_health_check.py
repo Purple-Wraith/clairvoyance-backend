@@ -304,8 +304,8 @@ REFRESH_MONITORED = [
     ("cfb-refresh.yml", "CFB stats + rankings", 36, 1),
     ("cfb-roster-monthly.yml", "CFB rosters (monthly)", 35 * 24, 1),
     ("nfl-weekly-refresh.yml", "NFL weekly refresh (stats, standings, players; roster every 2 weeks)", 9 * 24, 1),
-    # Runs every 30 min 12:00-05:00 UTC only (7h nightly gap + delay) and flakes are cheap there: alert on 3 in a row.
-    ("live-tracker.yml", "Live tracker (live_data.json)", 14, 3),
+    # Scheduled every 30 min 12:00-05:00 UTC, but GitHub really starts it 2-3 times a day with gaps of 13h+ (observed Nov 2026): alert on no success in 26h, or 3 failures in a row.
+    ("live-tracker.yml", "Live tracker (live_data.json)", 26, 3),
 ]
 
 # (docs file, label, stamp key, warn hours, stale hours).  data.json / schedules / euro hockey = the app header line's _FRESH_SRC
@@ -412,7 +412,8 @@ def check_data_freshness(docs_dir: Path | None = None, now: datetime | None = No
                 warn_h, stale_h = LIVE_IDLE_WARN_H, LIVE_IDLE_STALE_H
         age_h = (now - stamp).total_seconds() / 3600
         if age_h >= stale_h:
-            out.append(("alert", f"{label}: STALE -- {fname} stamp is {_fmt_age(age_h)} old (stale at {_fmt_age(stale_h)})" + run_link(WORKFLOW_FOR_FILE.get(fname))))
+            # live_data.json is only the app's fallback (scores come from the in-browser ESPN layer) and GitHub runs the tracker 2-3 times a day, so an old stamp is a note; a dead tracker still alerts through MONITORED
+            out.append(("note" if fname == "live_data.json" else "alert", f"{label}: STALE -- {fname} stamp is {_fmt_age(age_h)} old (stale at {_fmt_age(stale_h)})" + run_link(WORKFLOW_FOR_FILE.get(fname))))
         elif age_h >= warn_h:
             out.append(("note", f"{label}: aging -- {fname} stamp is {_fmt_age(age_h)} old (warn at {_fmt_age(warn_h)})" + run_link(WORKFLOW_FOR_FILE.get(fname))))
     return out
@@ -712,14 +713,13 @@ def main() -> int:
     except Exception as exc:
         notes.append(f"NBA props milestone check crashed ({exc})")
 
-    # Calibration WATCH (alert-only, never blocks a lock -- see scripts/calibration_watch.py): recompute docs/calibration_watch.json, email the owner ONLY about keys that are NEW in WATCH
-    # (through the same once-per-day deduped _report below), list the already-known ones as notes. The workflow's publish step commits the JSON.
+    # Calibration WATCH (alert-only, never blocks a lock -- see scripts/calibration_watch.py): recompute docs/calibration_watch.json. It never sends this email on its own (owner 2026-11-29: it was
+    # 6 of the 10 health emails in 12 days); the Monday weekly digest lists every key in WATCH and marks the week's new ones. The workflow's publish step commits the JSON.
     watch_new: list[str] = []
     try:
         import calibration_watch
         _doc, w_problems, w_notes, watch_new = calibration_watch.update_watch(ROOT)
-        problems += w_problems
-        notes += w_notes
+        notes += w_problems + w_notes
         print(f"calibration watch: {len(_doc['watch'])} key(s) in WATCH ({len(watch_new)} new, {len(_doc['watch']) - len(watch_new)} already known)")
     except Exception as exc:  # fail-open: a broken watch must never hide or delay the real health alerts
         notes.append(f"calibration watch crashed ({exc})")
@@ -727,7 +727,7 @@ def main() -> int:
 
     rc = _report(problems, notes)
     if watch_new and rc == 0:
-        # the alert went out (or was already emailed today): stamp the keys so tomorrow's pass does not repeat them. A failed send (rc != 0) leaves them un-notified -> retried.
+        # logged (and listed under "also watching" if an email went out): stamp the keys so the "(new)" label shows once. A failed alert send (rc != 0) leaves them un-stamped.
         try:
             calibration_watch.mark_notified(watch_new, datetime.now(ZoneInfo("America/Denver")).strftime("%Y-%m-%d"), ROOT / "docs" / "calibration_watch.json")
         except Exception as exc:
