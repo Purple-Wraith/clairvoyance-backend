@@ -98,8 +98,8 @@ jobs:
       - name: Install dependencies
         if: ${{ steps.gate.outputs.near == '1' }}
         run: |
-          pip install -q playwright requests beautifulsoup4 lxml
-          for i in 1 2 3; do playwright install --with-deps chromium && break; echo "Playwright install attempt $i failed -- retrying in 20s..."; sleep 20; done
+          pip install -q --prefer-binary playwright requests beautifulsoup4 lxml
+          bash scripts/ci_install_browser.sh
 
       - name: Refresh hockey + NHL odds (fail-open, local only)
         # Evaluate against fresh prices, like the lock passes do. --no-push: the watchdog never commits odds data.
