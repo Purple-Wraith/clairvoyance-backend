@@ -29,7 +29,9 @@ class Base(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.events, self.subs = self.tmp / "events.json", self.tmp / "subs.json"
         self.subs.write_text(json.dumps({p: [] for p in S.PRODUCTS}))
-        self.patches = [mock.patch.object(S, "EVENTS_FILE", self.events), mock.patch.object(S, "SUBSCRIBERS_FILE", self.subs)]
+        self.legacy_file = self.tmp / "legacy_pricing.json"
+        self.legacy_file.write_text(json.dumps({"emails": []}))
+        self.patches = [mock.patch.object(S, "EVENTS_FILE", self.events), mock.patch.object(S, "SUBSCRIBERS_FILE", self.subs), mock.patch.object(S, "LEGACY_PRICING_FILE", self.legacy_file)]
         for p in self.patches:
             p.start()
         self.addCleanup(lambda: [p.stop() for p in self.patches])
@@ -37,6 +39,8 @@ class Base(unittest.TestCase):
     def log(self, *evs):
         rows = [{"ts": ts.isoformat(), "action": action, "product": product, "email": email, **({"promo": True} if promo else {})} for ts, action, product, email, promo in evs]
         self.events.write_text(json.dumps(rows))
+        # everyone who paid before the Dec 1 repricing is on the keep-the-old-price list, as the owner's list is (so the Nov-Dec mechanics below keep their numbers); free months and later payers are not
+        self.legacy_file.write_text(json.dumps({"emails": sorted({email for ts, action, product, email, promo in evs if action in ("add", "renew") and not promo and ts < S.PRICING_CHANGED_AT})}))
         return rows
 
     def ledger(self):
@@ -60,7 +64,33 @@ class Amounts(Base):
         # 2nd sport on the old ladder: $30 - $20 = $10; the 3rd after the Nov 3 repricing: $50 - $35 = $15 (both earlier lists are still running on Nov 4)
         self.assertEqual([x["amount"] for x in self.ledger()], [20, 10, 15])
         self.assertEqual(S.pricing_at(at(2026, 11, 2, 12)), S.PRICING_BY_COUNT_BEFORE_20261103)
-        self.assertEqual(S.pricing_at(at(2026, 11, 3, 8)), S.PRICING_BY_COUNT)
+        self.assertEqual(S.pricing_at(at(2026, 11, 3, 8)), S.PRICING_BY_COUNT_BEFORE_20261201)
+
+    def test_a_new_customer_after_the_dec_1_repricing_pays_the_new_ladder(self):
+        self.log((at(2026, 12, 3), "add", "nfl", "new@x.com", False), (at(2026, 12, 10), "add", "nba", "new@x.com", False))
+        a, b = self.ledger()
+        self.assertEqual((a["amount"], b["amount"]), (30, 15))                 # $30 first sport, then $45 - $30 for the second
+        self.assertEqual(S.pricing_at(at(2026, 12, 3), "new@x.com"), S.PRICING_BY_COUNT)
+        self.assertEqual(S.ladder_for(None), S.PRICING_BY_COUNT)
+
+    def legacy(self, *emails):
+        f = Path(tempfile.mkdtemp()) / "legacy_pricing.json"
+        f.write_text(json.dumps({"emails": list(emails)}))
+        return mock.patch.object(S, "LEGACY_PRICING_FILE", f)
+
+    def test_someone_on_the_keep_the_old_price_list_keeps_it_on_renewal_and_add_ons(self):
+        self.log((at(2026, 11, 10), "add", "nfl", "old@x.com", False), (at(2026, 12, 8), "renew", "nfl", "old@x.com", False), (at(2026, 12, 9), "add", "nba", "old@x.com", False))
+        with self.legacy("Old@x.com"):
+            self.assertEqual([x["amount"] for x in self.ledger()], [20, 20, 15])       # old ladder: $20 renewal, $35 - $20 add-on
+            self.assertIn("old@x.com", S.grandfathered_emails())
+            self.assertEqual(S.pricing_at(at(2026, 12, 20), "OLD@x.com"), S.PRICING_BY_COUNT_BEFORE_20261201)     # case-insensitive
+            self.assertEqual(S.pricing_at(at(2026, 12, 20), "someone-else@x.com"), S.PRICING_BY_COUNT)
+
+    def test_nobody_is_grandfathered_by_history_alone_or_when_the_file_is_missing(self):
+        self.log((at(2026, 11, 20), "add", "nfl", "paid@x.com", False), (at(2026, 12, 12), "renew", "nfl", "paid@x.com", False))
+        with mock.patch.object(S, "LEGACY_PRICING_FILE", Path(tempfile.mkdtemp()) / "nope.json"):
+            self.assertEqual(S.grandfathered_emails(), frozenset())
+            self.assertEqual([x["amount"] for x in self.ledger()], [20, 30])          # the Nov payment is on its own day's ladder; the Dec renewal is not on the list: new ladder
 
     def test_renewing_both_sports_at_once_is_one_thirty_five_payment_not_two(self):
         self.log((at(2026, 11, 10), "add", "nfl", "a@x.com", False), (at(2026, 11, 10, 12, 1), "add", "nba", "a@x.com", False),

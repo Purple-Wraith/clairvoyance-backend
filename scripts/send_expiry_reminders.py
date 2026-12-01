@@ -32,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from datetime import datetime  # noqa: E402
 import _subscribers  # noqa: E402
 from _subscribers import (subscribers_needing_reminder, mark_reminder_sent, subscribers_needing_ended_notice, mark_ended_sent,  # noqa: E402
-                          PRICING_BY_COUNT, EMAIL_BANNER_URL, fmt_mt_date)
+                          PRICING_BY_COUNT, ladder_for, EMAIL_BANNER_URL, fmt_mt_date)
 from auto_lock_settle import PRODUCT_LABEL  # noqa: E402
 from _gmail_email import send_email, EMAIL_WRAP_OPEN, EMAIL_WRAP_CLOSE_SUBSCRIBER  # noqa: E402
 
@@ -88,14 +88,16 @@ def _build_email(products_and_days: list[tuple[str, int]], expires: dict[str, st
     return subject, body
 
 
-def _price_line() -> str:
-    """The standard price in words, from the live ladder (so a repricing never leaves this email stale): $20 for one sport, +$15 for each extra."""
-    one = PRICING_BY_COUNT[1]
-    extra = PRICING_BY_COUNT[2] - PRICING_BY_COUNT[1]
-    return f"${one} for 30 days of one sport, plus ${extra} for each extra sport (${PRICING_BY_COUNT[2]} for two, ${PRICING_BY_COUNT[3]} for three)"
+def _price_line(email: str | None = None) -> str:
+    """The standard price in words, from the live ladder (so a repricing never leaves this email stale): $30 for one sport, +$15 for each extra.  A person who had paid before the 2026-12-01
+    repricing is quoted their own, original ladder."""
+    ladder = ladder_for(email)
+    one = ladder[1]
+    extra = ladder[2] - ladder[1]
+    return f"${one} for 30 days of one sport, plus ${extra} for each extra sport (${ladder[2]} for two, ${ladder[3]} for three)"
 
 
-def _build_ended_email(rows: list[dict]) -> tuple[str, str]:
+def _build_ended_email(rows: list[dict], email: str | None = None) -> tuple[str, str]:
     """(subject, html) for ONE subscriber whose window(s) just ended.  rows: [{product, ended (ISO), promo}].  A free month says so and gives the price;
     a paid one points to the usual renewal.  Closes through EMAIL_WRAP_CLOSE_SUBSCRIBER like every subscriber email."""
     rows = sorted(rows, key=lambda r: r["ended"])
@@ -117,7 +119,7 @@ def _build_ended_email(rows: list[dict]) -> tuple[str, str]:
         for r in rows)
     paras = [f'You will not get {names[0] if len(rows) == 1 else "those"} picks in your daily emails from here on.']
     if any_promo:
-        paras.append(f'If you liked the picks and want to keep them coming, a subscription is {_price_line()}. '
+        paras.append(f'If you liked the picks and want to keep them coming, a subscription is {_price_line(email)}. '
                      f'Reply to this email or Venmo that amount and we will turn it back on. Access runs 30 days from the day we record your payment.')
     if not all_promo:
         paras.append('To pick it back up, reply to this email or Venmo the usual amount. Renewal gives you 30 days from the day we record your payment.')
@@ -175,7 +177,7 @@ def _send_ended_notices(dry_run: bool, ended: list[dict]) -> int:
         by_email.setdefault(row["email"], []).append(row)
     failures = 0
     for email, rows in by_email.items():
-        subject, body = _build_ended_email(rows)
+        subject, body = _build_ended_email(rows, email)
         if dry_run:
             print(f"[DRY RUN] would email {email}: {subject}")
             continue

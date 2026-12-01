@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+import ad_coverage as ac
 import ad_perf
 
 
@@ -54,9 +55,9 @@ Assets: `ClairvoyanceRedditAd_carbon` (.png/.mp4) = {mn} + all-time hero. `Clair
 |---|---|---|---|---|
 | 1 | Reddit Ad | {ad_perf.fmt_pct(m)} in {mn}. {ad_perf.fmt_pct(a)} all-time. Every pick published and graded. | {a['w']:,} wins, {a['l']:,} losses, nothing deleted. 12 leagues across football, basketball, hockey and soccer. See the full record. | View track record |
 | 2 | League Scorecard | Every league, every record — including the weak ones. | {top3} in {mn}. {worst_n} {ad_perf.fmt_pct(worst['month'])} — we publish that too. | See the scorecard |
-| 3 | Reddit Ad (alt headline) | A public track record, not a promise. | Mathematical models, graded picks, game lines on 12 leagues. Starting at $20 for 30 days. | Learn more |
+| 3 | Reddit Ad (alt headline) | A public track record, not a promise. | Mathematical models, graded picks, game lines on 12 leagues. Starting at ${ac.PRICE_FROM} for 30 days. | Learn more |
 
-Destination: clairvoyanceengine.info. Pricing if asked: $20 / $35 / $50 / $65 / $80 for 1–5 sports, 30-day access.
+Destination: clairvoyanceengine.info. Pricing if asked: {' / '.join('$' + str(v) for v in ac.PRICING_BY_COUNT.values())} for 1–5 sports, 30-day access.
 
 ## B. Organic posts (value-first)
 
@@ -79,7 +80,7 @@ Destination: clairvoyanceengine.info. Pricing if asked: $20 / $35 / $50 / $65 / 
 
 - **"Cherry-picked?"** → `Every locked pick is graded and published, losses included. Full league table: [scorecard].`
 - **"What are the units / ROI?"** → `We quote records and win % only. Some soccer moneylines and early euro-hockey spreads were priced at placeholder odds, so unit totals aren't comparable with real-market units.`
-- **"Are you selling picks?"** → answer plainly if asked: 30-day access from $20; don't volunteer it in a sub that bans promotion.
+- **"Are you selling picks?"** → answer plainly if asked: 30-day access from ${ac.PRICE_FROM}; don't volunteer it in a sub that bans promotion.
 
 ## D. Posting order (MT)
 

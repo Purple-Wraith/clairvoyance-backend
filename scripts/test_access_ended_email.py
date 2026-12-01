@@ -87,7 +87,7 @@ class Copy(unittest.TestCase):
         subj, body = R._build_ended_email([{"product": "nfl", "ended": "2026-11-25T02:22:00+00:00", "promo": True}])
         self.assertIn("free month of", subj); self.assertIn("has ended", subj)
         self.assertIn("Your free month of", body); self.assertIn("November 24, 2026", body)     # 02:22 UTC on the 25th is still the 24th in Mountain time
-        self.assertIn(R._price_line(), body); self.assertIn("$20 for 30 days of one sport, plus $15 for each extra sport", body)
+        self.assertIn(R._price_line(), body); self.assertIn("$30 for 30 days of one sport, plus $15 for each extra sport", body)
         self.assertIn("Thanks for trying Clairvoyance", body); self.assertIn("want to stop these emails", body)
         self.assertNotIn("usual amount", body)
 
@@ -109,8 +109,15 @@ class Copy(unittest.TestCase):
         self.assertIn("free months have ended", R._build_ended_email(rows)[0])
 
     def test_the_price_follows_the_ladder(self):
-        with mock.patch.object(R, "PRICING_BY_COUNT", {1: 25, 2: 45, 3: 65, 4: 85, 5: 105}):
+        with mock.patch.object(R, "ladder_for", lambda email=None: {1: 25, 2: 45, 3: 65, 4: 85, 5: 105}):
             self.assertIn("$25 for 30 days of one sport, plus $20 for each extra sport ($45 for two, $65 for three)", R._price_line())
+
+    def test_a_new_person_is_quoted_the_new_ladder_and_an_earlier_customer_their_own(self):
+        import _subscribers as S
+        self.assertIn("$30 for 30 days of one sport, plus $15 for each extra sport ($45 for two, $60 for three)", R._price_line())
+        with mock.patch.object(S, "grandfathered_emails", lambda: frozenset({"old@x.com"})):
+            self.assertIn("$20 for 30 days of one sport, plus $15 for each extra sport ($35 for two, $50 for three)", R._price_line("Old@x.com"))
+            self.assertIn("$30 for 30 days", R._price_line("new@x.com"))
 
 
 class Runner(unittest.TestCase):
