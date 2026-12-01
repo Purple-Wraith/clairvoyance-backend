@@ -10,6 +10,9 @@ Records and win % only -- units are deliberately not advertised (soccer moneylin
 priced at placeholder odds, so unit figures are not comparable with real-market units).
 scripts/test_ad_perf.py pins this module: leagues add up to the overall tiles, every covered league is present, and
 nothing outside ad_coverage.ALL_LEAGUES can appear.
+
+Start of a month (2026-12-01: every card read 0-0 and the copy pack crashed): until some league has MIN_MONTH_PICKS graded picks in the new month, the
+month column is LAST month's final record, labeled with that month's name.
 """
 from __future__ import annotations
 
@@ -31,6 +34,17 @@ _LABEL_TO_NAME = {"NFL": "NFL", "CFB": "CFB", "NBA": "NBA", "NHL": "NHL", "SHL":
 BLOCKS = tuple((product.upper() if product in ("nfl", "cfb", "nba") else product.capitalize(), leagues) for product, leagues in ac.LEAGUES_BY_PRODUCT.items())
 
 
+# graded picks one league needs before the new month is quoted; also the bar gen_reddit_pack uses to name a best / worst league
+MIN_MONTH_PICKS = 20
+
+
+def month_source(sp: dict) -> str:
+    """Which sport_performance.json period fills the month column: 'thisMonth', or 'lastMonth' while the new month is still too thin to quote."""
+    if any(int(r["n"]) >= MIN_MONTH_PICKS for r in sp["thisMonth"]["leagues"]) or not (sp.get("lastMonth") or {}).get("leagues"):
+        return "thisMonth"
+    return "lastMonth"
+
+
 def _rec(w: int, l: int, n: int | None = None) -> dict:
     """pct = wins / ALL settled picks (pushes count as not-wins), the landing page's own definition; a push is shown as a third record number."""
     n = w + l if n is None else n
@@ -46,7 +60,9 @@ def load(sport_json: Path = SPORT_JSON, engine_json: Path = ENGINE_JSON) -> dict
     sp = json.loads(Path(sport_json).read_text())
     eng = json.loads(Path(engine_json).read_text())
     leagues: dict[str, dict] = {}
-    for key, out in (("thisMonth", "month"), ("allTime", "all")):
+    src = month_source(sp)
+    tile = {"thisMonth": "THIS_MONTH", "lastMonth": "LAST_MONTH"}[src]
+    for key, out in ((src, "month"), ("allTime", "all")):
         for row in sp[key]["leagues"]:
             name = _LABEL_TO_NAME.get(row["lbl"])
             if name is None:
@@ -58,10 +74,10 @@ def load(sport_json: Path = SPORT_JSON, engine_json: Path = ENGINE_JSON) -> dict
         slot.setdefault("month", _rec(0, 0, 0))
         slot.setdefault("all", _rec(0, 0, 0))
     periods = {p["key"]: p for p in eng["periods"]}
-    overall = {"month": _rec(int(periods["THIS_MONTH"]["w"]), int(periods["THIS_MONTH"]["l"]), int(periods["THIS_MONTH"]["n"])),
+    overall = {"month": _rec(int(periods[tile]["w"]), int(periods[tile]["l"]), int(periods[tile]["n"])),
                "all": _rec(int(periods["ALL_TIME"]["w"]), int(periods["ALL_TIME"]["l"]), int(periods["ALL_TIME"]["n"]))}
-    return {"generated_at": sp["generated_at"], "month_label": sp["thisMonth"]["label"], "leagues": leagues, "overall": overall,
-            "month_name": _month_name(sp["thisMonth"]["label"])}
+    return {"generated_at": sp["generated_at"], "month_source": src, "month_label": sp[src]["label"], "leagues": leagues, "overall": overall,
+            "month_name": _month_name(sp[src]["label"])}
 
 
 def _month_name(label: str) -> str:

@@ -22,7 +22,7 @@ def render(d: dict) -> str:
     rows = ad_perf.sport_rows(d)
     lg = sorted(d["leagues"].items(), key=lambda kv: -(kv[1]["month"]["pct"] or 0))
     top3 = ", ".join(f"{n} {ad_perf.fmt_pct(v['month'])}" for n, v in lg[:3])
-    ranked = [(n, v) for n, v in lg if v["month"]["n"] >= 20]
+    ranked = [(n, v) for n, v in lg if v["month"]["n"] >= ad_perf.MIN_MONTH_PICKS]
     worst_n, worst = ranked[-1]
     best_n, best = ranked[0]
     table = "\n".join(
@@ -53,7 +53,7 @@ Assets: `ClairvoyanceRedditAd_carbon` (.png/.mp4) = {mn} + all-time hero. `Clair
 | # | Asset | Headline | Body | CTA |
 |---|---|---|---|---|
 | 1 | Reddit Ad | {ad_perf.fmt_pct(m)} in {mn}. {ad_perf.fmt_pct(a)} all-time. Every pick published and graded. | {a['w']:,} wins, {a['l']:,} losses, nothing deleted. 12 leagues across football, basketball, hockey and soccer. See the full record. | View track record |
-| 2 | League Scorecard | Every league, every record — including the weak ones. | {top3} this month. {worst_n} {ad_perf.fmt_pct(worst['month'])} — we publish that too. | See the scorecard |
+| 2 | League Scorecard | Every league, every record — including the weak ones. | {top3} in {mn}. {worst_n} {ad_perf.fmt_pct(worst['month'])} — we publish that too. | See the scorecard |
 | 3 | Reddit Ad (alt headline) | A public track record, not a promise. | Mathematical models, graded picks, game lines on 12 leagues. Starting at $20 for 30 days. | Learn more |
 
 Destination: clairvoyanceengine.info. Pricing if asked: $20 / $35 / $50 / $65 / $80 for 1–5 sports, 30-day access.
@@ -62,7 +62,7 @@ Destination: clairvoyanceengine.info. Pricing if asked: $20 / $35 / $50 / $65 / 
 
 **1. The scorecard (transparency)**
 - Title: `We publish every pick we make. Here's {mn}, league by league — worst one included.`
-- Body: `Engine record this month: {_r(m)} ({ad_perf.fmt_pct(m)}). All-time {_r(a)} ({ad_perf.fmt_pct(a)}). {best_n} is best at {ad_perf.fmt_pct(best['month'])}, {worst_n} worst at {ad_perf.fmt_pct(worst['month'])} ({_r(worst['month'])}). Win % is wins over all graded picks. Happy to answer questions on how anything is graded.`
+- Body: `Engine record for {mn}: {_r(m)} ({ad_perf.fmt_pct(m)}). All-time {_r(a)} ({ad_perf.fmt_pct(a)}). {best_n} is best at {ad_perf.fmt_pct(best['month'])}, {worst_n} worst at {ad_perf.fmt_pct(worst['month'])} ({_r(worst['month'])}). Win % is wins over all graded picks. Happy to answer questions on how anything is graded.`
 - Image: League Scorecard. No price, no link in the post body.
 
 **2. We audited our own bets and cut one (method)** — in-sample, fixed finding

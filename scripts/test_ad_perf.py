@@ -62,7 +62,8 @@ class Data(unittest.TestCase):
     def test_pct_is_the_landing_pages_definition(self):
         eng = json.loads((ROOT / "docs" / "engine_performance_subscriber.json").read_text())
         per = {p["key"]: p for p in eng["periods"]}
-        self.assertAlmostEqual(self.d["overall"]["month"]["pct"], per["THIS_MONTH"]["pct"], places=9)
+        tile = {"thisMonth": "THIS_MONTH", "lastMonth": "LAST_MONTH"}[self.d["month_source"]]
+        self.assertAlmostEqual(self.d["overall"]["month"]["pct"], per[tile]["pct"], places=9)
         self.assertAlmostEqual(self.d["overall"]["all"]["pct"], per["ALL_TIME"]["pct"], places=9)
         sp = json.loads((ROOT / "docs" / "sport_performance.json").read_text())
         for row in sp["allTime"]["leagues"]:
@@ -97,6 +98,7 @@ class Data(unittest.TestCase):
             with tempfile.TemporaryDirectory() as td:
                 sp = json.loads((ROOT / "docs" / "sport_performance.json").read_text())
                 sp["thisMonth"] = {"label": "NOV 2026", "leagues": month_rows, "excluded_late": 0}
+                sp["lastMonth"] = {"label": "OCT 2026", "leagues": [], "excluded_late": 0}                    # nothing to fall back to: the month stays 0-0
                 f = Path(td) / "sp.json"; f.write_text(json.dumps(sp))
                 d = ap.load(f, ROOT / "docs" / "engine_performance_subscriber.json")
             self.assertEqual(sorted(d["leagues"]), sorted(ac.ALL_LEAGUES))
@@ -112,10 +114,31 @@ class Data(unittest.TestCase):
             self.assertEqual(sorted(r["name"] for r in rows_s if r["kind"] == "league"), sorted(ac.ALL_LEAGUES))
             self.assertEqual(sum(r["kind"] in ("single", "league") for r in rows_b), len(ac.ALL_LEAGUES))
 
+    def test_a_thin_new_month_quotes_last_month_and_names_it(self):
+        """Early in a month the cards show last month's final record under its own name (2026-12-01: 0-0 cards and a crashed copy pack); once a league
+        reaches MIN_MONTH_PICKS graded picks, the new month takes over."""
+        import gen_reddit_pack as pack
+        def row(n):
+            return {"lbl": "NBA", "w": n, "l": 0, "n": n, "pct": 1.0 if n else None, "units": 0}
+        eng = {"periods": [{"key": "THIS_MONTH", "w": 19, "l": 0, "n": 19}, {"key": "LAST_MONTH", "w": 30, "l": 10, "n": 40},
+                           {"key": "ALL_TIME", "w": 49, "l": 10, "n": 59}]}
+        last = {"label": "NOV 2026", "leagues": [{"lbl": "NBA", "w": 30, "l": 10, "n": 40, "pct": .75, "units": 0}]}
+        with tempfile.TemporaryDirectory() as td:
+            e = Path(td) / "eng.json"; e.write_text(json.dumps(eng))
+            f = Path(td) / "sp.json"
+            for month_rows, want in (([], ("NOVEMBER", 30)), ([row(ap.MIN_MONTH_PICKS - 1)], ("NOVEMBER", 30)), ([row(ap.MIN_MONTH_PICKS)], ("DECEMBER", 19))):
+                f.write_text(json.dumps({"generated_at": "x", "thisMonth": {"label": "DEC 2026", "leagues": month_rows}, "lastMonth": last,
+                                         "allTime": {"label": "ALL TIME", "leagues": [row(59)]}}))
+                d = ap.load(f, e)
+                self.assertEqual((d["month_name"], d["overall"]["month"]["w"]), want, month_rows)
+                text = pack.render(d)                                              # the copy pack builds, and names the month it quotes
+                self.assertIn(f"Engine record for {want[0].title()}:", text)
+                self.assertNotIn("this month", text.lower())
+
     def test_a_league_outside_the_products_is_refused(self):
         with tempfile.TemporaryDirectory() as td:
             sp = json.loads((ROOT / "docs" / "sport_performance.json").read_text())
-            sp["thisMonth"]["leagues"].append({"lbl": "MLS", "w": 1, "l": 0, "n": 1, "pct": 1.0, "units": 1})
+            sp["allTime"]["leagues"].append({"lbl": "MLS", "w": 1, "l": 0, "n": 1, "pct": 1.0, "units": 1})
             f = Path(td) / "sp.json"; f.write_text(json.dumps(sp))
             with self.assertRaises(ValueError):
                 ap.load(f)

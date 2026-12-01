@@ -25,5 +25,8 @@ if __name__ == "__main__":
     ap.add_argument("--out-dir", default=str(DEFAULT_OUT))
     out = str(Path(ap.parse_args().out_dir).expanduser())
     Path(out).mkdir(parents=True, exist_ok=True)
+    sys.path.insert(0, str(HERE))
+    import ad_perf
+    print(f"Month column on the cards: {ad_perf.load()['month_name']}", flush=True)
     for script in SCRIPTS:
         subprocess.run([sys.executable, str(HERE / script), "--out-dir", out], check=True)
