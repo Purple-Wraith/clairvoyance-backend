@@ -214,8 +214,10 @@ class Parity(Base):
             if not sm or c["hP"] is None:
                 continue
             n += 1
-            tol = 0.002 if o["k"] in ("pl", "liga", "seriea", "cl") else 0.03            # soccer: the card's exact 3-way; the others: 20,000 sampled games (about 0.35 points of noise)
-            for what, a, b in (("home win", sm["hP"], c["hP"]), ("away win", sm["aP"], c["aP"])):
+            soccer = o["k"] in ("pl", "liga", "seriea", "cl")
+            tol = 0.002 if soccer else 0.03                                               # soccer: the card's exact 3-way; the others: 20,000 sampled games (about 0.35 points of noise)
+            z = (c["hP"] + c["dP"] + c["aP"]) if soccer else 1.0                          # the tab shows a distribution, so it rescales a soccer 3-way that the card calibrates side by side (a no-op once it adds to 1)
+            for what, a, b in (("home win", sm["hP"], c["hP"] / z), ("away win", sm["aP"], c["aP"] / z)) + ((("draw", sm["dP"], c["dP"] / z),) if soccer else ()):
                 if abs(a - b) > tol:
                     bad.append(f'{o["tag"]} {o["away"]} at {o["home"]}: {what}: simulation tab {a:.4f} vs card {b:.4f}')
             if o["k"] in ("nhl", "liiga", "shl", "nla", "extraliga") and sm["over"] is not None and c["over"] is not None and abs(sm["over"] - c["over"]) > 0.035:

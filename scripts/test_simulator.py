@@ -29,6 +29,10 @@ EXTRA_PAIRS = {
     "nba": (("DEN", "MIA"), ("IND", "PHX"), ("DET", "UTA")),
     "nfl": (("Detroit Lions", "Baltimore Ravens"), ("Chicago Bears", "Carolina Panthers"), ("Philadelphia Eagles", "Cleveland Browns")),
     "cfb": (("Texas Longhorns", "Oklahoma Sooners"), ("Oregon Ducks", "Washington Huskies"), ("Florida State Seminoles", "Clemson Tigers")),
+    # soccer: the card's calibrated 3-way (what the tab now shows) can put two fixed pairs within 0.3 points (Serie A 2026-12-01: 0.0029)
+    "seriea": (("Juventus", "Lazio"), ("Atalanta", "Roma"), ("Fiorentina", "Torino")),
+    "pl": (("Chelsea", "Fulham"), ("Newcastle United", "Leeds United"), ("Manchester City", "Sunderland")),
+    "liga": (("Villarreal", "Valencia"), ("Sevilla", "Osasuna"), ("Atlético Madrid", "Elche")),
 }
 ALL = list(PAIRS) + ["liiga", "shl", "nla", "extraliga"]
 SPORT_LEAGUE = {"nba": ("basketball", "nba"), "nhl": ("hockey", "nhl"), "nfl": ("football", "nfl"), "cfb": ("football", "cfb"), "pl": ("soccer", "pl"), "liga": ("soccer", "liga"),
