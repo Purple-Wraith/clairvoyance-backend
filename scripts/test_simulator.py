@@ -238,7 +238,7 @@ class Sim(unittest.TestCase):
             self.assertAlmostEqual(r["aMean"] * 20000, round(r["aMean"] * 20000), places=4)
             self.assertAlmostEqual(r["hP"] + r["aP"] + r["dP"], 1.0, places=6)
             if sp in ("pl", "liga"):
-                self.assertGreater(r["dP"], 0.15); self.assertLess(r["dP"], 0.35)
+                self.assertGreater(r["dP"], 0.08); self.assertLess(r["dP"], 0.35)          # the card's 3-way now sums to 100% (soccer audit 2026-12-01): a clear favourite's draw can sit near 13%
             else:
                 self.assertEqual(r["dP"], 0)
                 self.assertGreater(r["otP"], 0.06); self.assertLess(r["otP"], 0.30)
