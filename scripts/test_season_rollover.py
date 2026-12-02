@@ -5,7 +5,7 @@
   * _season.roll_prior_snapshot + fetch_cfb.write_stats -- cfb_team_stats_prior.json rolls itself, never mid-season
   * scripts/clairvoyance_update.py      -- NHL season helpers + playoff bracket (no hardcoded season=2026, one INFO line on 404),
                                            and no The Odds API request anywhere (bundle keys stay present-but-empty)
-  * the committed docs/cfb_team_stats_prior.json is a byte copy of cfb_team_stats_2025.json (same schema the app reads)
+  * the committed docs/cfb_team_stats_prior.json has the schema the app reads (the byte-identical cfb_team_stats_2025.json duplicate was removed 2026-12-01)
 
     /usr/bin/python3 scripts/test_season_rollover.py     # the clairvoyance_update.py tests need bs4/lxml (else skipped)
 """
@@ -248,10 +248,9 @@ class NoHardcodedSeasons(unittest.TestCase):
         self.assertIn("cfb_team_stats_prior.json", src)
         self.assertNotRegex(src, r"season=2025")
 
-    def test_committed_prior_snapshot_is_a_byte_copy_with_the_schema_the_app_reads(self):
-        old = (ROOT / "docs" / "cfb_team_stats_2025.json").read_bytes()
+    def test_committed_prior_snapshot_has_the_schema_the_app_reads(self):
+        self.assertFalse((ROOT / "docs" / "cfb_team_stats_2025.json").exists())   # byte-identical duplicate, removed
         new = (ROOT / "docs" / "cfb_team_stats_prior.json").read_bytes()
-        self.assertEqual(old, new)
         d = json.loads(new)
         self.assertEqual(d["season"], 2025)
         cur = json.loads((ROOT / "docs" / "cfb_team_stats.json").read_text())
