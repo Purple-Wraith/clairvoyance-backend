@@ -46,6 +46,8 @@ RAYO_ABANDONED = ["2026-10-10_Rayo Vallecano_Athletic Club_LIGA_RayoVallecanoWin
 NBA_VOID_PROPS = [r["id"] for r in json.loads((ROOT / "data" / "purged" / "nba_void_props_20261102_before.json").read_text())]   # 8 voided NBA props removed 2026-11-02 (owner request: voided props are removed, not pushes)
 LEDGER_DUPLICATES = [r["id"] for r in json.loads((ROOT / "data" / "purged" / "ledger_duplicates_20261023_before.json").read_text())]   # 17 rows recorded twice (owner-approved removal 2026-10-23)
 
+MOVED_GAME = [r["id"] for r in json.loads((ROOT / "data" / "purged" / "oklahoma_ole_miss_moved_game_20261201_before.json").read_text())]   # OU v Ole Miss locked for 11-14, played 11-15, locked again under 11-15 (owner-approved removal 2026-12-01)
+
 
 class Purged(Base):
     __test__ = True
@@ -56,7 +58,7 @@ class Purged(Base):
 
     def test_app_carries_exactly_those_ids(self):
         pg = self.page()
-        self.assertEqual(sorted(pg.evaluate("[..._CV_PURGED_IDS]")), sorted(IDS + NBA_EARLY_OPENER + NBA_JOKIC_REB + NBA_VOID_PROPS + LEDGER_DUPLICATES + RAYO_ABANDONED))   # + the three Oct-20 NBA opener picks locked on Oct 17 with the wrong date (removed 2026-10-17, data/purged/nba_early_opener_20261017_before.json)
+        self.assertEqual(sorted(pg.evaluate("[..._CV_PURGED_IDS]")), sorted(IDS + NBA_EARLY_OPENER + NBA_JOKIC_REB + NBA_VOID_PROPS + LEDGER_DUPLICATES + RAYO_ABANDONED + MOVED_GAME))   # + the three Oct-20 NBA opener picks locked on Oct 17 with the wrong date (removed 2026-10-17, data/purged/nba_early_opener_20261017_before.json)
         self.assertTrue(pg.evaluate("i=>_getWipedIds().has(i)", IDS[0]))
         pg.close()
 
