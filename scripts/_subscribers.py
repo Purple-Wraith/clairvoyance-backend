@@ -89,9 +89,9 @@ EXPIRY_DAYS = 30
 # each additional sport is charged for the real added value (more picks,
 # more opportunity), not discounted to push full-package signups.
 # Repriced again 2026-11-03 (explicit): $20 for the first sport, a flat +$15 for each one after it -- $20 / $35 / $50 / $65 / $80.
-# Repriced 2026-12-01 (explicit): $30 / $45 / $60 / $75 / $90 (still a flat +$15 per extra sport), for NEW SUBSCRIBERS ONLY.  Everyone who was paying on that day (the named list in legacy_pricing.json) keeps the
+# Repriced 2026-12-01 (explicit): $30 / $50 / $70 / $90 / $100 (+$20 for the 2nd, 3rd and 4th sport, +$10 for the 5th / all access), for NEW SUBSCRIBERS ONLY.  Everyone who was paying on that day (the named list in legacy_pricing.json) keeps the
 # ladder below (PRICING_BY_COUNT_BEFORE_20261201, $20 / $35 / $50 / $65 / $80) on every later renewal and add-on -- the named list is legacy_pricing.json in the private repo, see grandfathered_emails / pricing_at.
-PRICING_BY_COUNT = {1: 30, 2: 45, 3: 60, 4: 75, 5: 90}
+PRICING_BY_COUNT = {1: 30, 2: 50, 3: 70, 4: 90, 5: 100}
 PRICING_BY_COUNT_BEFORE_20261201 = {1: 20, 2: 35, 3: 50, 4: 65, 5: 80}       # in force 2026-11-03 .. 2026-11-30; still the price of everyone who had paid before 2026-12-01
 # The ladder this one replaced (in force 2026-09-09 .. 2026-11-02).  A payment is priced with the ladder that was in force when it was made, so repricing never rewrites
 # the estimated money-in history (see pricing_at / payments_ledger).

@@ -89,12 +89,12 @@ def _build_email(products_and_days: list[tuple[str, int]], expires: dict[str, st
 
 
 def _price_line(email: str | None = None) -> str:
-    """The standard price in words, from the live ladder (so a repricing never leaves this email stale): $30 for one sport, +$15 for each extra.  A person who had paid before the 2026-12-01
-    repricing is quoted their own, original ladder."""
+    """The standard price in words, from the live ladder (so a repricing never leaves this email stale): "$30 for 30 days of one sport, $50 for two, ..." .  A person who had paid before the
+    2026-12-01 repricing is quoted their own, original ladder."""
     ladder = ladder_for(email)
-    one = ladder[1]
-    extra = ladder[2] - ladder[1]
-    return f"${one} for 30 days of one sport, plus ${extra} for each extra sport (${ladder[2]} for two, ${ladder[3]} for three)"
+    top = max(ladder)
+    steps = ", ".join(f"${ladder[n]} for {w}" for n, w in ((2, "two"), (3, "three"), (4, "four")) if n in ladder and n < top)
+    return f"${ladder[1]} for 30 days of one sport, {steps}, or ${ladder[top]} for all {top}"
 
 
 def _build_ended_email(rows: list[dict], email: str | None = None) -> tuple[str, str]:

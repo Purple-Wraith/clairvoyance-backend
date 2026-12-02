@@ -69,7 +69,7 @@ class Amounts(Base):
     def test_a_new_customer_after_the_dec_1_repricing_pays_the_new_ladder(self):
         self.log((at(2026, 12, 3), "add", "nfl", "new@x.com", False), (at(2026, 12, 10), "add", "nba", "new@x.com", False))
         a, b = self.ledger()
-        self.assertEqual((a["amount"], b["amount"]), (30, 15))                 # $30 first sport, then $45 - $30 for the second
+        self.assertEqual((a["amount"], b["amount"]), (30, 20))                 # $30 first sport, then $50 - $30 for the second
         self.assertEqual(S.pricing_at(at(2026, 12, 3), "new@x.com"), S.PRICING_BY_COUNT)
         self.assertEqual(S.ladder_for(None), S.PRICING_BY_COUNT)
 
