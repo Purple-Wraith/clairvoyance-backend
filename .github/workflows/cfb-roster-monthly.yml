@@ -11,6 +11,10 @@ on:
     # 1st of the month, ~5:00 AM MT = 11:00 UTC (MDT) / 12:00 UTC (MST).
     # Minute nudged off :00 2026-09-09 (account-wide congestion cleanup).
     - cron: '23 11 1 * *'
+    # Safety net (2026-12-01): GitHub silently dropped the whole 1st-of-month run -- no run, no failure, nothing in the Actions list (the workflow was active and the cron valid; Oct and Nov ran ~6 h late).  A
+    # dropped scheduled run is not retried, and the daily health check only notices ~5 days later.  So the 2nd and 3rd try again; the "Already refreshed this month?" step below makes those attempts a no-op
+    # whenever the 1st-of-month run (or an earlier fallback) already wrote docs/cfb_teams.json this month.
+    - cron: '41 11 2,3 * *'
   workflow_dispatch:
 
 permissions:
@@ -26,13 +30,31 @@ jobs:
         uses: actions/checkout@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Already refreshed this month?
+        id: guard
+        # Only the fallback crons are skippable: the 1st-of-month run, a manual dispatch and any other trigger always refresh.
+        if: ${{ github.event_name == 'schedule' && github.event.schedule == '41 11 2,3 * *' }}
+        run: |
+          python3 - <<'PY'
+          import json, os, time
+          try:
+              done = json.load(open("docs/cfb_teams.json")).get("generated_at", "")[:7] == time.strftime("%Y-%m", time.gmtime())
+          except Exception:
+              done = False
+          print("roster already refreshed this month:", done)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("done=%s\n" % ("1" if done else "0"))
+          PY
       - name: Set up Python
+        if: ${{ steps.guard.outputs.done != '1' }}
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Install dependencies
+        if: ${{ steps.guard.outputs.done != '1' }}
         run: pip install -q requests
       - name: Refresh roster and push
+        if: ${{ steps.guard.outputs.done != '1' }}
         env:
           TZ: America/Denver
         run: |
@@ -40,5 +62,5 @@ jobs:
           git config user.email "bot@clairvoyance"
           python3 scripts/fetch_cfb.py --mode roster --push
       - name: Publish (deploy Pages)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.guard.outputs.done != '1' }}
         uses: ./.github/actions/publish
