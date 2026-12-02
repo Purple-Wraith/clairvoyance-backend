@@ -69,6 +69,9 @@ def _resolve_data_dir() -> tuple[Path, str]:
 DATA_DIR, DATA_SOURCE = _resolve_data_dir()
 SUBSCRIBERS_FILE = DATA_DIR / "subscribers.json"
 EVENTS_FILE = DATA_DIR / "subscriber_events.json"
+# The people who keep the ORIGINAL price ladder (owner 2026-12-01: "make note of who all the current payers are so their prices stay the same").  An explicit, named list -- not inferred from history --
+# kept beside the subscriber list in the private repo: {"ladder": {...}, "since": ..., "emails": [...]}.  Edited by hand / on request, never by the admin tool, so it is not part of _SYNC_RELS.
+LEGACY_PRICING_FILE = DATA_DIR / "legacy_pricing.json"
 DATA_ERRORS: list[str] = []      # filled when the list cannot be read in Actions; callers turn a non-empty list into a red run
 PRODUCTS = ("nfl", "cfb", "nba", "hockey", "soccer")
 OWNER_EMAIL = os.environ.get("LOCKS_EMAIL_TO", "") or os.environ.get("SOCIAL_CARD_EMAIL_TO", "")
@@ -86,11 +89,15 @@ EXPIRY_DAYS = 30
 # each additional sport is charged for the real added value (more picks,
 # more opportunity), not discounted to push full-package signups.
 # Repriced again 2026-11-03 (explicit): $20 for the first sport, a flat +$15 for each one after it -- $20 / $35 / $50 / $65 / $80.
-PRICING_BY_COUNT = {1: 20, 2: 35, 3: 50, 4: 65, 5: 80}
+# Repriced 2026-12-01 (explicit): $30 / $50 / $70 / $90 / $100 (+$20 for the 2nd, 3rd and 4th sport, +$10 for the 5th / all access), for NEW SUBSCRIBERS ONLY.  Everyone who was paying on that day (the named list in legacy_pricing.json) keeps the
+# ladder below (PRICING_BY_COUNT_BEFORE_20261201, $20 / $35 / $50 / $65 / $80) on every later renewal and add-on -- the named list is legacy_pricing.json in the private repo, see grandfathered_emails / pricing_at.
+PRICING_BY_COUNT = {1: 30, 2: 50, 3: 70, 4: 90, 5: 100}
+PRICING_BY_COUNT_BEFORE_20261201 = {1: 20, 2: 35, 3: 50, 4: 65, 5: 80}       # in force 2026-11-03 .. 2026-11-30; still the price of everyone who had paid before 2026-12-01
 # The ladder this one replaced (in force 2026-09-09 .. 2026-11-02).  A payment is priced with the ladder that was in force when it was made, so repricing never rewrites
 # the estimated money-in history (see pricing_at / payments_ledger).
 PRICING_BY_COUNT_BEFORE_20261103 = {1: 20, 2: 30, 3: 45, 4: 60, 5: 75}
-PRICING_CHANGED_AT = datetime(2026, 11, 3, 7, 0, tzinfo=timezone.utc)        # 2026-11-03 00:00 Mountain
+PRICING_CHANGED_AT_20261103 = datetime(2026, 11, 3, 7, 0, tzinfo=timezone.utc)        # 2026-11-03 00:00 Mountain
+PRICING_CHANGED_AT = datetime(2026, 12, 1, 7, 0, tzinfo=timezone.utc)                  # 2026-12-01 00:00 Mountain: the new ladder starts here, for people who had not paid before it
 
 # Hosted (not inline-attached) so it actually renders across mail clients --
 # many strip inline/CID images or require an extra click, while a plain
@@ -616,9 +623,30 @@ def _reconstruct_periods() -> tuple[dict[tuple[str, str], list[dict]], list[floa
     return periods_by_key, renewal_gaps
 
 
-def pricing_at(ts: datetime) -> dict[int, int]:
-    """The price ladder (products -> dollars per 30 days) in force at `ts`."""
-    return PRICING_BY_COUNT if ts >= PRICING_CHANGED_AT else PRICING_BY_COUNT_BEFORE_20261103
+def grandfathered_emails() -> frozenset[str]:
+    """The emails on the explicit keep-the-original-price list (LEGACY_PRICING_FILE): the people who were paying when the 2026-12-01 repricing happened.  They keep PRICING_BY_COUNT_BEFORE_20261201 on
+    every later renewal and add-on.  A missing or unreadable file means nobody is on it (everyone then pays the new ladder), never a crash."""
+    try:
+        data = json.loads(LEGACY_PRICING_FILE.read_text())
+        return frozenset(str(e).strip().lower() for e in data.get("emails", []) if str(e).strip())
+    except Exception:
+        return frozenset()
+
+
+def pricing_at(ts: datetime, email: str | None = None, gf: frozenset | None = None) -> dict[int, int]:
+    """The price ladder (products -> dollars per 30 days) in force at `ts` for `email` (None = a new customer).  `gf` = grandfathered_emails() when the caller has it already."""
+    if ts < PRICING_CHANGED_AT_20261103:
+        return PRICING_BY_COUNT_BEFORE_20261103
+    if ts < PRICING_CHANGED_AT:
+        return PRICING_BY_COUNT_BEFORE_20261201
+    if email and str(email).strip().lower() in (grandfathered_emails() if gf is None else gf):
+        return PRICING_BY_COUNT_BEFORE_20261201
+    return PRICING_BY_COUNT
+
+
+def ladder_for(email: str | None) -> dict[int, int]:
+    """The ladder this person pays today: the new one, or their original one if they had paid before PRICING_CHANGED_AT."""
+    return pricing_at(_now(), email)
 
 
 def _ladder_price(ladder: dict[int, int], n: int) -> int:
@@ -631,8 +659,8 @@ def _active_value_at(periods_by_key: dict, cp: datetime) -> tuple[int, int]:
     for (email, _product), periods in periods_by_key.items():
         if any(p["start"] <= cp < p["end"] and not (p["free_from"] and p["free_from"] <= cp < p["free_until"]) for p in periods):
             counts_by_email[email] = counts_by_email.get(email, 0) + 1
-    ladder = pricing_at(cp)
-    return len(counts_by_email), sum(_ladder_price(ladder, n) for n in counts_by_email.values())
+    gf = grandfathered_emails()
+    return len(counts_by_email), sum(_ladder_price(pricing_at(cp, em, gf), n) for em, n in counts_by_email.items())
 
 
 def revenue_timeline(weeks: int = 8) -> list[dict]:
@@ -663,8 +691,8 @@ def revenue_timeline(weeks: int = 8) -> list[dict]:
 
 # ── ESTIMATED MONEY IN (2026-11-03) ───────────────────────────────────────────────────────────────────────────────────────────────────
 # Payment amounts are not recorded anywhere (Venmo is the rail), so "collected" is INFERRED from the event log: every paid add / renew is a payment, and what it
-# was worth is the marginal price on the ladder: PRICE[paid lists after] - PRICE[paid lists already running].  A first $20 sport = $20; adding a second sport to
-# a running $20 plan = $35 - $20 = $15; renewing both sports at once = $35.  Events for one email within PAYMENT_GROUP_MINUTES are ONE payment (the CLI / admin add
+# was worth is the marginal price on the ladder: PRICE[paid lists after] - PRICE[paid lists already running].  A first sport = its ladder price; adding a second sport to
+# a running plan = the difference ($50 - $30 = $20 on the new ladder, $35 - $20 = $15 on the original one); renewing both sports at once = the plan price.  Events for one email within PAYMENT_GROUP_MINUTES are ONE payment (the CLI / admin add
 # several products back to back).  A free / promo month is never a payment.
 PAYMENT_GROUP_MINUTES = 60
 KIND_LABEL = {"new": "New customer", "addon": "Add-on sport", "renewal": "Renewal", "winback": "Win-back", "converted": "Free month to paid", "mixed": "Renewal + new sport"}
@@ -730,8 +758,9 @@ def payments_ledger() -> list[dict]:
             if cur["paid_end"]:
                 cur["paid_end"] = min(cur["paid_end"], ts)
     out = []
+    gf = grandfathered_emails()
     for g in groups:
-        ladder = pricing_at(g["t0"])
+        ladder = pricing_at(g["t0"], g["email"], gf)
         n, k = len(g["products"]), len(g["others"])
         kinds = set(g["kinds"])
         if len(kinds) > 1:
@@ -791,7 +820,7 @@ def per_product_revenue() -> dict[str, float]:
     for product, emails in active_by_product.items():
         for email in emails:
             n = active_counts_by_email[email]
-            out[product] += PRICING_BY_COUNT.get(min(n, len(PRODUCTS)), 0) / n
+            out[product] += _ladder_price(ladder_for(email), n) / n
     return {p: round(v, 2) for p, v in out.items()}
 
 
@@ -888,7 +917,7 @@ def analytics_summary() -> dict:
         (events_since) -- there's no way to retroactively know about
         adds/removes that happened before this file existed.
     "estimated_mrr" is exactly that -- an estimate from applying
-    PRICING_BY_COUNT to current active product counts per email, not a
+    each person's price ladder (the new one, or their original one) to current active product counts per email, not a
     real payment ledger (no actual Venmo amounts are tracked anywhere)."""
     now = _now()
     all_data = load_subscribers()
@@ -907,7 +936,7 @@ def analytics_summary() -> dict:
                 promo_emails.add(entry["email"])
 
     # free / promo months are emailed like any subscription but earn nothing: priced on PAID lists only
-    estimated_mrr = sum(PRICING_BY_COUNT.get(min(n, len(PRODUCTS)), 0) for n in paid_counts_by_email().values())
+    estimated_mrr = sum(_ladder_price(ladder_for(em), n) for em, n in paid_counts_by_email().items())
 
     expiring_soon = []
     for product in PRODUCTS:
@@ -953,12 +982,13 @@ def analytics_summary() -> dict:
     pays30 = [x for x in pays if _parse(x["ts"]) >= now - timedelta(days=30)]
 
     paid_n = paid_counts_by_email()
-    ladder_now = pricing_at(now)
+    gf_now = grandfathered_emails()
     expiring_30d = []
     for product in PRODUCTS:
         for entry in active_subscribers(product):
             if entry["days_left"] <= 30:
                 n_paid = paid_n.get(entry["email"], 0)
+                ladder_now = pricing_at(now, entry["email"], gf_now)
                 at_risk = 0 if entry["promo"] else _ladder_price(ladder_now, n_paid) - _ladder_price(ladder_now, n_paid - 1)
                 expiring_30d.append({"product": product, "email": entry["email"], "days_left": entry["days_left"], "promo": entry["promo"], "at_risk": at_risk})
     expiring_30d.sort(key=lambda r: (r["days_left"], r["email"], r["product"]))
@@ -1039,12 +1069,12 @@ def recently_renewed(email: str, minutes: int = 30) -> bool:
     return False
 
 
-def build_receipt_email(rows: list[dict], renewal: bool = False) -> tuple[str, str]:
+def build_receipt_email(rows: list[dict], renewal: bool = False, email: str | None = None) -> tuple[str, str]:
     """(subject, html) of the access receipt for these ACTIVE product rows ({product, added, ...} as products_for_email() returns them).  Split out of send_receipt_email so a sample receipt can be
     rendered and sent to the owner without a real subscriber (scripts/send_demo_emails.py --only receipt)."""
     n = len(rows)
     n_paid = sum(1 for r in rows if not r.get("promo"))
-    price = PRICING_BY_COUNT.get(min(n_paid, len(PRODUCTS)), 0)
+    price = _ladder_price(ladder_for(email), n_paid)
     now = _now()
     expiry_rows = "".join(
         f'<div style="padding:14px 0;'
@@ -1139,7 +1169,7 @@ def send_receipt_email(email: str) -> tuple[bool, str]:
     touched by whatever call triggered it -- Venmo is the actual payment
     rail and this system has zero visibility into what was charged, so
     this is deliberately a receipt of ACCESS (what's live right now, the
-    standard PRICING_BY_COUNT reference price for that bundle size, and
+    standard reference price for that bundle size (this person's own ladder, see ladder_for), and
     each product's expiry date), not a claimed record of a specific
     payment amount.
 
@@ -1160,7 +1190,7 @@ def send_receipt_email(email: str) -> tuple[bool, str]:
     if not rows:
         return False, f"{email} has no active products -- nothing to receipt"
 
-    subject, body = build_receipt_email(rows, renewal=recently_renewed(email))     # a renewal just recorded (add_subscriber logged a 'renew') reads as one
+    subject, body = build_receipt_email(rows, renewal=recently_renewed(email), email=email)     # a renewal just recorded (add_subscriber logged a 'renew') reads as one
     return _send_gmail(subject, email, body)
 
 

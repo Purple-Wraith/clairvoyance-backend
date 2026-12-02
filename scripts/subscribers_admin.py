@@ -41,7 +41,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _subscribers import (
     PRODUCTS, add_subscriber, remove_subscriber, active_subscribers,
     products_for_email, analytics_summary, send_receipt_email, EXPIRY_DAYS,
-    sync_subscribers_to_git, refresh_subscribers_from_git, GIT_LOCK, load_subscribers, referral_problem, grant_referral_reward, log_pending_referral, pending_referral_rewards, pending_referral_problem, send_referral_notice_email, _load_events, _parse, _now, PRICING_BY_COUNT, OWNER_EMAIL,
+    sync_subscribers_to_git, refresh_subscribers_from_git, GIT_LOCK, load_subscribers, referral_problem, grant_referral_reward, log_pending_referral, pending_referral_rewards, pending_referral_problem, send_referral_notice_email, _load_events, _parse, _now, PRICING_BY_COUNT, PRICING_BY_COUNT_BEFORE_20261201, ladder_for, _ladder_price, grandfathered_emails, OWNER_EMAIL,
 )
 
 # ── ENGINE APP "MAILING LIST" TAB (2026-10-25) ────────────────────────────────────────────────────────────────────────────────
@@ -191,7 +191,8 @@ def build_overview() -> dict:
         row["active_count"] = len(act)
         paid = [p for p in act if not p["promo"]]
         row["promo_count"] = len(act) - len(paid)
-        row["price"] = PRICING_BY_COUNT.get(min(len(paid), len(PRODUCTS)), 0) if paid else 0      # a free / promo month is not priced
+        row["price"] = _ladder_price(ladder_for(row["email"]), len(paid)) if paid else 0      # a free / promo month is not priced; each person on their own ladder
+        row["legacy_price"] = bool(paid) and ladder_for(row["email"]) is not PRICING_BY_COUNT      # paid before the 2026-12-01 repricing: still on the original ladder
         row["soonest_days_left"] = min((p["days_left"] for p in act), default=None)
         row["status"] = "expired" if not act else ("expiring" if row["soonest_days_left"] <= 5 else "active")
         subs.append(row)
@@ -199,7 +200,7 @@ def build_overview() -> dict:
     subs.sort(key=lambda r: (order[r["status"]], r["soonest_days_left"] if r["soonest_days_left"] is not None else 9999, r["email"]))
     events = list(reversed(_load_events()))[:1000]      # the Activity tab filters and groups these client-side (it used to show only the newest 60)
     return {"now": now.isoformat(), "expiry_days": EXPIRY_DAYS, "products": [{"key": p, "label": PRODUCT_LABEL.get(p, p)} for p in PRODUCTS],
-            "pricing": {str(k): v for k, v in PRICING_BY_COUNT.items()}, "owner": OWNER_EMAIL or None, "subscribers": subs, "events": events, "pending_referrals": pending_referral_rewards(), "analytics": analytics_summary()}
+            "pricing": {str(k): v for k, v in PRICING_BY_COUNT.items()}, "pricing_legacy": {str(k): v for k, v in PRICING_BY_COUNT_BEFORE_20261201.items()}, "legacy_emails": sorted(grandfathered_emails()), "owner": OWNER_EMAIL or None, "subscribers": subs, "events": events, "pending_referrals": pending_referral_rewards(), "analytics": analytics_summary()}
 
 PORT = 8899
 # TextLogo.png (the "CLAIRVOYANCE" wordmark on the diamond-grid brand
