@@ -20,7 +20,7 @@ PAIRS = {
     "nfl": (("Kansas City Chiefs", "Buffalo Bills"), ("Indianapolis Colts", "Tennessee Titans"), 47.5),
     "cfb": (("Ohio State Buckeyes", "Michigan Wolverines"), ("Alabama Crimson Tide", "Georgia Bulldogs"), 45.5),
     "pl": (("Arsenal", "Ipswich Town"), ("Brentford", "Everton"), 2.5),    # a top side at home to a promoted one vs two mid-table sides: a real strength gap whatever this week's ratings are (Arsenal v Liverpool vs Brentford v Everton landed 0.0002 apart after a data refresh)
-    "liga": (("Real Madrid", "Barcelona"), ("Girona", "Getafe"), 2.5),
+    "liga": (("Real Madrid", "Barcelona"), ("Elche", "Getafe"), 2.5),   # (was Girona v Getafe: Girona is not in this season's La Liga data, so the old engine ran it on the default 1.35 / 1.15 goals for the missing side; both clubs must resolve now)
     "seriea": (("Inter Milan", "Napoli"), ("Genoa", "Cagliari"), 2.5),
 }
 # Extra matchups per league for the "mean total differs" check (added 2026-11-24): two fixed pairs can land less than the tolerance apart after a ratings refresh (NBA BOS-LAL vs OKC-WSH

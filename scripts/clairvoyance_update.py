@@ -2869,6 +2869,19 @@ def _espn_team_season_stats(espn_league: str, tid: str, season_year: int) -> tup
     return flat, int(gp)
 
 
+def _games_played_from_log(match_log: list[dict], season: int, stats_gp: int) -> int:
+    """Real games played in `season`: the number of completed matches in the team's own match log (the schedule endpoint, which matches
+    the league standings' played column exactly), never fewer than the statistics endpoint's W+D+L.
+
+    Why: ESPN's team-statistics endpoint is updated on a lag -- its W+D+L ("games played") trails the real count for 90-100% of clubs
+    (PL 95%, La Liga 90%, Serie A 100%, Bundesliga 94% on 2026-12-01) while its goal totals are already complete.  Dividing complete goals by a lagging
+    game count inflated every per-game rate 17-30% (league-mean goals per team-game 1.82 against a true 1.40 in the Premier League), set the
+    prior-season weight (ramp = games played / 10) too high, and fed the form / fbref factors inflated season baselines.  max() so a match
+    log that failed to download (empty) falls back to the statistics count instead of 0."""
+    n_log = sum(1 for g in (match_log or []) if g.get("season") == season)
+    return max(int(stats_gp or 0), n_log)
+
+
 def _espn_team_match_log(espn_league: str, tid: str, seasons: list[int]) -> list[dict]:
     """
     Compact completed-match history for one team across the given season
@@ -3035,15 +3048,28 @@ def fetch_espn_soccer_league(key: str) -> dict:
         for tid, tname in team_ids.items():
             try:
                 time.sleep(0.3)
-                cur, mp_cur = _espn_team_season_stats(cfg["espn"], tid, cur_year)
+                cur, mp_cur_stats = _espn_team_season_stats(cfg["espn"], tid, cur_year)
 
                 # Always pull last season for blend-eligible leagues, not
                 # just early in the season -- the 15% floor applies for the
                 # whole season, not only before some games-played cutoff.
-                prev, mp_prev = ({}, 0)
+                prev, mp_prev_stats = ({}, 0)
                 if blend_league:
                     time.sleep(0.3)
-                    prev, mp_prev = _espn_team_season_stats(cfg["espn"], tid, prev_year)
+                    prev, mp_prev_stats = _espn_team_season_stats(cfg["espn"], tid, prev_year)
+
+                # Match log (current + previous season) -- the single
+                # source recent form, home/away splits, and head-to-head
+                # all derive from. Kept raw (not just the summary) so the
+                # frontend can filter it against a specific opponent for
+                # head-to-head at render time.  Fetched BEFORE the per-game
+                # rates below because it also supplies the real games-played
+                # count (see _games_played_from_log: the statistics endpoint's
+                # own W+D+L lags the real count while its goal totals do not).
+                time.sleep(0.3)
+                match_log = _espn_team_match_log(cfg["espn"], tid, [cur_year, prev_year])
+                mp_cur = _games_played_from_log(match_log, cur_year, mp_cur_stats)
+                mp_prev = _games_played_from_log(match_log, prev_year, mp_prev_stats)
 
                 def _rate(flat: dict, field: str, mp: int) -> float:
                     return (flat.get(field, 0) or 0) / mp if mp else 0.0
@@ -3077,13 +3103,7 @@ def fetch_espn_soccer_league(key: str) -> dict:
                     poss = cur.get("possessionPct") or 0
                     src_tag = "espn"
 
-                # Match log (current + previous season) -- the single
-                # source recent form, home/away splits, and head-to-head
-                # all derive from. Kept raw (not just the summary) so the
-                # frontend can filter it against a specific opponent for
-                # head-to-head at render time.
-                time.sleep(0.3)
-                match_log = _espn_team_match_log(cfg["espn"], tid, [cur_year, prev_year])
+                # (match_log was fetched above, before the rates.)
                 # homeSplit/awaySplit blend with the SAME w_cur/w_prev
                 # weight the goals/xG numbers above just used, so a team's
                 # home-fortress reading doesn't stay pooled across 2 full
@@ -3119,6 +3139,7 @@ def fetch_espn_soccer_league(key: str) -> dict:
                     "shots_pg": round(shots_pg, 2),
                     "sot_pg": round(sot_pg, 2),
                     "gamesPlayedThisSeason": mp_cur,
+                    "statsGamesPlayed": mp_cur_stats,   # the statistics endpoint's own (lagging) W+D+L, kept for audit
                     "recentForm": form["recentForm"],
                     "homeSplit": form["homeSplit"],
                     "awaySplit": form["awaySplit"],
