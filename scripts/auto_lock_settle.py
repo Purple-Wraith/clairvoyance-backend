@@ -1529,6 +1529,8 @@ def run_settle(page, live: bool, only_dates: list[str] | None = None) -> list[di
           results.datesChecked = pendingDates.length;
           // PRE-TIP SWEEP (owner 2026-11-02): a locked NBA prop whose player is now injured-listed / blocklisted and whose game has not started is removed before tip-off (docs/app.html pruneUnavailableNBAProps)
           if (typeof pruneUnavailableNBAProps === 'function') { try { results.pruned = await pruneUnavailableNBAProps(); } catch (e) { results.pruneErr = e.message; } }
+          // MOVED GAME (owner 2026-12-01): a pending football / soccer pick whose game now has a pick 1-3 days later was moved to that date -- removed (docs/app.html pruneMovedGamePicks)
+          if (typeof pruneMovedGamePicks === 'function') { try { results.movedPruned = await pruneMovedGamePicks(); } catch (e) { results.movedErr = e.message; } }
           for (const targetDate of pendingDates) {
             const dEspn = targetDate.replace(/-/g, '');
             const r = {};
@@ -1578,6 +1580,10 @@ def run_settle(page, live: bool, only_dates: list[str] | None = None) -> list[di
         """,
         only_dates,
     )
+    if result.get("movedPruned"):
+        log(f"Moved-game picks removed: {result['movedPruned']}")
+    if result.get("movedErr"):
+        log(f"WARNING: moved-game check failed: {result['movedErr']}")
     log(f"Settlement dates checked: {result.get('datesChecked')} -> {sorted(result.get('perDate', {}).keys())}")
 
     after = page.evaluate("() => getP().filter(p => p.outcome === 'pending').length")
