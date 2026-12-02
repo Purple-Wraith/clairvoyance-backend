@@ -7,7 +7,7 @@ glow presets, footer); ALL copy -- leagues, product bundles, prices, what a subs
 ad_coverage.py, which scripts/test_ad_coverage.py pins to the real engine / pricing.
 
 Structure: LEAGUES COVERED (3 rows) -> PRICING header + "mix any combination" caption -> five tier rows
-(1-5 sports, $20/$35/$50/$65/$80 per 30 days; the 5-sport row is the highlighted ALL ACCESS row) -> what's included.
+(1-5 sports, $30/$50/$70/$90/$100 per 30 days; the 5-sport row is the highlighted ALL ACCESS row) -> what's included.
 
 Outputs (carbon background only):
   <out-dir>/Clairvoyance_Subscription_Card_Carbon.png  carbon weave bg (the app's background)

@@ -37985,7 +37985,7 @@ function _mlRenderSubs(){
         <div class="ml-act"><button class="ml-btn go" onclick="mlRenew('${_escHtml(s.email)}','${p.product}')"${p.promo?' title="They paid: start a normal paid 30 days from today"':''}>${p.promo?'RENEW AS PAID':'RENEW'}</button><button class="ml-btn rm" onclick="mlRemove('${_escHtml(s.email)}','${p.product}')">REMOVE</button></div></div>`;
     }).join('');
     const paidN=s.active_count-(s.promo_count||0);
-    const price=s.active_count?((paidN?`$${s.price} / 30 days · ${paidN} paid list${paidN===1?'':'s'}`:'free month · no charge')+(paidN&&s.promo_count?` + ${s.promo_count} free`:'')):'no active lists';
+    const price=s.active_count?((paidN?`$${s.price} / 30 days${s.legacy_price?' (original price)':''} · ${paidN} paid list${paidN===1?'':'s'}`:'free month · no charge')+(paidN&&s.promo_count?` + ${s.promo_count} free`:'')):'no active lists';
     return `<div class="ml-sub ${s.status}" data-email="${_escHtml(s.email)}"><div class="ml-eh"><div><div class="ml-em">${_escHtml(s.email)}</div><div class="ml-dl">${price}</div></div>
       <div class="ml-act"><span class="ml-pill ${s.status}">${s.status.toUpperCase()}</span>
       <button class="ml-btn go" onclick="mlRenewAll('${_escHtml(s.email)}')">${s.promo_count?'RENEW ALL AS PAID':'RENEW ALL'}</button><button class="ml-btn" onclick="mlReceipt('${_escHtml(s.email)}')">SEND RECEIPT</button></div></div>${prow}</div>`;
@@ -38022,7 +38022,7 @@ function _mlRenderAdd(){
   const chips=d.products.map(p=>`<button class="ml-chip${_ml.sel[p.key]?' on':''}" aria-pressed="${!!_ml.sel[p.key]}" onclick="_ml.sel['${p.key}']=!_ml.sel['${p.key}'];_mlRenderAdd()">${_escHtml(p.label.toUpperCase())}</button>`).join('');
   const n=Object.values(_ml.sel).filter(Boolean).length;
   const promo=!!_ml.promo,ref=!!_ml.ref;
-  const price=n?(promo?`${n} list${n===1?'':'s'} · FREE (no charge, not counted as revenue)`:`$${d.pricing[Math.min(n,5)]||'?'} for ${n} list${n===1?'':'s'} (standard pricing)`):(promo?'pick the lists to give them for free':'pick the lists they paid for');
+  const price=n?(promo?`${n} list${n===1?'':'s'} · FREE (no charge, not counted as revenue)`:`$${((d.legacy_emails||[]).includes((_ml.email||'').trim().toLowerCase())?d.pricing_legacy:d.pricing)[Math.min(n,5)]||'?'} for ${n} list${n===1?'':'s'} (${(d.legacy_emails||[]).includes((_ml.email||'').trim().toLowerCase())?'their original price':'standard pricing'})`):(promo?'pick the lists to give them for free':'pick the lists they paid for');
   const msg=_ml.msg?`<div class="ml-msg ${_ml.msg.ok?'ok':'err'}" id="ml-msg">${_escHtml(_ml.msg.text)}</div>`:'';
   el.innerHTML=`<div class="ml-top"><div><div class="ml-h">ADD / RENEW</div><div class="ml-hs">WHEN SOMEONE PAYS (VENMO): ADD THEM HERE</div></div></div>
   <div class="ml-card"><div class="ml-ct">SUBSCRIBER</div>
@@ -38043,8 +38043,8 @@ function _mlRenderAdd(){
 }
 // ── ANALYTICS TAB (rebuilt 2026-11-03) ───────────────────────────────────────────────────────────────────────────────────────────────────
 // Two different money numbers, never mixed up:
-//   COLLECTED     = money in. Inferred from the add / renew log (nothing records the real Venmo amounts): a first $20 sport is $20, adding a second sport to a running $20 plan is $15,
-//                   renewing both at once is $35. Drawn as bars, split by what the payment was.
+//   COLLECTED     = money in. Inferred from the add / renew log (nothing records the real Venmo amounts): a first sport costs its ladder price, adding a sport to a running plan is the price difference ($20 on the new prices, $15 on the original ones),
+//                   renewing everything at once is the plan price. Drawn as bars, split by what the payment was.
 //   ACTIVE VALUE  = the standard 30-day price of everything paid and running at that moment (a run-rate snapshot, what the old chart showed). Drawn as the green line.
 // Everything on the page is interactive and kept in memory only (nothing is stored in the browser): the money tiles preset the chart, a bar picks a week, the legend / list rows /
 // search filter the payment table, and the expiry card has a horizon. Every string that came from the list goes through _escHtml; handlers only ever receive indexes or fixed keys.
@@ -38074,7 +38074,7 @@ function _mlRenderAna(){
   ${a.weekly_collected===undefined?`<div class="ml-card"><div class="ml-ct" style="color:#ffd500">RESTART THE MAILING LIST SERVER</div><div class="ml-msg">The server on your Mac is still running an older version, so the money-in figures below are missing or out of date. Restart it (or run <span class="np">python3 scripts/subscribers_admin.py</span> again) and refresh.</div></div>`:''}
   <div id="ml-a-kpi"></div>
   <div class="ml-card"><div class="ml-ct">REVENUE BY WEEK</div><div id="ml-a-ctl"></div><div id="ml-a-chart"></div><div id="ml-a-detail"></div>
-    <div class="ml-msg">COLLECTED is money in, inferred from adds and renewals (adding a second sport to a $20 plan counts $15). ACTIVE VALUE is the standard 30-day price of everything running that week. Weeks run Monday to Sunday, Mountain time. Tap a bar to see that week's payments below.</div></div>
+    <div class="ml-msg">COLLECTED is money in, inferred from adds and renewals (adding a sport to a running plan counts the price difference: $20 on the new prices, $15 on the original ones). ACTIVE VALUE is the standard 30-day price of everything running that week. Weeks run Monday to Sunday, Mountain time. Tap a bar to see that week's payments below.</div></div>
   <div class="ml-card" id="ml-a-ledger"><div class="ml-ct">PAYMENTS (ESTIMATED)</div><div id="ml-a-lctl"></div><div class="ml-bar"><input class="ml-in" id="ml-a-q" type="search" placeholder="Search email" value="${_escHtml(A.q)}" oninput="_mlA().q=this.value;_mlA().limit=12;_mlAnaRows()"></div><div id="ml-a-rows"></div></div>
   <div class="ml-card"><div class="ml-ct">BY LIST</div><div id="ml-a-lists"></div></div>
   <div class="ml-card"><div class="ml-ct">EXPIRING SOON</div><div id="ml-a-exp"></div></div>
@@ -38187,7 +38187,7 @@ function _mlAnaRows(){
     <td><i class="ml-kd" style="background:${_ML_KIND_COLOR[p.kind]}"></i>${_escHtml(p.kind_label)}</td><td class="r">${_mlMoney(_mlShare(p,A))}${A.prod!=='all'&&p.products.length>1?`<div class="ml-dl">of ${_mlMoney(p.amount)}</div>`:''}</td></tr>`).join('');
   el.innerHTML=`<div class="ml-sum"><b>${rows.length}</b> payment${rows.length===1?'':'s'} · <b class="g">${_mlMoney(total)}</b>${A.week||A.kind!=='all'||A.prod!=='all'||A.q?' · filtered':''}</div>
     ${rows.length?`<div class="ml-tw"><table class="ml-t"><tr>${th('ts','WHEN')}${th('email','EMAIL')}<th>LISTS</th>${th('kind','TYPE')}${th('amount','AMOUNT').replace('<th>','<th class="r">')}</tr>${body}</table></div>${rows.length>shown.length?`<div style="margin-top:8px"><button type="button" class="ml-btn go" onclick="mlAnaMore()">SHOW MORE (${rows.length-shown.length} LEFT)</button></div>`:''}`:'<div class="ml-msg">No payments match these filters.</div>'}
-    <div class="ml-dl" style="margin-top:8px">Amounts are inferred from the add / renew log using the price ladder in force that day ($20 / $30 / $45 / $60 / $75 before Nov 3, $20 / $35 / $50 / $65 / $80 since). Free months are never payments.</div>`;
+    <div class="ml-dl" style="margin-top:8px">Amounts are inferred from the add / renew log using the price ladder in force that day ($20 / $30 / $45 / $60 / $75 before Nov 3, $20 / $35 / $50 / $65 / $80 from Nov 3). Since Dec 1 new subscribers pay $30 / $50 / $70 / $90 / $100; anyone who had paid before Dec 1 keeps $20 / $35 / $50 / $65 / $80. Free months are never payments.</div>`;
 }
 function _mlAnaLists(){
   const A=_mlA(),d=_ml.data,a=d.analytics,el=document.getElementById('ml-a-lists');if(!el)return;
