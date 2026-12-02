@@ -1611,28 +1611,26 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
       <div id="nhl-tab-model" class="tab">
         <div class="sh"><span class="p"></span> NHL MODEL ARCHITECTURE</div>
         <div class="g3" style="margin-bottom:12px">
-          <div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Poisson 5K sims. xGF/60 + GSAx + PP/PK. Home ice advantage baked in.</div></div>
-          <div class="card cp"><div class="ct">BAYESIAN</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Beta-binomial posterior. Series history + GSAx prior. Updates each game.</div></div>
-          <div class="card cn"><div class="ct">ELO + MOV</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">K=20. Margin-of-victory multiplier. HockeyViz xGF calibration.</div></div>
-          <div class="card cm"><div class="ct">MONEYPUCK</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">HDCF%, xGF%, GSAx, PP xG vs PK xGA. Series-adjusted.</div></div>
-          <div class="card cg"><div class="ct">MARKOV</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Win streak momentum. Hot/cold detection via HMM smoothing.</div></div>
-          <div class="card cr"><div class="ct">RF ENSEMBLE</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Random Forest feature blend. Goalie performance × matchup × fatigue.</div></div>
+          <div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Exact Poisson goal grid. Team scoring and goals against (shrunk toward the league mean), xGF/60 and xGA/60 ratings, goalie GSAx and save %, PP vs PK, shot quality, home ice. Injuries scale in and out.</div></div>
+          <div class="card cp"><div class="ct">XG SHARE (BAYESIAN SLOT)</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">The matchup's 5v5 expected-goals share, MoneyPuck xGF/60 against xGA/60, live for all 32 teams.</div></div>
+          <div class="card cn"><div class="ct">EDGE (ELO SLOT)</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Goalie GSAx gap plus the xG offence-minus-defence rating. The NHL has no Elo ratings; this slot holds the small situational edges.</div></div>
+          <div class="card cm"><div class="ct">MONEYPUCK</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">xGF%, xGF/60, xGA/60, Corsi % and high-danger share, refreshed daily. Season-to-date only.</div></div>
         </div>
         <div class="sh"><span class="p"></span> WEIGHTS</div>
         <div class="card" style="margin-bottom:10px">
           <div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="nhl-wmc-v">50%</span></div><input type="range" id="nhl-w-mc2" min="10" max="70" value="50" oninput="document.getElementById('nhl-wmc-v').textContent=this.value+'%'">
           <div class="dv"></div>
-          <div class="rr"><span class="rrl">BAYESIAN</span><span class="rrv" id="nhl-wby-v">20%</span></div><input type="range" id="nhl-w-bay2" min="5" max="50" value="20" oninput="document.getElementById('nhl-wby-v').textContent=this.value+'%'">
+          <div class="rr"><span class="rrl">XG SHARE</span><span class="rrv" id="nhl-wby-v">20%</span></div><input type="range" id="nhl-w-bay2" min="5" max="50" value="20" oninput="document.getElementById('nhl-wby-v').textContent=this.value+'%'">
           <div class="dv"></div>
-          <div class="rr"><span class="rrl">ELO</span><span class="rrv" id="nhl-welo-v">30%</span></div><input type="range" id="nhl-w-elo2" min="5" max="50" value="30" oninput="document.getElementById('nhl-welo-v').textContent=this.value+'%'">
+          <div class="rr"><span class="rrl">EDGE ADJUSTMENTS</span><span class="rrv" id="nhl-welo-v">30%</span></div><input type="range" id="nhl-w-elo2" min="5" max="50" value="30" oninput="document.getElementById('nhl-welo-v').textContent=this.value+'%'">
           <button class="btn btn-p btn-sm" style="margin-top:7px" onclick="applyNHLWeightsModel()">APPLY</button>
         </div>
         <div class="sh" style="margin-top:12px"><span class="i"></span> MODEL FACTORS</div>
         <div class="g3" style="margin-bottom:12px;gap:8px">
-          <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">CORSI FOR %</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Shot attempt % at even strength. Weight: HIGH</div><div style="height:3px;background:rgba(240,0,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:80%;background:var(--pc);border-radius:1px"></div></div></div>
+          <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">CORSI FOR %</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Shot attempt % at even strength. Weight: LOW (capped at 5%)</div><div style="height:3px;background:rgba(240,0,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:25%;background:var(--pc);border-radius:1px"></div></div></div>
           <div class="card ci" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--ic);margin-bottom:4px">xG DIFFERENTIAL</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Expected goals for minus against. Weight: HIGH</div><div style="height:3px;background:rgba(0,200,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:85%;background:var(--ic);border-radius:1px"></div></div></div>
           <div class="card cn" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--nc);margin-bottom:4px">GSAx</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Goals saved above expected. Weight: HIGH</div><div style="height:3px;background:rgba(0,255,136,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:75%;background:var(--nc);border-radius:1px"></div></div></div>
-          <div class="card cm" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--mc);margin-bottom:4px">PDO</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">SV% + SH% regression indicator. Weight: MED</div><div style="height:3px;background:rgba(255,170,0,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:55%;background:var(--mc);border-radius:1px"></div></div></div>
+          <div class="card cm" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--mc);margin-bottom:4px">GOALS FOR / AGAINST</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Goals per game, shrunk toward the league mean. Weight: MED</div><div style="height:3px;background:rgba(255,170,0,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:55%;background:var(--mc);border-radius:1px"></div></div></div>
           <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">PP EFFICIENCY</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Power play % vs PK%. Weight: MED</div><div style="height:3px;background:rgba(240,0,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:60%;background:var(--pc);border-radius:1px"></div></div></div>
           <div class="card ci" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--ic);margin-bottom:4px">H/A SPLITS</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Home ice advantage adjustment. Weight: LOW</div><div style="height:3px;background:rgba(0,200,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:35%;background:var(--ic);border-radius:1px"></div></div></div>
         </div>
@@ -1668,9 +1666,9 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
           <div class="sgt">// MODEL WEIGHTS</div>
           <div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="nhl-mc-v">50%</span></div><input type="range" id="nhl-w-mc2-b" min="10" max="70" value="50" oninput="document.getElementById('nhl-mc-v').textContent=this.value+'%';applyNHLWeights()">
           <div class="dv"></div>
-          <div class="rr"><span class="rrl">BAYESIAN</span><span class="rrv" id="nhl-bay-v">20%</span></div><input type="range" id="nhl-w-bay2-b" min="5" max="50" value="20" oninput="document.getElementById('nhl-bay-v').textContent=this.value+'%';applyNHLWeights()">
+          <div class="rr"><span class="rrl">XG SHARE</span><span class="rrv" id="nhl-bay-v">20%</span></div><input type="range" id="nhl-w-bay2-b" min="5" max="50" value="20" oninput="document.getElementById('nhl-bay-v').textContent=this.value+'%';applyNHLWeights()">
           <div class="dv"></div>
-          <div class="rr"><span class="rrl">ELO</span><span class="rrv" id="nhl-elo-v">30%</span></div><input type="range" id="nhl-w-elo2-b" min="5" max="50" value="30" oninput="document.getElementById('nhl-elo-v').textContent=this.value+'%';applyNHLWeights()">
+          <div class="rr"><span class="rrl">EDGE ADJUSTMENTS</span><span class="rrv" id="nhl-elo-v">30%</span></div><input type="range" id="nhl-w-elo2-b" min="5" max="50" value="30" oninput="document.getElementById('nhl-elo-v').textContent=this.value+'%';applyNHLWeights()">
           <button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applyNHLWeights()">APPLY</button>
         </div>
         <div class="sg">
@@ -1730,8 +1728,8 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
         </div>
         <div id="shl-matches-list"><div class="loading"><span class="spi"></span></div></div>
       </div>
-      <div id="shl-tab-model" class="tab"><div class="sh"><span class="p"></span> MODEL ARCHITECTURE</div><div class="g3" style="margin-bottom:12px"><div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Poisson 5K sims once team-level scoring data connects for this league.</div></div><div class="card cp"><div class="ct">BAYESIAN</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Beta-binomial posterior, updated per result.</div></div><div class="card cn"><div class="ct">ELO + MOV</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">K=20. Margin-of-victory multiplier, home-ice adjustment.</div></div></div><div class="sh"><span class="p"></span> WEIGHTS</div><div class="card" style="margin-bottom:10px"><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="shl-mc-v">50%</span></div><input type="range" id="shl-w-mc" min="10" max="70" value="50" oninput="document.getElementById('shl-mc-v').textContent=this.value+'%'"><div class="dv"></div><div class="rr"><span class="rrl">BAYESIAN</span><span class="rrv" id="shl-bay-v">20%</span></div><input type="range" id="shl-w-bay" min="5" max="50" value="20" oninput="document.getElementById('shl-bay-v').textContent=this.value+'%'"><div class="dv"></div><div class="rr"><span class="rrl">ELO</span><span class="rrv" id="shl-elo-v">30%</span></div><input type="range" id="shl-w-elo" min="5" max="50" value="30" oninput="document.getElementById('shl-elo-v').textContent=this.value+'%'"><button class="btn btn-p btn-sm" style="margin-top:7px" onclick="applyHockeyWeights('shl')">APPLY</button></div><div id="shl-model-weights"></div></div>
-      <div id="shl-tab-config" class="tab"><div class="sh"><span class="i"></span> SHL ENGINE CONFIG</div><div class="sg"><div class="sgt">// MODEL WEIGHTS</div><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="shl-cw-mc-v">50%</span></div><input type="range" id="shl-cw-mc" min="10" max="70" value="50" oninput="document.getElementById('shl-cw-mc-v').textContent=this.value+'%';applyHockeyWeights('shl')"><div class="dv"></div><div class="rr"><span class="rrl">BAYESIAN</span><span class="rrv" id="shl-cw-bay-v">20%</span></div><input type="range" id="shl-cw-bay" min="5" max="50" value="20" oninput="document.getElementById('shl-cw-bay-v').textContent=this.value+'%';applyHockeyWeights('shl')"><div class="dv"></div><div class="rr"><span class="rrl">ELO</span><span class="rrv" id="shl-cw-elo-v">30%</span></div><input type="range" id="shl-cw-elo" min="5" max="50" value="30" oninput="document.getElementById('shl-cw-elo-v').textContent=this.value+'%';applyHockeyWeights('shl')"><button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applyHockeyWeights('shl')">SAVE</button></div></div>
+      <div id="shl-tab-model" class="tab"><div class="sh"><span class="p"></span> MODEL ARCHITECTURE</div><div class="g3" style="margin-bottom:12px"><div class="card ci"><div class="ct">POISSON GOAL MODEL</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Exact goal grid, no sampling. Goals for and against blend last season into this one (this season takes over 10/30/60/80/100% at 2/5/10/15/20 games), each team's rate is averaged with the opponent's allowed rate, home ice adds 5.5%. Gives win, total and puck-line odds.</div></div><div class="card cp"><div class="ct">TEAM RECORD (LOG5)</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Each team's win rate, regulation plus overtime and shootout wins, against a weak 1-1 prior, combined head to head with log5. No Elo, no series history.</div></div><div class="card cn"><div class="ct">MARKET BLEND</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">With a posted price the probability is blended with the no-vig market in logit space (market weight 75% moneyline, 65% totals, 70% puck line). SHL and Extraliga totals also lean under (a fitted bias; 0 for Liiga and NLA).</div></div></div><div class="sh"><span class="p"></span> WEIGHTS</div><div class="card" style="margin-bottom:10px"><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="shl-mc-v">70%</span></div><input type="range" id="shl-w-mc" min="10" max="90" value="70" oninput="document.getElementById('shl-mc-v').textContent=this.value+'%';document.getElementById('shl-rec-v').textContent=(100-this.value)+'%'"><div class="dv"></div><div class="rr"><span class="rrl">TEAM RECORD (LOG5)</span><span class="rrv" id="shl-rec-v">30%</span></div><button class="btn btn-p btn-sm" style="margin-top:7px" onclick="applyHockeyWeights('shl','w')">APPLY</button></div><div id="shl-model-weights"></div></div>
+      <div id="shl-tab-config" class="tab"><div class="sh"><span class="i"></span> SHL ENGINE CONFIG</div><div class="sg"><div class="sgt">// MODEL WEIGHTS</div><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="shl-cw-mc-v">70%</span></div><input type="range" id="shl-cw-mc" min="10" max="90" value="70" oninput="document.getElementById('shl-cw-mc-v').textContent=this.value+'%';document.getElementById('shl-cw-rec-v').textContent=(100-this.value)+'%';applyHockeyWeights('shl','cw')"><div class="dv"></div><div class="rr"><span class="rrl">TEAM RECORD (LOG5)</span><span class="rrv" id="shl-cw-rec-v">30%</span></div><button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applyHockeyWeights('shl','cw')">SAVE</button></div></div>
     </div>
   </div>
   <div id="hk-liiga" class="subp">
@@ -1751,8 +1749,8 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
         </div>
         <div id="liiga-matches-list"><div class="loading"><span class="spi"></span></div></div>
       </div>
-      <div id="liiga-tab-model" class="tab"><div class="sh"><span class="p"></span> MODEL ARCHITECTURE</div><div class="g3" style="margin-bottom:12px"><div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Poisson 5K sims once team-level scoring data connects for this league.</div></div><div class="card cp"><div class="ct">BAYESIAN</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Beta-binomial posterior, updated per result.</div></div><div class="card cn"><div class="ct">ELO + MOV</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">K=20. Margin-of-victory multiplier, home-ice adjustment.</div></div></div><div class="sh"><span class="p"></span> WEIGHTS</div><div class="card" style="margin-bottom:10px"><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="liiga-mc-v">50%</span></div><input type="range" id="liiga-w-mc" min="10" max="70" value="50" oninput="document.getElementById('liiga-mc-v').textContent=this.value+'%'"><div class="dv"></div><div class="rr"><span class="rrl">BAYESIAN</span><span class="rrv" id="liiga-bay-v">20%</span></div><input type="range" id="liiga-w-bay" min="5" max="50" value="20" oninput="document.getElementById('liiga-bay-v').textContent=this.value+'%'"><div class="dv"></div><div class="rr"><span class="rrl">ELO</span><span class="rrv" id="liiga-elo-v">30%</span></div><input type="range" id="liiga-w-elo" min="5" max="50" value="30" oninput="document.getElementById('liiga-elo-v').textContent=this.value+'%'"><button class="btn btn-p btn-sm" style="margin-top:7px" onclick="applyHockeyWeights('liiga')">APPLY</button></div><div id="liiga-model-weights"></div></div>
-      <div id="liiga-tab-config" class="tab"><div class="sh"><span class="i"></span> LIIGA ENGINE CONFIG</div><div class="sg"><div class="sgt">// MODEL WEIGHTS</div><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="liiga-cw-mc-v">50%</span></div><input type="range" id="liiga-cw-mc" min="10" max="70" value="50" oninput="document.getElementById('liiga-cw-mc-v').textContent=this.value+'%';applyHockeyWeights('liiga')"><div class="dv"></div><div class="rr"><span class="rrl">BAYESIAN</span><span class="rrv" id="liiga-cw-bay-v">20%</span></div><input type="range" id="liiga-cw-bay" min="5" max="50" value="20" oninput="document.getElementById('liiga-cw-bay-v').textContent=this.value+'%';applyHockeyWeights('liiga')"><div class="dv"></div><div class="rr"><span class="rrl">ELO</span><span class="rrv" id="liiga-cw-elo-v">30%</span></div><input type="range" id="liiga-cw-elo" min="5" max="50" value="30" oninput="document.getElementById('liiga-cw-elo-v').textContent=this.value+'%';applyHockeyWeights('liiga')"><button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applyHockeyWeights('liiga')">SAVE</button></div></div>
+      <div id="liiga-tab-model" class="tab"><div class="sh"><span class="p"></span> MODEL ARCHITECTURE</div><div class="g3" style="margin-bottom:12px"><div class="card ci"><div class="ct">POISSON GOAL MODEL</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Exact goal grid, no sampling. Goals for and against blend last season into this one (this season takes over 10/30/60/80/100% at 2/5/10/15/20 games), each team's rate is averaged with the opponent's allowed rate, home ice adds 5.5%. Gives win, total and puck-line odds.</div></div><div class="card cp"><div class="ct">TEAM RECORD (LOG5)</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Each team's win rate, regulation plus overtime and shootout wins, against a weak 1-1 prior, combined head to head with log5. No Elo, no series history.</div></div><div class="card cn"><div class="ct">MARKET BLEND</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">With a posted price the probability is blended with the no-vig market in logit space (market weight 75% moneyline, 65% totals, 70% puck line). SHL and Extraliga totals also lean under (a fitted bias; 0 for Liiga and NLA).</div></div></div><div class="sh"><span class="p"></span> WEIGHTS</div><div class="card" style="margin-bottom:10px"><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="liiga-mc-v">70%</span></div><input type="range" id="liiga-w-mc" min="10" max="90" value="70" oninput="document.getElementById('liiga-mc-v').textContent=this.value+'%';document.getElementById('liiga-rec-v').textContent=(100-this.value)+'%'"><div class="dv"></div><div class="rr"><span class="rrl">TEAM RECORD (LOG5)</span><span class="rrv" id="liiga-rec-v">30%</span></div><button class="btn btn-p btn-sm" style="margin-top:7px" onclick="applyHockeyWeights('liiga','w')">APPLY</button></div><div id="liiga-model-weights"></div></div>
+      <div id="liiga-tab-config" class="tab"><div class="sh"><span class="i"></span> LIIGA ENGINE CONFIG</div><div class="sg"><div class="sgt">// MODEL WEIGHTS</div><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="liiga-cw-mc-v">70%</span></div><input type="range" id="liiga-cw-mc" min="10" max="90" value="70" oninput="document.getElementById('liiga-cw-mc-v').textContent=this.value+'%';document.getElementById('liiga-cw-rec-v').textContent=(100-this.value)+'%';applyHockeyWeights('liiga','cw')"><div class="dv"></div><div class="rr"><span class="rrl">TEAM RECORD (LOG5)</span><span class="rrv" id="liiga-cw-rec-v">30%</span></div><button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applyHockeyWeights('liiga','cw')">SAVE</button></div></div>
     </div>
   </div>
   <div id="hk-nla" class="subp">
@@ -1772,8 +1770,8 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
         </div>
         <div id="nla-matches-list"><div class="loading"><span class="spi"></span></div></div>
       </div>
-      <div id="nla-tab-model" class="tab"><div class="sh"><span class="p"></span> MODEL ARCHITECTURE</div><div class="g3" style="margin-bottom:12px"><div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Poisson 5K sims once team-level scoring data connects for this league.</div></div><div class="card cp"><div class="ct">BAYESIAN</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Beta-binomial posterior, updated per result.</div></div><div class="card cn"><div class="ct">ELO + MOV</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">K=20. Margin-of-victory multiplier, home-ice adjustment.</div></div></div><div class="sh"><span class="p"></span> WEIGHTS</div><div class="card" style="margin-bottom:10px"><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="nla-mc-v">50%</span></div><input type="range" id="nla-w-mc" min="10" max="70" value="50" oninput="document.getElementById('nla-mc-v').textContent=this.value+'%'"><div class="dv"></div><div class="rr"><span class="rrl">BAYESIAN</span><span class="rrv" id="nla-bay-v">20%</span></div><input type="range" id="nla-w-bay" min="5" max="50" value="20" oninput="document.getElementById('nla-bay-v').textContent=this.value+'%'"><div class="dv"></div><div class="rr"><span class="rrl">ELO</span><span class="rrv" id="nla-elo-v">30%</span></div><input type="range" id="nla-w-elo" min="5" max="50" value="30" oninput="document.getElementById('nla-elo-v').textContent=this.value+'%'"><button class="btn btn-p btn-sm" style="margin-top:7px" onclick="applyHockeyWeights('nla')">APPLY</button></div><div id="nla-model-weights"></div></div>
-      <div id="nla-tab-config" class="tab"><div class="sh"><span class="i"></span> NLA ENGINE CONFIG</div><div class="sg"><div class="sgt">// MODEL WEIGHTS</div><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="nla-cw-mc-v">50%</span></div><input type="range" id="nla-cw-mc" min="10" max="70" value="50" oninput="document.getElementById('nla-cw-mc-v').textContent=this.value+'%';applyHockeyWeights('nla')"><div class="dv"></div><div class="rr"><span class="rrl">BAYESIAN</span><span class="rrv" id="nla-cw-bay-v">20%</span></div><input type="range" id="nla-cw-bay" min="5" max="50" value="20" oninput="document.getElementById('nla-cw-bay-v').textContent=this.value+'%';applyHockeyWeights('nla')"><div class="dv"></div><div class="rr"><span class="rrl">ELO</span><span class="rrv" id="nla-cw-elo-v">30%</span></div><input type="range" id="nla-cw-elo" min="5" max="50" value="30" oninput="document.getElementById('nla-cw-elo-v').textContent=this.value+'%';applyHockeyWeights('nla')"><button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applyHockeyWeights('nla')">SAVE</button></div></div>
+      <div id="nla-tab-model" class="tab"><div class="sh"><span class="p"></span> MODEL ARCHITECTURE</div><div class="g3" style="margin-bottom:12px"><div class="card ci"><div class="ct">POISSON GOAL MODEL</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Exact goal grid, no sampling. Goals for and against blend last season into this one (this season takes over 10/30/60/80/100% at 2/5/10/15/20 games), each team's rate is averaged with the opponent's allowed rate, home ice adds 5.5%. Gives win, total and puck-line odds.</div></div><div class="card cp"><div class="ct">TEAM RECORD (LOG5)</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Each team's win rate, regulation plus overtime and shootout wins, against a weak 1-1 prior, combined head to head with log5. No Elo, no series history.</div></div><div class="card cn"><div class="ct">MARKET BLEND</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">With a posted price the probability is blended with the no-vig market in logit space (market weight 75% moneyline, 65% totals, 70% puck line). SHL and Extraliga totals also lean under (a fitted bias; 0 for Liiga and NLA).</div></div></div><div class="sh"><span class="p"></span> WEIGHTS</div><div class="card" style="margin-bottom:10px"><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="nla-mc-v">70%</span></div><input type="range" id="nla-w-mc" min="10" max="90" value="70" oninput="document.getElementById('nla-mc-v').textContent=this.value+'%';document.getElementById('nla-rec-v').textContent=(100-this.value)+'%'"><div class="dv"></div><div class="rr"><span class="rrl">TEAM RECORD (LOG5)</span><span class="rrv" id="nla-rec-v">30%</span></div><button class="btn btn-p btn-sm" style="margin-top:7px" onclick="applyHockeyWeights('nla','w')">APPLY</button></div><div id="nla-model-weights"></div></div>
+      <div id="nla-tab-config" class="tab"><div class="sh"><span class="i"></span> NLA ENGINE CONFIG</div><div class="sg"><div class="sgt">// MODEL WEIGHTS</div><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="nla-cw-mc-v">70%</span></div><input type="range" id="nla-cw-mc" min="10" max="90" value="70" oninput="document.getElementById('nla-cw-mc-v').textContent=this.value+'%';document.getElementById('nla-cw-rec-v').textContent=(100-this.value)+'%';applyHockeyWeights('nla','cw')"><div class="dv"></div><div class="rr"><span class="rrl">TEAM RECORD (LOG5)</span><span class="rrv" id="nla-cw-rec-v">30%</span></div><button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applyHockeyWeights('nla','cw')">SAVE</button></div></div>
     </div>
   </div>
   <div id="hk-extraliga" class="subp">
@@ -1793,8 +1791,8 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
         </div>
         <div id="extraliga-matches-list"><div class="loading"><span class="spi"></span></div></div>
       </div>
-      <div id="extraliga-tab-model" class="tab"><div class="sh"><span class="p"></span> MODEL ARCHITECTURE</div><div class="g3" style="margin-bottom:12px"><div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Poisson 5K sims once team-level scoring data connects for this league.</div></div><div class="card cp"><div class="ct">BAYESIAN</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Beta-binomial posterior, updated per result.</div></div><div class="card cn"><div class="ct">ELO + MOV</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">K=20. Margin-of-victory multiplier, home-ice adjustment.</div></div></div><div class="sh"><span class="p"></span> WEIGHTS</div><div class="card" style="margin-bottom:10px"><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="extraliga-mc-v">50%</span></div><input type="range" id="extraliga-w-mc" min="10" max="70" value="50" oninput="document.getElementById('extraliga-mc-v').textContent=this.value+'%'"><div class="dv"></div><div class="rr"><span class="rrl">BAYESIAN</span><span class="rrv" id="extraliga-bay-v">20%</span></div><input type="range" id="extraliga-w-bay" min="5" max="50" value="20" oninput="document.getElementById('extraliga-bay-v').textContent=this.value+'%'"><div class="dv"></div><div class="rr"><span class="rrl">ELO</span><span class="rrv" id="extraliga-elo-v">30%</span></div><input type="range" id="extraliga-w-elo" min="5" max="50" value="30" oninput="document.getElementById('extraliga-elo-v').textContent=this.value+'%'"><button class="btn btn-p btn-sm" style="margin-top:7px" onclick="applyHockeyWeights('extraliga')">APPLY</button></div><div id="extraliga-model-weights"></div></div>
-      <div id="extraliga-tab-config" class="tab"><div class="sh"><span class="i"></span> EXTRALIGA ENGINE CONFIG</div><div class="sg"><div class="sgt">// MODEL WEIGHTS</div><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="extraliga-cw-mc-v">50%</span></div><input type="range" id="extraliga-cw-mc" min="10" max="70" value="50" oninput="document.getElementById('extraliga-cw-mc-v').textContent=this.value+'%';applyHockeyWeights('extraliga')"><div class="dv"></div><div class="rr"><span class="rrl">BAYESIAN</span><span class="rrv" id="extraliga-cw-bay-v">20%</span></div><input type="range" id="extraliga-cw-bay" min="5" max="50" value="20" oninput="document.getElementById('extraliga-cw-bay-v').textContent=this.value+'%';applyHockeyWeights('extraliga')"><div class="dv"></div><div class="rr"><span class="rrl">ELO</span><span class="rrv" id="extraliga-cw-elo-v">30%</span></div><input type="range" id="extraliga-cw-elo" min="5" max="50" value="30" oninput="document.getElementById('extraliga-cw-elo-v').textContent=this.value+'%';applyHockeyWeights('extraliga')"><button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applyHockeyWeights('extraliga')">SAVE</button></div></div>
+      <div id="extraliga-tab-model" class="tab"><div class="sh"><span class="p"></span> MODEL ARCHITECTURE</div><div class="g3" style="margin-bottom:12px"><div class="card ci"><div class="ct">POISSON GOAL MODEL</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Exact goal grid, no sampling. Goals for and against blend last season into this one (this season takes over 10/30/60/80/100% at 2/5/10/15/20 games), each team's rate is averaged with the opponent's allowed rate, home ice adds 5.5%. Gives win, total and puck-line odds.</div></div><div class="card cp"><div class="ct">TEAM RECORD (LOG5)</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Each team's win rate, regulation plus overtime and shootout wins, against a weak 1-1 prior, combined head to head with log5. No Elo, no series history.</div></div><div class="card cn"><div class="ct">MARKET BLEND</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">With a posted price the probability is blended with the no-vig market in logit space (market weight 75% moneyline, 65% totals, 70% puck line). SHL and Extraliga totals also lean under (a fitted bias; 0 for Liiga and NLA).</div></div></div><div class="sh"><span class="p"></span> WEIGHTS</div><div class="card" style="margin-bottom:10px"><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="extraliga-mc-v">70%</span></div><input type="range" id="extraliga-w-mc" min="10" max="90" value="70" oninput="document.getElementById('extraliga-mc-v').textContent=this.value+'%';document.getElementById('extraliga-rec-v').textContent=(100-this.value)+'%'"><div class="dv"></div><div class="rr"><span class="rrl">TEAM RECORD (LOG5)</span><span class="rrv" id="extraliga-rec-v">30%</span></div><button class="btn btn-p btn-sm" style="margin-top:7px" onclick="applyHockeyWeights('extraliga','w')">APPLY</button></div><div id="extraliga-model-weights"></div></div>
+      <div id="extraliga-tab-config" class="tab"><div class="sh"><span class="i"></span> EXTRALIGA ENGINE CONFIG</div><div class="sg"><div class="sgt">// MODEL WEIGHTS</div><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="extraliga-cw-mc-v">70%</span></div><input type="range" id="extraliga-cw-mc" min="10" max="90" value="70" oninput="document.getElementById('extraliga-cw-mc-v').textContent=this.value+'%';document.getElementById('extraliga-cw-rec-v').textContent=(100-this.value)+'%';applyHockeyWeights('extraliga','cw')"><div class="dv"></div><div class="rr"><span class="rrl">TEAM RECORD (LOG5)</span><span class="rrv" id="extraliga-cw-rec-v">30%</span></div><button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applyHockeyWeights('extraliga','cw')">SAVE</button></div></div>
     </div>
   </div>
 </div>
@@ -4087,7 +4085,10 @@ function _hkBlendML(pModel,g,minGp){
 // _hkUnderBiasP, owner request 2026-10-26: the MC / model picks must lean under too), so a market-blended total moves by the full figure and a model-only total (no market price) also by the full figure. Only card lines of 5.5-6.5
 // (lower and higher rungs showed no gap). 0 disables a league.
 // Python has no copy: the lock engine reads the probability this produces. Revisit at ~100 games per league.
-const HOCKEY_OU_UNDER_SHIFT={SHL:0.50,EXTRALIGA:0.40,NLA:0.30,LIIGA:0.25};
+// RE-CHECK 2026-12-01 (hockey audit B4) on 11 weeks of closing ladders in docs/{league}_schedule.json (no-vig P(over) at 5.5 and 6.5 vs the result, shootout goal excluded, logit shift MLE +- se; 'both' = the two lines pooled):
+//   SHL +0.70 +-.16 (n=218 game-lines, over rate .243 vs .391 priced), Extraliga +0.45 +-.16 (n=203), NLA +0.10 +-.14 (n=207; 5.5 alone -0.12, 6.5 alone +0.34 +-.21), Liiga -0.10 +-.14 (n=220; over rate .405 vs .380 priced).
+//   SHL and Extraliga keep their shift (the data supports it, if anything a little more); NLA and Liiga show no gap, so their shift is 0 (the 10-26 fit window had them at +.30 / +.25, and the out-of-sample weeks reversed).
+const HOCKEY_OU_UNDER_SHIFT={SHL:0.50,EXTRALIGA:0.40,NLA:0,LIIGA:0};
 // OVERTIME GOAL IN THE TOTAL (audit 2026-10-29).  Books grade a total on regulation + overtime goals (the shootout-winning goal is not counted), but the sims / exact Poisson below count regulation goals only.
 // A game tied after 60 minutes whose regulation total sits just under the line (3-3 at 6.5, 2-2 at 4.5, 4-4 at 8.5: an EVEN total equal to floor(line)) goes OVER when someone scores in overtime, so P(over) was
 // understated by ~3 points at the 4.5 / 6.5 lines (0 at 5.5 / 7.5, where a tie can never sit at floor(line)) in all five leagues.  HOCKEY_OT_GOAL_SHARE = the share of tied games decided by an OT goal rather than a shootout:
@@ -8301,7 +8302,17 @@ async function renderGoaliesFromBackend(){
 // goaltending nudges below -- centering points only, not claimed as
 // precise constants, same role _CFB_MEDIAN_CAPACITY plays for CFB.
 // league-total normaliser for nhlMC's lambdas (the zone/speed/special-teams/shot-quality/goalie multipliers net slightly >1 across a full league round-robin): fitted so the all-pairs mean projected total = the real ~6.1 goals/game (.92 on 2026-10-13; .97 on 2026-10-17 once the high-danger share stopped reading as 1200% and pinning every team at the +5% shot-quality cap; .977 on 2026-10-18 after MoneyPuck xGF/60 became a real per-60 rate and the derived-rating coefficient was halved to .055 / cap 8%, which brought the spread of projected totals from sd .82 to .76)
-const _NHL_LAM_NORM=.977;
+const _NHL_LAM_NORM=.96;
+// 2026-12-01 HOCKEY AUDIT (A2): NHL expected goals no longer STACK correlated multipliers.  Evidence: 435 finished 2026-27 games, scripts/backtest_nhl_lambda.py (Brier of the Poisson win probability, goals log-likelihood,
+// slope of actual total on projected total; in-sample = inputs as of today, point-in-time = gf60/ga60 rebuilt from the games played before each game, >= 10 prior games each, n=266, goal rates fully out of sample):
+//  * `fin` (all-situation goals/game minus 5v5 xGF/60 = mostly power-play scoring) was applied on top of gf60 AND of PP/PK -> removed (Brier -.0022 in-sample, -.0067 [-.0099,-.0033] point-in-time).
+//  * a team's goals per game over ~27 games is mostly noise: the prior-games-only coefficient on log(gf60) is .22-.37 (+-.15) and on the opponent's ga60 ratio .25-.6, not 1.0 -> both are shrunk toward the league mean
+//    (NHL_GF_EXP / NHL_GA_EXP).  Total slope .61 -> .97 in-sample and .13 -> .50 point-in-time; Brier vs before -.0024 in-sample [-.0095,+.0043], -.0155 point-in-time [-.0248,-.0055]; goals log-likelihood +6.5 / +34.0.
+//  * the dead multipliers (skating speed, the 4-team frozen MP_DATA xG% table) are gone; xG already enters through hv.off / hv.def (MoneyPuck xGF/60, xGA/60), and live xG% added as a third copy had no marginal value (+1.4 logL).
+//  * the league-total normaliser is re-fitted so the BOOK-basis projected total (regulation + OT goal) equals the real mean total less the shootout-winner goal.  gf60 / ga60 are built from final scores, which already
+//    contain the OT and shootout goals, so the old .977 left the projection ~.3 goals above the real 6.2 (audit: totals bias -.31 +-.22; now +.08 against a total that still contains the shootout goal).
+//  * NOT changed (no out-of-sample test can separate them): the goalie composite, special teams, zone and shot-quality terms.  Revisit the exponents (reliability grows with games played: ~.4 now, ~.6 at 60 GP) after ~60 GP.
+const NHL_GF_EXP=.4,NHL_GA_EXP=.6;
 const _NHL_LG_PP=.205,_NHL_LG_PK=.795,_NHL_LG_GA60=3.0,_NHL_LG_GF60=3.0;
 // ── NHL recent-form term (added 2026-10-03, explicit request) ──────────────────────
 // A team's OWN scoring over its last NHL_FORM_N completed games vs its season-rate input (h.gf60), applied as a
@@ -8464,13 +8475,12 @@ function nhlMC(hA,awA,n=25000,marketOU){
   const cs=t=>t._syntheticEntry?Math.max(0,Math.min(1,1-(t.priorW||0))):1;
   const hCs=cs(h),aCs=cs(aw);
   const hvTerm=(o,d)=>Math.max(-.08,Math.min(.08,(o-d)*.055));
-  const hOff=h.gf60*(1+hvTerm(h.hv.off*hCs,aw.hv.def*aCs))*(1+h.hv.fin*hCs*.04);
-  const aOff=aw.gf60*(1+hvTerm(aw.hv.off*aCs,h.hv.def*hCs))*(1+aw.hv.fin*aCs*.04);
+  // Own scoring rate shrunk toward the league mean (NHL_GF_EXP, see the 2026-12-01 note above _NHL_LAM_NORM); the old `fin` multiplier (goals minus 5v5 xGF, mostly PP scoring) is gone: gf60 already is goals.
+  const _gfT=t=>_NHL_LG_GF60*Math.pow(Math.max(.5,t.gf60??_NHL_LG_GF60)/_NHL_LG_GF60,NHL_GF_EXP);
+  const hOff=_gfT(h)*(1+hvTerm(h.hv.off*hCs,aw.hv.def*aCs));
+  const aOff=_gfT(aw)*(1+hvTerm(aw.hv.off*aCs,h.hv.def*hCs));
   const hZone=h.edge?.zone_off||h.edge?.zoneOff||50,aZone=aw.edge?.zone_off||aw.edge?.zoneOff||50;
   const hZadj=1+(hZone-50)*.006,aZadj=1+(aZone-50)*.006;
-  const hSpd=h.edge?.avg_spd||h.edge?.spd||20.5,aSpd=aw.edge?.avg_spd||aw.edge?.spd||20.5;
-  const hSadj=1+(hSpd-20.5)*.01,aSadj=1+(aSpd-20.5)*.01;
-  const hMP=h.mp?.xgf_pct||50,aMP=aw.mp?.xgf_pct||50,mpAdj=(hMP-aMP)*.003;
   // Special teams (pp%/pk%) and shot-quality (Corsi 5v5%/high-danger
   // chances-for%) were real fields on the NHL team object that nothing
   // in the sim actually read -- both folded in here as small, capped
@@ -8516,13 +8526,13 @@ function nhlMC(hA,awA,n=25000,marketOU){
   // 2026-10-13 SCALE FIX: lambda is now the team's goals-per-game rate (gf60, ~3.0) times the OPPONENT's goals-against rate relative to league (ga60/LG, +-15%), so a
   // league-average pair projects ~6.0 total like the real ~6.1 (89 games played). It was gf60*.55 with ga60 worth +-3%: every projection ran ~3.0-4.5, which made nearly every
   // UNDER 6.5 read 85-97% and every +1.5 cover read 80%+ (the whole 10-13 slate flagged as 'best market UNDER'). Recent form + the 70/30 fade of last season's rates are in gf60/ga60 already.
-  const gaAdj=v=>Math.max(.9,Math.min(1.1,Math.sqrt(v)));   // sqrt: ga60 already contains the goalie's results (goalieComposite below) and is a few-games rate early on -- half the raw ratio, +-10%
+  const gaAdj=v=>Math.pow(Math.max(.9,Math.min(1.1,Math.sqrt(v))),NHL_GA_EXP);   // sqrt: ga60 already contains the goalie's results (goalieComposite below) and is a few-games rate early on -- half the raw ratio, +-10%; then shrunk again (NHL_GA_EXP, 2026-12-01 audit)
   const hGaAdj=gaAdj((aw.ga60??_NHL_LG_GA60)/_NHL_LG_GA60);
   const aGaAdj=gaAdj((h.ga60??_NHL_LG_GA60)/_NHL_LG_GA60);
   // Recent own-scoring form (see NHL_FORM_* above) -- each team's OWN lambda only. Exactly 1.0 today (NHL_FORM_K=0).
   const hForm=_nhlFormFactor(hA,h.gf60),aForm=_nhlFormFactor(awA,aw.gf60);
-  const hLam=Math.max(.4,hOff*_NHL_LAM_NORM*hGlv*(1+hfa)*hZadj*hSadj*(1+mpAdj)*hStAdj*hSqAdj*hGaAdj*hForm.mult*(1-injH.frac));
-  const aLam=Math.max(.4,aOff*_NHL_LAM_NORM*aGlv*(1-hfa*.5)*aZadj*aSadj*(1-mpAdj)*aStAdj*aSqAdj*aGaAdj*aForm.mult*(1-injA.frac));
+  const hLam=Math.max(.4,hOff*_NHL_LAM_NORM*hGlv*(1+hfa)*hZadj*hStAdj*hSqAdj*hGaAdj*hForm.mult*(1-injH.frac));
+  const aLam=Math.max(.4,aOff*_NHL_LAM_NORM*aGlv*(1-hfa*.5)*aZadj*aStAdj*aSqAdj*aGaAdj*aForm.mult*(1-injA.frac));
   // Real bug fixed 2026-09-29: this used to ONLY check the hardcoded
   // TONIGHT array (a single stale entry from last season's Cup Final),
   // so for every real 2026-27 matchup ouLine silently fell back to a
@@ -8589,33 +8599,17 @@ function nhlEns(hA,awA,marketOU,mkt){
   // null). Neutral fallback (50/50 share, 0 edge) when either team is
   // missing the data, matching every other term in this same blend
   // (hv/sw/mp already degrade to a neutral value instead of NaN) --
-  // real MoneyPuck xG signal for these teams still reaches the ensemble
-  // separately via mpBoost below, so this isn't losing real signal, just
+  // real MoneyPuck xG signal for these teams reaches the ensemble through
+  // the xG-share `bay` input below, so this isn't losing real signal, just
   // no longer crashing on its absence.
-  const xgf=(h.xgf5!=null&&aw.xgf5!=null&&(h.xgf5+aw.xgf5)>0)?h.xgf5/(h.xgf5+aw.xgf5):.5;
+  // 2026-12-01 audit (A6): the `bay` slot read xgf5, a hand-typed field no team has any more (all 32 teams are synthetic entries), so it was a constant .5 for every NHL game.  It is now the
+  // matchup's live 5v5 expected-goals share (MoneyPuck xGF/60 vs xGA/60, all 32 teams) -- one xG signal in the ensemble (the separate mpBoost nudge below is gone, so xG is not counted twice).
+  const _xgSh=t=>{const m=MONEYPUCK.teams&&MONEYPUCK.teams[t]&&MONEYPUCK.teams[t]['5on5'];if(!m)return null;if(m.xgf60>0&&m.xga60>0)return m.xgf60/(m.xgf60+m.xga60);const v=m.xgfPct;return v==null?null:(v<=1?v:v/100);};
+  const _xgH=_xgSh(hA),_xgA=_xgSh(awA);
+  const xgf=(_xgH!=null&&_xgA!=null)?.5+(_xgH-_xgA)/2:.5;
   const gE=(h.gsax!=null&&aw.gsax!=null)?(h.gsax*(1-(mc.injAdj?mc.injAdj.h.goalie.mp:0))-aw.gsax*(1-(mc.injAdj?mc.injAdj.a.goalie.mp:0)))/100:0; // injury: a primary goalie who is Out/IR is not credited his gsax (same rule as nhlMC's goalieComposite)
-  const hvM=((h.hv.off-aw.hv.def)+(h.hv.fin-aw.hv.fin)*.5)*.04;
-  const sm=((h.sw||0)-(aw.sw||0))*.015;
-  // Prefer the real, live-fetched MoneyPuck team data (MONEYPUCK.teams,
-  // populated by patchMoneyPuck() from docs/data.json's mp field — the
-  // actual fetch_moneypuck() backend call) over h.mp/aw.mp, which only
-  // ever came from the static 4-team MP_DATA table (MTL/VGK/COL/CAR,
-  // frozen from a past playoff matchup) — meaning 28 of 32 teams never
-  // got a MoneyPuck signal at all, and the 4 that did were stale. MoneyPuck's
-  // CSV situation convention is "5on5" for standard 5v5 play; xgfPct is
-  // their team-strength field name (not xgf_pct, which only ever existed
-  // in the static fallback table).
-  const mpH=(MONEYPUCK.teams&&MONEYPUCK.teams[hA]&&MONEYPUCK.teams[hA]['5on5'])||h.mp;
-  const mpA=(MONEYPUCK.teams&&MONEYPUCK.teams[awA]&&MONEYPUCK.teams[awA]['5on5'])||aw.mp;
-  // Normalize to a 0-100 scale regardless of source: MoneyPuck's raw CSV
-  // xGoalsPercentage is fractional (0-1), while the static MP_DATA fallback
-  // table used 0-100 — mixing live data for one side with the static
-  // fallback for the other (a real possibility if only one team has live
-  // MoneyPuck coverage) would otherwise silently compute a nonsense diff.
-  const _mpNorm=v=>v==null?null:(v<=1?v*100:v);
-  const mpHv=_mpNorm(mpH?.xgfPct??mpH?.xgf_pct),mpAv=_mpNorm(mpA?.xgfPct??mpA?.xgf_pct);
-  const mpBoost=(mpHv!=null&&mpAv!=null)?(mpHv-mpAv)*.004:0;
-  const edgeBoost=(h.edge?.avg_spd||20.5)-(aw.edge?.avg_spd||20.5);
+  // `fin` (goals minus 5v5 xGF, mostly power-play scoring) was a second finishing nudge on top of the one already inside gf60: removed (point-in-time Brier +.0012..+.0023 WITH it; in-sample it only looked useful because gf60 contains the game).
+  const hvM=(h.hv.off-aw.hv.def)*.04;
   // Real bug, found auditing the Adaptive tab: this blend was fully
   // hardcoded and never read NHL_ENS, so adaptiveTick()'s "NHL weight
   // nudged UP/DOWN" findings never touched a single real NHL prediction.
@@ -8624,8 +8618,7 @@ function nhlEns(hA,awA,marketOU,mkt){
   // this codebase (confirmed: no NHL_ELO exists, unlike NBA_ELO/
   // _CFB_DATA.elo) -- it's really MC (mc.hwP) + an xG-share rate stat
   // (xgf) + a handful of small situational edges (goalie quality/gE,
-  // special teams/sm, home-value/hvM, MoneyPuck/mpBoost, skating speed/
-  // edgeBoost) added at fixed magnitudes, plus a flat +.04 home-ice
+  // home-value/hvM) added at fixed magnitudes, plus a flat +.04 home-ice
   // constant (kept outside the weighted mix below, same role as NBA's
   // own separate hfa constant). To let NHL_ENS.mc/.bay/.elo genuinely
   // drive this without redesigning the model or shifting today's live
@@ -8639,7 +8632,7 @@ function nhlEns(hA,awA,marketOU,mkt){
   // formula EXACTLY (.64/.26/1.0 respectively -- .45+.19 both being
   // mc.hwP-linear terms in the old formula) -- a true no-op today, that
   // only diverges as adaptiveTick() actually nudges NHL_ENS from default.
-  const edgeRaw=gE*.19+sm*0.625+hvM*0.625+mpBoost+edgeBoost*.005;
+  const edgeRaw=gE*.19+hvM*0.625;
   const _nhlW=NHL_ENS||{mc:.50,bay:.20,elo:.30};
   const blended=mc.hwP*(.64/.50)*_nhlW.mc+xgf*(.26/.20)*_nhlW.bay+edgeRaw*(1/.30)*_nhlW.elo+.04;
   let p=sportCalibrate(Math.min(.92,Math.max(.08,blended)),'NHL');
@@ -8686,7 +8679,7 @@ function nhlEns(hA,awA,marketOU,mkt){
   // same way mc/bay already read as roughly-0-1 confidence numbers, so
   // it displays as "slightly above/below neutral" rather than a raw
   // small delta.
-  return{p,pModel,mc:mc.hwP,bay:xgf,elo:Math.min(1,Math.max(0,.5+edgeRaw)),xgf,gE,hvM,sm,mcD:mc,injH,injA,ouP:_mbOU?_mbOU.p:mc.overP,favCoverP:_mbPL?_mbPL.p:_favCover,mkt:{ml:_mbML,ou:_mbOU,pl:_mbPL}};
+  return{p,pModel,mc:mc.hwP,bay:xgf,elo:Math.min(1,Math.max(0,.5+edgeRaw)),xgf,gE,hvM,sm:0,mcD:mc,injH,injA,ouP:_mbOU?_mbOU.p:mc.overP,favCoverP:_mbPL?_mbPL.p:_favCover,mkt:{ml:_mbML,ou:_mbOU,pl:_mbPL}};
 }
 function renderBracket(){
   const el=document.getElementById('bracket');if(!el)return;
@@ -8758,7 +8751,7 @@ function renderNHLTonight(){
       const plDogP=Math.max(0.25,1-plP);
       const favGsax=hP>=.5?(h.gsax||0):(aw.gsax||0),dogGsax=hP>=.5?(aw.gsax||0):(h.gsax||0);
       const _gsaxStr=`GSAx: ${favGsax>=0?'+':''}${favGsax.toFixed(1)} vs ${dogGsax>=0?'+':''}${dogGsax.toFixed(1)}`+_nhlInjNote(mc);
-      const _ensStr1=`MC ${(ens.mc*100).toFixed(0)}% / xGF ${(ens.xgf*100).toFixed(0)}% / ELO ${(ens.elo*100).toFixed(0)}%`;
+      const _ensStr1=`MC ${(ens.mc*100).toFixed(0)}% / xGF ${(ens.xgf*100).toFixed(0)}% / EDGE ${(ens.elo*100).toFixed(0)}%`;
       const _fav1Home=hP>=aP;
       const _nm1=_evalMkts([
         _hkMkt(`${favTeam} ML`,favP,'mlFav',_fav1Home?hAsmD1:aAsmD1,_fav1Home?_px1.ml.home:_px1.ml.away,_fav1Home?_tnML:_hkBlComp(_tnML)),
@@ -8790,11 +8783,9 @@ function renderNHLTonight(){
       const _hXGF=_hLiveXgf!=null?(_hLiveXgf*100).toFixed(1):'--',_aXGF=_aLiveXgf!=null?(_aLiveXgf*100).toFixed(1):'--';
       const _hGF60=h.gf60?.toFixed(2)||'--',_aGF60=aw.gf60?.toFixed(2)||'--';
       const _hZone=(h.edge?.zone_off||h.edge?.zoneOff||50).toFixed(1),_aZone=(aw.edge?.zone_off||aw.edge?.zoneOff||50).toFixed(1);
-      const _hSpd=(h.edge?.avg_spd||20.5).toFixed(1),_aSpd=(aw.edge?.avg_spd||20.5).toFixed(1);
       const _favXGF=hP>=.5?_hXGF:_aXGF,_dogXGF=hP>=.5?_aXGF:_hXGF;
       const _favGF60=hP>=.5?_hGF60:_aGF60,_dogGF60=hP>=.5?_aGF60:_hGF60;
       const _favZone=hP>=.5?_hZone:_aZone,_dogZone=hP>=.5?_aZone:_hZone;
-      const _favSpd=hP>=.5?_hSpd:_aSpd,_dogSpd=hP>=.5?_aSpd:_hSpd;
       const _gaxDiff=(favGsax-dogGsax).toFixed(1);
       const _projH1=(_mc1?.avgH||2.6).toFixed(2),_projA1=(_mc1?.avgA||2.4).toFixed(2);
       const _otPct1=(_mc1?.otP*100||18).toFixed(0);
@@ -8804,18 +8795,17 @@ function renderNHLTonight(){
       const _nhl1Kelly=(_kelly(_bm1.prob,_bm1.dec||1.91)*100).toFixed(1);
       const _favGoalie=hP>=.5?(h.g1||'—'):(aw.g1||'—');
       const _dogGoalie=hP>=.5?(aw.g1||'—'):(h.g1||'—');
-      const _favSW=(hP>=.5?h.sw||0:aw.sw||0);const _dogSW=(hP>=.5?aw.sw||0:h.sw||0);
       let explanation='';
       if(topTier===0){explanation=`No qualifying edge (best ML ${(favP*100).toFixed(1)}% vs implied ${(1/(_bm1.dec||1.91)*100).toFixed(1)}%). xGF: ${_favXGF}% vs ${_dogXGF}%. ${_gsaxStr}. Projected ${_projH1}–${_projA1}. Skip or monitor for line movement before ${gh.time}.`;}
       else{
-        const _nhlCtx=`xGF: ${_favXGF}% vs ${_dogXGF}% | GF/60: ${_favGF60} vs ${_dogGF60} | Zone%: ${_favZone} vs ${_dogZone} | Spd: ${_favSpd} vs ${_dogSpd} mph | ${_gsaxStr} | GSAx gap: ${_gaxDiff}`;
+        const _nhlCtx=`xGF: ${_favXGF}% vs ${_dogXGF}% | GF/60: ${_favGF60} vs ${_dogGF60} | Zone%: ${_favZone} vs ${_dogZone} | ${_gsaxStr} | GSAx gap: ${_gaxDiff}`;
         const _nhlProj=`Projected: ${_projH1}–${_projA1} (O/U ${gh.ou}: ${(_mc1?.overP*100||50).toFixed(0)}% over, OT ${_otPct1}%)`;
         const _nhlEns=`${_ensStr1} (${_sigStr1})`;
         if(_bm1.side==='mlFav')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${favTeam} ML</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Goalies: ${_favGoalie} GSAx +${favGsax.toFixed(1)} vs ${_dogGoalie} GSAx ${dogGsax>=0?'+':''}${dogGsax.toFixed(1)} — ${parseFloat(_gaxDiff)>3?'decisive':'meaningful'} advantage. ${_nhlCtx}. ${_nhlProj}. ${_nhlEns}. Kelly ${_nhl1Kelly}%. ${_nm1.size}-unit play${_nm1.secStr}.`;
         else if(_bm1.side==='mlDog')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${dogTeam} ML</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Underdog value: ${_dogGoalie} GSAx ${dogGsax>=0?'+':''}${dogGsax.toFixed(1)} capable of stealing game despite xGF deficit. Dog xGF ${_dogXGF}% / Zone ${_dogZone}% signal competitive game. ${_nhlCtx}. ${_nhlProj}. ${_nhlEns}. Kelly ${_nhl1Kelly}%. ${_nm1.size}-unit play${_nm1.secStr}.`;
         else if(_bm1.side==='plFav'){const _pl1FavMC=plP,_pl1DogMC=1-plP;explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${favTeam} -1.5</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Fav covers -1.5 in ${(_pl1FavMC*100).toFixed(1)}% of 10k sims (proj ${(mc?.avgH||0).toFixed(1)}–${(mc?.avgA||0).toFixed(1)}). MC cover rate: ${(_pl1FavMC*100).toFixed(1)}% fav / ${(_pl1DogMC*100).toFixed(1)}% dog (10k sims). xGF ${_favXGF}% vs ${_dogXGF}% + GF/60 ${_favGF60}. ${_favGoalie} GSAx +${favGsax.toFixed(1)}. ${_nhlCtx}. ${_nhlEns}. Kelly ${_nhl1Kelly}%. ${_nm1.size}-unit play${_nm1.secStr}.`;}
         else if(_bm1.side==='plDog'){const _pl1DogMC=1-plP,_pl1FavMC=plP;explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${dogTeam} +1.5</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Dog covers +1.5 in ${(_pl1DogMC*100).toFixed(1)}% of 10k sims (proj ${(mc?.avgH||0).toFixed(1)}–${(mc?.avgA||0).toFixed(1)}). MC cover rate: ${(_pl1FavMC*100).toFixed(1)}% fav / ${(_pl1DogMC*100).toFixed(1)}% dog (10k sims). ${_dogGoalie} GSAx ${dogGsax>=0?'+':''}${dogGsax.toFixed(1)} limits damage. Dog Zone% ${_dogZone} / GF60 ${_dogGF60}. ${_nhlCtx}. ${_nhlEns}. Kelly ${_nhl1Kelly}%. ${_nm1.size}-unit play${_nm1.secStr}.`;}
-        else if(_bm1.side==='over')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">OVER ${gh.ou}</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Totals play: combined GF/60 ${(parseFloat(_favGF60)+parseFloat(_dogGF60)).toFixed(2)} projects ${(parseFloat(_projH1)+parseFloat(_projA1)).toFixed(1)} goals vs ${gh.ou} line. Pace/speed: ${_favSpd} vs ${_dogSpd} mph (open game). ${_nhlCtx}. ${_nhlProj}. ${_nhlEns}. Kelly ${_nhl1Kelly}%. ${_nm1.size}-unit play${_nm1.secStr}.`;
+        else if(_bm1.side==='over')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">OVER ${gh.ou}</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Totals play: combined GF/60 ${(parseFloat(_favGF60)+parseFloat(_dogGF60)).toFixed(2)} projects ${(parseFloat(_projH1)+parseFloat(_projA1)).toFixed(1)} goals vs ${gh.ou} line. ${_nhlCtx}. ${_nhlProj}. ${_nhlEns}. Kelly ${_nhl1Kelly}%. ${_nm1.size}-unit play${_nm1.secStr}.`;
         else explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">UNDER ${gh.ou}</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Low-scoring game: combined ERA ${_gsaxStr} + tight zone entry data projects under the number. GF/60: ${_favGF60} vs ${_dogGF60} — both rotations defensively sound. ${_nhlCtx}. ${_nhlProj}. ${_nhlEns}. Kelly ${_nhl1Kelly}%. ${_nm1.size}-unit play${_nm1.secStr}.`;
       }
       // "Why this pick" capture -- see _nhlGameCard's identical comment.
@@ -8828,7 +8818,7 @@ function renderNHLTonight(){
       if(topTier>0)_attachReasoning(_nm1,side=>_mcLineScore(mc,side,gh.ou,{n:25000}),{[_bm1.side]:explanation});
       else _attachReasoning(_nm1,side=>_mcLineScore(mc,side,gh.ou,{n:25000}));
       _autoLockCapture('NHL',gh.h,gh.a,_nm1,mc?`MC PROJ: ${gh.a} ${mc.avgA.toFixed(1)} – ${gh.h} ${mc.avgH.toFixed(1)} (Total ${mc.avgT.toFixed(1)})`:null,undefined,lg.date);
-      html+=`<div class="gc" style="border-left:2px solid rgba(255,204,0,.5)"><div class="gch"><div><div style="display:flex;align-items:center;gap:6px">${_teamLogoHTML('nhl',gh.a,'a',44)}<span class="gtm" style="color:var(--t)">${gh.a}</span><span style="color:var(--t3);font-size:15px;font-family:var(--mono)">at</span>${_teamLogoHTML('nhl',gh.h,'h',44)}<span class="gtm" style="color:var(--t)">${gh.h}</span></div>${_nhlGoalieRowHTML(gh.h,gh.a,lg.date,null,true)||`<div class="gsp">PRIMARY GOALIES: ${aw.g1} vs ${h.g1}</div>`}<div class="gsp">${gh.ctx?'G'+gh.gn+' · '+gh.ctx+' · ':''}<span style="color:var(--vc)">O/U ${gh.ou}</span></div></div><div style="text-align:right"><div class="np mono" style="font-size:19px">${statusDot}${statusTxt}</div></div></div><div class="brow"><div class="${hCS.c} chip" style="flex:1" onclick="lockH('${gh.h}','${gh.a}','ML','${gh.h}',${hP.toFixed(3)},'${hML}',${hD.toFixed(3)},${_hkExtraMeta(_px1.ml.home,_tnML)})"><div class="cht">ML ${gh.h}</div><div class="cho">${_mlFmt(hML)}</div><div style="font-family:var(--mono);font-size:10px;letter-spacing:.3px">${_hkSrcTag(_px1.ml.home)}</div>${_hkBlendTag(_tnML)}<div class="chp">${(hP*100).toFixed(1)}%</div><div class="cgrade"><span class="pill ${hCS.pl}">${hCS.lb}</span></div></div><div class="${aCS.c} chip" style="flex:1" onclick="lockH('${gh.h}','${gh.a}','ML','${gh.a}',${aP.toFixed(3)},'${aML}',${aD.toFixed(3)},${_hkExtraMeta(_px1.ml.away,_hkBlComp(_tnML))})"><div class="cht">ML ${gh.a}</div><div class="cho">${_mlFmt(aML)}</div><div style="font-family:var(--mono);font-size:10px;letter-spacing:.3px">${_hkSrcTag(_px1.ml.away)}</div>${_hkBlendTag(_hkBlComp(_tnML))}<div class="chp">${(aP*100).toFixed(1)}%</div><div class="cgrade"><span class="pill ${aCS.pl}">${aCS.lb}</span></div></div><div class="gbox" style="flex:2;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.16);border-radius:3px;padding:4px 5px;display:flex;flex-direction:column;align-items:center;gap:2px"><div style="font-family:var(--mono);font-size:13px;color:var(--t3);letter-spacing:1px">PUCK LINE</div><div style="display:flex;align-items:center;gap:2px"><button onclick="event.stopPropagation();_adjV('sprd_nhl1_${gh.h}_${gh.a}',-0.5)" style="font-family:var(--mono);font-size:16px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:rgba(220,190,255,.7);border-radius:2px;cursor:pointer;flex-shrink:0">−</button><input type="number" step="0.5" value="-1.5" id="sprd_nhl1_${gh.h}_${gh.a}" style="width:44px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);color:var(--t);font-family:var(--mono);font-size:16px;padding:2px 4px;border-radius:2px;text-align:center" oninput="_syncSprdLabels(this.id);_hkPxRefresh(this.id)"><button onclick="event.stopPropagation();_adjV('sprd_nhl1_${gh.h}_${gh.a}',0.5)" style="font-family:var(--mono);font-size:16px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:rgba(220,190,255,.7);border-radius:2px;cursor:pointer;flex-shrink:0">+</button></div><div style="display:flex;gap:2px;width:100%"><button onclick="event.stopPropagation();_spreadLockDir('${hP>=.5?gh.h:gh.a}','${hP>=.5?gh.a:gh.h}','${gh.h}','${gh.a}',null,${plP.toFixed(3)},'-1.5','sprd_nhl1_${gh.h}_${gh.a}','FAV','NHL')" style="flex:1;font-size:13px;padding:2px 3px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:var(--t);border-radius:2px;cursor:pointer;text-align:center"><div>${hP>=.5?gh.h:gh.a}</div><div id="fav_sprd_nhl1_${gh.h}_${gh.a}" style="font-size:11px;opacity:.85">-1.5</div></button><button onclick="event.stopPropagation();_spreadLockDir('${hP>=.5?gh.h:gh.a}','${hP>=.5?gh.a:gh.h}','${gh.h}','${gh.a}',null,${plP.toFixed(3)},'-1.5','sprd_nhl1_${gh.h}_${gh.a}','DOG','NHL')" style="flex:1;font-size:13px;padding:2px 3px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:var(--t);border-radius:2px;cursor:pointer;text-align:center"><div>${hP>=.5?gh.a:gh.h}</div><div id="dog_sprd_nhl1_${gh.h}_${gh.a}" style="font-size:11px;opacity:.85">+1.5</div></button></div>${_hkPxLabelHTML('sprd_nhl1_'+gh.h+'_'+gh.a,{kind:'pl',g:_pg1,favIsHome:hP>=aP,nhl:true})}${_hkBlendLabelHTML('sprd_nhl1_'+gh.h+'_'+gh.a,_tnPL,-1.5)}${typeof _nm1!=='undefined'?_boxGradeHTML(_nm1,['plFav','sprdFav','ahFav'],['plDog','sprdDog','ahDog']):''}</div><div class="gbox gbox2" style="flex:2;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.16);border-radius:3px;padding:5px 6px;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="font-family:var(--mono);font-size:13px;color:var(--t3);letter-spacing:1px">O/U LINE</div><div style="display:flex;align-items:center;gap:2px"><button onclick="event.stopPropagation();_adjV('ouinp_nhl1_${gh.h}_${gh.a}',-0.5)" style="font-family:var(--mono);font-size:16px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:rgba(220,190,255,.7);border-radius:2px;cursor:pointer;flex-shrink:0">−</button><input type="number" step="0.5" value="${gh.ou}" id="ouinp_nhl1_${gh.h}_${gh.a}" style="width:44px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);color:var(--t);font-family:var(--mono);font-size:16px;padding:2px 4px;border-radius:2px;text-align:center"><button onclick="event.stopPropagation();_adjV('ouinp_nhl1_${gh.h}_${gh.a}',0.5)" style="font-family:var(--mono);font-size:16px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:rgba(220,190,255,.7);border-radius:2px;cursor:pointer;flex-shrink:0">+</button></div><div style="display:flex;gap:3px"><button onclick="event.stopPropagation();_ouLockDir('${gh.h}','${gh.a}',null,${ouP.toFixed(3)},'${gh.ou}','ouinp_nhl1_${gh.h}_${gh.a}','OVER')" style="font-size:13px;padding:2px 6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:var(--t);border-radius:2px;cursor:pointer">▲ OVER</button><button onclick="event.stopPropagation();_ouLockDir('${gh.h}','${gh.a}',null,${ouP.toFixed(3)},'${gh.ou}','ouinp_nhl1_${gh.h}_${gh.a}','UNDER')" style="font-size:13px;padding:2px 6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:var(--t);border-radius:2px;cursor:pointer">▼ UNDER</button></div>${_hkPxLabelHTML('ouinp_nhl1_'+gh.h+'_'+gh.a,{kind:'ou',g:_pg1,line:gh.ou,nhl:true})}${_hkBlendLabelHTML('ouinp_nhl1_'+gh.h+'_'+gh.a,_tnOU,gh.ou)}${typeof _nm1!=='undefined'?_boxGradeHTML(_nm1,['over'],['under']):''}</div></div><div style="padding:8px 10px;background:rgba(4,0,12,.5);border-top:1px solid rgba(255,255,255,.05);margin-top:2px"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><span style="font-family:var(--mono);font-size:14px;color:var(--t3)">ENGINE REASONING</span></div>${_mcProjBarHTML(mc,gh.ou||5.5,gh.h,gh.a,{dec:2})}${_bestMarketBoxHTML(_nm1.tierN,_nm1.col,_nm1.lbl,_nm1.best.label,_nm1.best.prob,_nm1.best.evVal)}${_mvmBarHTML(_nm1.best)}${_altRowFor('NHL',gh.h,gh.a,lg.date,_nm1)}<div style="font-family:var(--mono);font-size:16px;color:var(--t2);line-height:1.7">${explanation}</div><div style="margin-top:6px;font-family:var(--mono);font-size:13px;color:var(--t3);letter-spacing:.5px;border-top:1px solid rgba(255,255,255,.05);padding-top:5px">MARKET SCAN: ${_nm1.mkts.map(_hkScanTxt).join(' · ')}</div></div><div style="display:flex;gap:5px;margin-top:6px;align-items:center;flex-wrap:wrap;padding:0 4px 4px"><span class="mono" style="font-size:16px;color:var(--t3)">MC:${(ens.mc*100).toFixed(0)}% xGF:${(ens.xgf*100).toFixed(0)}% ELO:${(ens.elo*100).toFixed(0)}% · PROJ ${mc?mc.avgH.toFixed(1)+'-'+mc.avgA.toFixed(1):'—'} · OT ${mc?(mc.otP*100).toFixed(0):0}%</span></div></div>`;
+      html+=`<div class="gc" style="border-left:2px solid rgba(255,204,0,.5)"><div class="gch"><div><div style="display:flex;align-items:center;gap:6px">${_teamLogoHTML('nhl',gh.a,'a',44)}<span class="gtm" style="color:var(--t)">${gh.a}</span><span style="color:var(--t3);font-size:15px;font-family:var(--mono)">at</span>${_teamLogoHTML('nhl',gh.h,'h',44)}<span class="gtm" style="color:var(--t)">${gh.h}</span></div>${_nhlGoalieRowHTML(gh.h,gh.a,lg.date,null,true)||`<div class="gsp">PRIMARY GOALIES: ${aw.g1} vs ${h.g1}</div>`}<div class="gsp">${gh.ctx?'G'+gh.gn+' · '+gh.ctx+' · ':''}<span style="color:var(--vc)">O/U ${gh.ou}</span></div></div><div style="text-align:right"><div class="np mono" style="font-size:19px">${statusDot}${statusTxt}</div></div></div><div class="brow"><div class="${hCS.c} chip" style="flex:1" onclick="lockH('${gh.h}','${gh.a}','ML','${gh.h}',${hP.toFixed(3)},'${hML}',${hD.toFixed(3)},${_hkExtraMeta(_px1.ml.home,_tnML)})"><div class="cht">ML ${gh.h}</div><div class="cho">${_mlFmt(hML)}</div><div style="font-family:var(--mono);font-size:10px;letter-spacing:.3px">${_hkSrcTag(_px1.ml.home)}</div>${_hkBlendTag(_tnML)}<div class="chp">${(hP*100).toFixed(1)}%</div><div class="cgrade"><span class="pill ${hCS.pl}">${hCS.lb}</span></div></div><div class="${aCS.c} chip" style="flex:1" onclick="lockH('${gh.h}','${gh.a}','ML','${gh.a}',${aP.toFixed(3)},'${aML}',${aD.toFixed(3)},${_hkExtraMeta(_px1.ml.away,_hkBlComp(_tnML))})"><div class="cht">ML ${gh.a}</div><div class="cho">${_mlFmt(aML)}</div><div style="font-family:var(--mono);font-size:10px;letter-spacing:.3px">${_hkSrcTag(_px1.ml.away)}</div>${_hkBlendTag(_hkBlComp(_tnML))}<div class="chp">${(aP*100).toFixed(1)}%</div><div class="cgrade"><span class="pill ${aCS.pl}">${aCS.lb}</span></div></div><div class="gbox" style="flex:2;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.16);border-radius:3px;padding:4px 5px;display:flex;flex-direction:column;align-items:center;gap:2px"><div style="font-family:var(--mono);font-size:13px;color:var(--t3);letter-spacing:1px">PUCK LINE</div><div style="display:flex;align-items:center;gap:2px"><button onclick="event.stopPropagation();_adjV('sprd_nhl1_${gh.h}_${gh.a}',-0.5)" style="font-family:var(--mono);font-size:16px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:rgba(220,190,255,.7);border-radius:2px;cursor:pointer;flex-shrink:0">−</button><input type="number" step="0.5" value="-1.5" id="sprd_nhl1_${gh.h}_${gh.a}" style="width:44px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);color:var(--t);font-family:var(--mono);font-size:16px;padding:2px 4px;border-radius:2px;text-align:center" oninput="_syncSprdLabels(this.id);_hkPxRefresh(this.id)"><button onclick="event.stopPropagation();_adjV('sprd_nhl1_${gh.h}_${gh.a}',0.5)" style="font-family:var(--mono);font-size:16px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:rgba(220,190,255,.7);border-radius:2px;cursor:pointer;flex-shrink:0">+</button></div><div style="display:flex;gap:2px;width:100%"><button onclick="event.stopPropagation();_spreadLockDir('${hP>=.5?gh.h:gh.a}','${hP>=.5?gh.a:gh.h}','${gh.h}','${gh.a}',null,${plP.toFixed(3)},'-1.5','sprd_nhl1_${gh.h}_${gh.a}','FAV','NHL')" style="flex:1;font-size:13px;padding:2px 3px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:var(--t);border-radius:2px;cursor:pointer;text-align:center"><div>${hP>=.5?gh.h:gh.a}</div><div id="fav_sprd_nhl1_${gh.h}_${gh.a}" style="font-size:11px;opacity:.85">-1.5</div></button><button onclick="event.stopPropagation();_spreadLockDir('${hP>=.5?gh.h:gh.a}','${hP>=.5?gh.a:gh.h}','${gh.h}','${gh.a}',null,${plP.toFixed(3)},'-1.5','sprd_nhl1_${gh.h}_${gh.a}','DOG','NHL')" style="flex:1;font-size:13px;padding:2px 3px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:var(--t);border-radius:2px;cursor:pointer;text-align:center"><div>${hP>=.5?gh.a:gh.h}</div><div id="dog_sprd_nhl1_${gh.h}_${gh.a}" style="font-size:11px;opacity:.85">+1.5</div></button></div>${_hkPxLabelHTML('sprd_nhl1_'+gh.h+'_'+gh.a,{kind:'pl',g:_pg1,favIsHome:hP>=aP,nhl:true})}${_hkBlendLabelHTML('sprd_nhl1_'+gh.h+'_'+gh.a,_tnPL,-1.5)}${typeof _nm1!=='undefined'?_boxGradeHTML(_nm1,['plFav','sprdFav','ahFav'],['plDog','sprdDog','ahDog']):''}</div><div class="gbox gbox2" style="flex:2;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.16);border-radius:3px;padding:5px 6px;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="font-family:var(--mono);font-size:13px;color:var(--t3);letter-spacing:1px">O/U LINE</div><div style="display:flex;align-items:center;gap:2px"><button onclick="event.stopPropagation();_adjV('ouinp_nhl1_${gh.h}_${gh.a}',-0.5)" style="font-family:var(--mono);font-size:16px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:rgba(220,190,255,.7);border-radius:2px;cursor:pointer;flex-shrink:0">−</button><input type="number" step="0.5" value="${gh.ou}" id="ouinp_nhl1_${gh.h}_${gh.a}" style="width:44px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);color:var(--t);font-family:var(--mono);font-size:16px;padding:2px 4px;border-radius:2px;text-align:center"><button onclick="event.stopPropagation();_adjV('ouinp_nhl1_${gh.h}_${gh.a}',0.5)" style="font-family:var(--mono);font-size:16px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:rgba(220,190,255,.7);border-radius:2px;cursor:pointer;flex-shrink:0">+</button></div><div style="display:flex;gap:3px"><button onclick="event.stopPropagation();_ouLockDir('${gh.h}','${gh.a}',null,${ouP.toFixed(3)},'${gh.ou}','ouinp_nhl1_${gh.h}_${gh.a}','OVER')" style="font-size:13px;padding:2px 6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:var(--t);border-radius:2px;cursor:pointer">▲ OVER</button><button onclick="event.stopPropagation();_ouLockDir('${gh.h}','${gh.a}',null,${ouP.toFixed(3)},'${gh.ou}','ouinp_nhl1_${gh.h}_${gh.a}','UNDER')" style="font-size:13px;padding:2px 6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:var(--t);border-radius:2px;cursor:pointer">▼ UNDER</button></div>${_hkPxLabelHTML('ouinp_nhl1_'+gh.h+'_'+gh.a,{kind:'ou',g:_pg1,line:gh.ou,nhl:true})}${_hkBlendLabelHTML('ouinp_nhl1_'+gh.h+'_'+gh.a,_tnOU,gh.ou)}${typeof _nm1!=='undefined'?_boxGradeHTML(_nm1,['over'],['under']):''}</div></div><div style="padding:8px 10px;background:rgba(4,0,12,.5);border-top:1px solid rgba(255,255,255,.05);margin-top:2px"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><span style="font-family:var(--mono);font-size:14px;color:var(--t3)">ENGINE REASONING</span></div>${_mcProjBarHTML(mc,gh.ou||5.5,gh.h,gh.a,{dec:2})}${_bestMarketBoxHTML(_nm1.tierN,_nm1.col,_nm1.lbl,_nm1.best.label,_nm1.best.prob,_nm1.best.evVal)}${_mvmBarHTML(_nm1.best)}${_altRowFor('NHL',gh.h,gh.a,lg.date,_nm1)}<div style="font-family:var(--mono);font-size:16px;color:var(--t2);line-height:1.7">${explanation}</div><div style="margin-top:6px;font-family:var(--mono);font-size:13px;color:var(--t3);letter-spacing:.5px;border-top:1px solid rgba(255,255,255,.05);padding-top:5px">MARKET SCAN: ${_nm1.mkts.map(_hkScanTxt).join(' · ')}</div></div><div style="display:flex;gap:5px;margin-top:6px;align-items:center;flex-wrap:wrap;padding:0 4px 4px"><span class="mono" style="font-size:16px;color:var(--t3)">MC:${(ens.mc*100).toFixed(0)}% xGF:${(ens.xgf*100).toFixed(0)}% EDGE:${(ens.elo*100).toFixed(0)}% · PROJ ${mc?mc.avgH.toFixed(1)+'-'+mc.avgA.toFixed(1):'—'} · OT ${mc?(mc.otP*100).toFixed(0):0}%</span></div></div>`;
     }
     el.innerHTML=html||'<div class="empty">NO NHL GAMES TONIGHT</div>';
     return;
@@ -8870,7 +8860,7 @@ function renderNHLTonight(){
     const plDogP2=Math.max(0.25,1-plP);
     const hGsax=h.gsax||0,aGsax=aw.gsax||0,favGsax=hP>=.5?hGsax:aGsax,dogGsax=hP>=.5?aGsax:hGsax;
     const _g2gsax=`GSAx: ${favGsax>=0?'+':''}${favGsax.toFixed(1)} vs ${dogGsax>=0?'+':''}${dogGsax.toFixed(1)}`+_nhlInjNote(mc);
-    const _ensStr2=`MC ${(ens.mc*100).toFixed(0)}% / xGF ${(ens.xgf*100).toFixed(0)}% / ELO ${(ens.elo*100).toFixed(0)}%`;
+    const _ensStr2=`MC ${(ens.mc*100).toFixed(0)}% / xGF ${(ens.xgf*100).toFixed(0)}% / EDGE ${(ens.elo*100).toFixed(0)}%`;
     const _nm2=_evalMkts([
       {label:`${favTeam} ML`,prob:favP,evVal:favEV2,side:'mlFav'},
       {label:`${dogTeam} ML`,prob:dogP,evVal:dogEV2,side:'mlDog'},
@@ -8926,7 +8916,7 @@ function renderNHLTonight(){
     <div style="margin-top:6px;font-family:var(--mono);font-size:13px;color:var(--t3);letter-spacing:.5px;border-top:1px solid rgba(255,255,255,.05);padding-top:5px">MARKET SCAN: ${_nm2.mkts.map(m=>m.label+':'+_gradeName(m)).join(' · ')}</div>
   </div>
   <div style="display:flex;gap:5px;margin-top:6px;align-items:center;flex-wrap:wrap;padding:0 4px 4px">
-    <span class="mono" style="font-size:16px;color:var(--t3)">MC:${(ens.mc*100).toFixed(0)}% xGF:${(ens.xgf*100).toFixed(0)}% ELO:${(ens.elo*100).toFixed(0)}% · PROJ ${mc?mc.avgH.toFixed(1)+'-'+mc.avgA.toFixed(1):'—'} · OT ${mc?(mc.otP*100).toFixed(0):0}%</span>
+    <span class="mono" style="font-size:16px;color:var(--t3)">MC:${(ens.mc*100).toFixed(0)}% xGF:${(ens.xgf*100).toFixed(0)}% EDGE:${(ens.elo*100).toFixed(0)}% · PROJ ${mc?mc.avgH.toFixed(1)+'-'+mc.avgA.toFixed(1):'—'} · OT ${mc?(mc.otP*100).toFixed(0):0}%</span>
     
   </div>
 </div>`;
@@ -12009,7 +11999,7 @@ function _nhlGameCard(espnEv){
       const _nhlFavEV3=hP>=aP?hEV:aEV,_nhlDogEV3=hP>=aP?aEV:hEV;
       const _fav3Home=hP>=aP;
       const _plDog3=Math.max(0.25,1-plP);
-      const _ensStr3=`MC ${(ens.mc*100).toFixed(0)}% / xGF ${(ens.xgf*100).toFixed(0)}% / ELO ${(ens.elo*100).toFixed(0)}%`;
+      const _ensStr3=`MC ${(ens.mc*100).toFixed(0)}% / xGF ${(ens.xgf*100).toFixed(0)}% / EDGE ${(ens.elo*100).toFixed(0)}%`;
       const _nhlEmailMc=_nhlMcD?`MC PROJ: ${an} ${_nhlMcD.avgA.toFixed(1)} – ${hn} ${_nhlMcD.avgH.toFixed(1)} (Total ${_nhlMcD.avgT.toFixed(1)}, exact)`:null;
       const _nm3=_evalMkts([
         _hkMkt(`${_nhlFav3} ML`,_nhlFavP3,'mlFav',_fav3Home?hAsmD3:aAsmD3,_fav3Home?_px.ml.home:_px.ml.away,_fav3Home?_gcML:_hkBlComp(_gcML)),
@@ -12106,7 +12096,7 @@ function _nhlGameCard(espnEv){
     <div style="margin-top:6px;font-family:var(--mono);font-size:13px;color:var(--t3);letter-spacing:.5px;border-top:1px solid rgba(255,255,255,.05);padding-top:5px">MARKET SCAN: ${_nm3.mkts.map(_hkScanTxt).join(' · ')}</div>
   </div>
   <div style="display:flex;gap:5px;margin-top:6px;align-items:center;flex-wrap:wrap;padding:0 4px 4px">
-    <span class="mono" style="font-size:16px;color:var(--t3)">MC:${(ens.mc*100).toFixed(0)}% xGF:${(ens.xgf*100).toFixed(0)}% ELO:${(ens.elo*100).toFixed(0)}%</span>
+    <span class="mono" style="font-size:16px;color:var(--t3)">MC:${(ens.mc*100).toFixed(0)}% xGF:${(ens.xgf*100).toFixed(0)}% EDGE:${(ens.elo*100).toFixed(0)}%</span>
   </div>
 </div>`;
 }
@@ -12194,7 +12184,7 @@ function renderNHLGamesOffline(){
     const _plDogOff=Math.max(0.25,1-plP);
     const favGsax=hP>=.5?(h.gsax||0):(aw.gsax||0),dogGsax=hP>=.5?(aw.gsax||0):(h.gsax||0);
     const _g3gsax=`GSAx: ${favGsax>=0?'+':''}${favGsax.toFixed(1)} vs ${dogGsax>=0?'+':''}${dogGsax.toFixed(1)}`+_nhlInjNote(mc);
-    const _ensStrOff=`MC ${(ens.mc*100).toFixed(0)}% / xGF ${(ens.xgf*100).toFixed(0)}% / ELO ${(ens.elo*100).toFixed(0)}%`;
+    const _ensStrOff=`MC ${(ens.mc*100).toFixed(0)}% / xGF ${(ens.xgf*100).toFixed(0)}% / EDGE ${(ens.elo*100).toFixed(0)}%`;
     const _ouLOff=g.ou||5.5;
     const _nmOff=_evalMkts([
       {label:`${_nhlFavOff} ML`,prob:_nhlFavPOff,evVal:_nhlFavEVOff,side:'mlFav'},
@@ -12254,7 +12244,7 @@ function renderNHLGamesOffline(){
     <div style="margin-top:6px;font-family:var(--mono);font-size:13px;color:var(--t3);letter-spacing:.5px;border-top:1px solid rgba(255,255,255,.05);padding-top:5px">MARKET SCAN: ${_nmOff.mkts.map(m=>m.label+':'+_gradeName(m)).join(' · ')}</div>
   </div>
   <div style="display:flex;gap:5px;margin-top:6px;align-items:center;flex-wrap:wrap;padding:0 4px 4px">
-    <span class="mono" style="font-size:16px;color:var(--t3)">MC:${(ens.mc*100).toFixed(0)}% xGF:${(ens.xgf*100).toFixed(0)}% ELO:${(ens.elo*100).toFixed(0)}% · PROJ ${mc?mc.avgH.toFixed(1)+'-'+mc.avgA.toFixed(1):'—'}</span>
+    <span class="mono" style="font-size:16px;color:var(--t3)">MC:${(ens.mc*100).toFixed(0)}% xGF:${(ens.xgf*100).toFixed(0)}% EDGE:${(ens.elo*100).toFixed(0)}% · PROJ ${mc?mc.avgH.toFixed(1)+'-'+mc.avgA.toFixed(1):'—'}</span>
     
   </div>
 </div>`;
@@ -13017,25 +13007,46 @@ function _hkPerfCrossTabHTML(sportTag){
     </table>
   </div>`;
 }
+// WEIGHTS OF THE FOUR EUROPEAN ENGINES (2026-12-01 audit A6).  The engines compute  p = mc.hwP * w.mc + log5 * (w.bay + w.elo)  (there is no separate Elo signal, so the Elo share has always been folded into the record term):
+// two numbers, "Monte Carlo" and "team record".  They are HOCKEY_ENS_DEFAULT = 70 / 30 unless the owner moves the slider.  Before this the CONFIG tab showed 50/20/30 while the engines ran 70/20/10, a saved choice
+// (localStorage hk_ens_<league>) was never read back, and the model-tab slider silently overrode the config-tab one.  Now one accessor feeds the engines AND both tabs, and a saved choice is reloaded at boot.
+const HOCKEY_ENS_DEFAULT={mc:.7,bay:.3};
+function _hkEnsW(league){const e=HOCKEY_ENS[league];return(e&&e.mc>=.05&&e.mc<=.95)?e:HOCKEY_ENS_DEFAULT;}
+function _hkLoadSavedEns(){
+  ['shl','liiga','nla','extraliga'].forEach(lg=>{
+    try{
+      const v=S.g('hk_ens_'+lg);
+      if(!v||!(v.mc>=.1&&v.mc<=.9))return;
+      // the old CONFIG tab displayed 50/20/30 whatever the engine ran, so an untouched SAVE wrote exactly that: not a choice, ignore it
+      if(Math.abs(v.mc-.5)<.005&&Math.abs((v.bay||0)-.2)<.005&&Math.abs((v.elo||0)-.3)<.005)return;
+      HOCKEY_ENS[lg]={mc:v.mc,bay:1-v.mc};
+    }catch(e){}
+  });
+}
 function renderHockeyLeagueModel(league){
-  var ens=HOCKEY_ENS[league]||S.g('hk_ens_'+league)||{mc:.5,bay:.2,elo:.3};
+  const ens=_hkEnsW(league);
   var el=document.getElementById(league+'-model-weights');
-  if(el)el.innerHTML=`<div style="font-family:var(--mono);font-size:15px;color:var(--t3);margin-top:8px">ACTIVE WEIGHTS — MC:${Math.round(ens.mc*100)}% · BAYESIAN:${Math.round(ens.bay*100)}% · ELO:${Math.round(ens.elo*100)}%</div>${_hkPerfCrossTabHTML(league.toUpperCase())}`;
+  if(el)el.innerHTML=`<div style="font-family:var(--mono);font-size:15px;color:var(--t3);margin-top:8px">ACTIVE WEIGHTS — MONTE CARLO:${Math.round(ens.mc*100)}% · TEAM RECORD (LOG5):${Math.round((1-ens.mc)*100)}%</div>${_hkPerfCrossTabHTML(league.toUpperCase())}`;
+  renderHockeyLeagueConfig(league);
 }
 function renderHockeyLeagueConfig(league){
-  var ens=HOCKEY_ENS[league]||S.g('hk_ens_'+league)||{mc:.5,bay:.2,elo:.3};
-  var mcEl=document.getElementById(league+'-cw-mc'),bayEl=document.getElementById(league+'-cw-bay'),eloEl=document.getElementById(league+'-cw-elo');
-  if(mcEl){mcEl.value=Math.round(ens.mc*100);document.getElementById(league+'-cw-mc-v').textContent=mcEl.value+'%';}
-  if(bayEl){bayEl.value=Math.round(ens.bay*100);document.getElementById(league+'-cw-bay-v').textContent=bayEl.value+'%';}
-  if(eloEl){eloEl.value=Math.round(ens.elo*100);document.getElementById(league+'-cw-elo-v').textContent=eloEl.value+'%';}
+  const ens=_hkEnsW(league),mc=Math.round(ens.mc*100);
+  ['w','cw'].forEach(k=>{
+    const mcEl=document.getElementById(league+'-'+k+'-mc');
+    if(mcEl)mcEl.value=mc;
+    const v=document.getElementById(league+'-'+(k==='w'?'mc':'cw-mc')+'-v');if(v)v.textContent=mc+'%';
+    const r=document.getElementById(league+'-'+(k==='w'?'rec':'cw-rec')+'-v');if(r)r.textContent=(100-mc)+'%';
+  });
 }
-function applyHockeyWeights(league){
-  const mc=+document.getElementById(league+'-w-mc')?.value||+document.getElementById(league+'-cw-mc')?.value||50;
-  const bay=+document.getElementById(league+'-w-bay')?.value||+document.getElementById(league+'-cw-bay')?.value||20;
-  const elo=+document.getElementById(league+'-w-elo')?.value||+document.getElementById(league+'-cw-elo')?.value||30;
-  const s=mc+bay+elo||100;
-  HOCKEY_ENS[league]={mc:mc/s,bay:bay/s,elo:elo/s};
+// src = 'w' (MODEL tab slider) or 'cw' (CONFIG tab slider): the slider the user just moved decides, then both tabs are re-synced.
+function applyHockeyWeights(league,src){
+  const el=document.getElementById(league+'-'+(src||'cw')+'-mc')||document.getElementById(league+'-w-mc');
+  const mc=Math.min(90,Math.max(10,+(el&&el.value)||70));
+  HOCKEY_ENS[league]={mc:mc/100,bay:1-mc/100};
   S.s('hk_ens_'+league,HOCKEY_ENS[league]);
+  renderHockeyLeagueConfig(league);
+  const wEl=document.getElementById(league+'-model-weights');
+  if(wEl)renderHockeyLeagueModel(league);
   toast(`// ${league.toUpperCase()} WEIGHTS SAVED`);
 }
 window.WNBA_ENS={mc:0.50,bay:0.20,elo:0.30};
@@ -13088,6 +13099,10 @@ function _hkQHBlend(t){
   const cur={pp:t.ppPct,pk:t.pkPct,sv:t.svPct},prev=p?{pp:p.ppPct,pk:p.pkPct,sv:p.svPct}:null;
   return{pp:mix(cur.pp,prev?prev.pp:null),pk:mix(cur.pk,prev?prev.pk:null),sv:mix(cur.sv,prev?prev.sv:null),w,cur,prev,gp:t.gp||0,prevGp:p?p.gp:null};
 }
+// Every win a team has: regulation (`w`, 3 points) + overtime/shootout (`wo`, 2 points).  Standings carry pts = 3w + 2wo + lo, verified for all 59 teams on 2026-12-01.  The log5 term of the four European
+// engines counted `w` only, so an OT/SO win read as a loss; the walk-forward Brier with all wins is better in all four leagues (-.0003 Liiga, -.0022 SHL, -.0026 NLA, -.0046 Extraliga) and the
+// favourite hit rate 1-3 points higher.
+function _hkAllWins(team){return(team&&team.w||0)+(team&&team.wo||0);}
 function _liigaBlendedRates(team){
   if(!team)return{gf:2.8,ga:2.8,gm:5.5,gp:0};
   const CAP=20; // full current-season weight once a team has 20 real games
@@ -13164,13 +13179,13 @@ function liigaEns(homeId,awayId,marketOU,mktGame){
   // Elo ratings store (which this v1 doesn't build).
   const bayP=team=>{
     if(!team)return .5;
-    const gp=team.gp||0,w=team.w||0;
+    const gp=team.gp||0,w=_hkAllWins(team);   // regulation + overtime/shootout wins (2026-12-01 audit A4: it used team.w alone, so an OT win counted as a loss: Plzen .31 vs its true .67)
     return(w+1)/(gp+2); // Beta(1,1) posterior mean
   };
   const hBay=bayP(h),aBay=bayP(aw);
   const denom=hBay*(1-aBay)+aBay*(1-hBay);
   const log5=denom?(hBay*(1-aBay))/denom:.5;
-  const w=HOCKEY_ENS.liiga||{mc:.7,bay:.2,elo:.1};
+  const w=_hkEnsW('liiga');
   // No independent Elo signal yet -- would need a persistent,
   // incrementally-updated ratings store this v1 doesn't build. Whatever
   // share the CONFIG tab's Elo slider is set to folds into the Bayesian
@@ -13318,13 +13333,13 @@ function nlaEns(homeId,awayId,marketOU,mktGame){
   const h=D.teams[homeId],aw=D.teams[awayId];
   const bayP=team=>{
     if(!team)return .5;
-    const gp=team.gp||0,w=team.w||0;
+    const gp=team.gp||0,w=_hkAllWins(team);   // regulation + overtime/shootout wins (2026-12-01 audit A4: it used team.w alone, so an OT win counted as a loss: Plzen .31 vs its true .67)
     return(w+1)/(gp+2);
   };
   const hBay=bayP(h),aBay=bayP(aw);
   const denom=hBay*(1-aBay)+aBay*(1-hBay);
   const log5=denom?(hBay*(1-aBay))/denom:.5;
-  const w=HOCKEY_ENS.nla||{mc:.7,bay:.2,elo:.1};
+  const w=_hkEnsW('nla');
   const bayShare=(w.bay||0)+(w.elo||0);
   // Same missing-calibration gap as liigaEns (see its own comment, fixed
   // 2026-10-01): never ran through sportCalibrate() before.
@@ -13436,13 +13451,13 @@ function extraligaEns(homeId,awayId,marketOU,mktGame){
   const h=D.teams[homeId],aw=D.teams[awayId];
   const bayP=team=>{
     if(!team)return .5;
-    const gp=team.gp||0,w=team.w||0;
+    const gp=team.gp||0,w=_hkAllWins(team);   // regulation + overtime/shootout wins (2026-12-01 audit A4: it used team.w alone, so an OT win counted as a loss: Plzen .31 vs its true .67)
     return(w+1)/(gp+2);
   };
   const hBay=bayP(h),aBay=bayP(aw);
   const denom=hBay*(1-aBay)+aBay*(1-hBay);
   const log5=denom?(hBay*(1-aBay))/denom:.5;
-  const w=HOCKEY_ENS.extraliga||{mc:.7,bay:.2,elo:.1};
+  const w=_hkEnsW('extraliga');
   const bayShare=(w.bay||0)+(w.elo||0);
   // Same missing-calibration gap as liigaEns (see its own comment, fixed
   // 2026-10-01): never ran through sportCalibrate() before.
@@ -13554,10 +13569,15 @@ function _hkFormFactorRaw(teamId,allGames,seasonRates){
 // team's OWN scoring-rate input only -- never its opponent's allowed-
 // goals side -- matching exactly how _socFormFactor is applied to hxg/
 // axg independently in _socExpectedGoals.
+// 2026-12-01 audit (B8): k = 0 -- the term is wired and tested but a no-op.  Point-in-time over 435 finished Liiga/SHL/NLA/Extraliga games the goals log-likelihood with the form factor (k .05) is 1.7 units
+// WORSE than without it (-.6 / -.6 / -.3 / -.3, the same sign in all four leagues) and the win-probability Brier +.0007 [-.0003,+.0016]; the NHL backtest of the same idea (3 seasons, 6,868 team-games,
+// scripts/backtest_hockey_models.py form) found k <= 0 as well.  Revisit only if a future walk-forward run shows a positive k.
+const HOCKEY_FORM_K=0;
 function _hkFormFactor(teamId,allGames,seasonRates){
+  if(!HOCKEY_FORM_K)return 1;
   const delta=_hkFormFactorRaw(teamId,allGames,seasonRates);
   if(delta==null)return 1;
-  return 1+Math.max(-0.06,Math.min(0.06,delta*0.05));
+  return 1+Math.max(-0.06,Math.min(0.06,delta*HOCKEY_FORM_K));
 }
 // Real empirical margin-of-victory signal for the puck line (-1.5/+1.5),
 // added 2026-09-29 -- each team's own real rate of winning a completed
@@ -14357,13 +14377,13 @@ function shlEns(homeId,awayId,marketOU,mktGame){
   // Elo ratings store (which this v1 doesn't build).
   const bayP=team=>{
     if(!team)return .5;
-    const gp=team.gp||0,w=team.w||0;
+    const gp=team.gp||0,w=_hkAllWins(team);   // regulation + overtime/shootout wins (2026-12-01 audit A4: it used team.w alone, so an OT win counted as a loss: Plzen .31 vs its true .67)
     return(w+1)/(gp+2); // Beta(1,1) posterior mean
   };
   const hBay=bayP(h),aBay=bayP(aw);
   const denom=hBay*(1-aBay)+aBay*(1-hBay);
   const log5=denom?(hBay*(1-aBay))/denom:.5;
-  const w=HOCKEY_ENS.shl||{mc:.7,bay:.2,elo:.1};
+  const w=_hkEnsW('shl');
   // No independent Elo signal yet -- would need a persistent,
   // incrementally-updated ratings store this v1 doesn't build. Whatever
   // share the CONFIG tab's Elo slider is set to folds into the Bayesian
@@ -18501,10 +18521,9 @@ function renderAdaptiveLearning(){
   // Soccer is deliberately not addable here at all -- it runs a
   // Poisson/xG model, not an MC/BAY/ELO ensemble, so there's no weight
   // triple to show in this card's own format.
-  const _hkEnsDefault={mc:.7,bay:.2,elo:.1};
   const _ensembleCards=[
     ...['NHL','NBA','NFL','CFB'].filter(s=>state.weights?.[s]).map(sport=>({sport,w:state.weights[sport],sp:Object.entries(state.sportPerf||{}).find(([s])=>s===sport)?.[1]})),
-    ...['SHL','LIIGA','NLA','EXTRALIGA'].map(sport=>({sport,w:(window.HOCKEY_ENS&&window.HOCKEY_ENS[sport.toLowerCase()])||_hkEnsDefault,sp:Object.entries(state.sportPerf||{}).find(([s])=>s===sport)?.[1]})),
+    ...['SHL','LIIGA','NLA','EXTRALIGA'].map(sport=>({sport,w:_hkEnsW(sport.toLowerCase()),sp:Object.entries(state.sportPerf||{}).find(([s])=>s===sport)?.[1]})),
   ];
   html+=`<div style="font-family:var(--mono);font-size:15px;letter-spacing:2px;color:var(--pc);margin:12px 0 6px">// AUTO-TUNED ENSEMBLE WEIGHTS</div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-bottom:12px">
@@ -18849,10 +18868,10 @@ function renderEngineOps(){
       {lbl:'NBA',ens:NBA_ENS,col:'var(--pc)'},
       {lbl:'NFL',ens:window.NFL_ENS,col:'var(--hc)'},
       {lbl:'CFB',ens:window.CFB_ENS,col:'var(--gc)'},
-      {lbl:'SHL',ens:HOCKEY_ENS.shl||{mc:.7,bay:.2,elo:.1},col:'var(--ic)'},
-      {lbl:'LIIGA',ens:HOCKEY_ENS.liiga||{mc:.7,bay:.2,elo:.1},col:'var(--ic)'},
-      {lbl:'NLA',ens:HOCKEY_ENS.nla||{mc:.7,bay:.2,elo:.1},col:'var(--ic)'},
-      {lbl:'EXTRALIGA',ens:HOCKEY_ENS.extraliga||{mc:.7,bay:.2,elo:.1},col:'var(--ic)'},
+      {lbl:'SHL',ens:_hkEnsW('shl'),col:'var(--ic)'},
+      {lbl:'LIIGA',ens:_hkEnsW('liiga'),col:'var(--ic)'},
+      {lbl:'NLA',ens:_hkEnsW('nla'),col:'var(--ic)'},
+      {lbl:'EXTRALIGA',ens:_hkEnsW('extraliga'),col:'var(--ic)'},
     ].map(_weightRow).join('')}
     <div style="font-family:var(--mono);font-size:13px;color:var(--t3);letter-spacing:1px;margin:10px 0 4px">SOCCER — POISSON/xG MODEL (not MC/Bayesian/ELO — same model shared across the 4 active leagues; Bundesliga retired 2026-09-23, MLS retired 2026-09-27)</div>
     <div style="font-family:var(--mono);font-size:14px;color:var(--t2);line-height:1.6">
@@ -27799,6 +27818,7 @@ document.addEventListener('DOMContentLoaded',()=>{(async()=>{
   }catch(e){}
   try{const se=S.g('ens');if(se)ENS=se;}catch{}
   try{const ne=S.g('nhl_ens');if(ne)NHL_ENS=ne;}catch{}
+  try{_hkLoadSavedEns();}catch{}   // European hockey ensemble weights saved from the MODEL / CONFIG tabs (2026-12-01 audit A6: they were never read back)
   try{const be=S.g('nba_ens');if(be)NBA_ENS=be;}catch{}
   // Real bug, found and fixed alongside the above: adaptiveTick() already
   // wrote WNBA_ENS to localStorage on every run, but nothing ever read it
