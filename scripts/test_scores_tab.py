@@ -235,7 +235,8 @@ class Scores(unittest.TestCase):
         pg.wait_for_function("document.querySelector('#sc-date').value==='2026-10-15'&&document.querySelectorAll('#sc-root .sc-card').length>0")
         self.assertEqual(pg.get_attribute("#sc-root [data-sc=today]", "aria-pressed"), "false")
         self.assertIn("THU, OCT 15", pg.inner_text("#sc-root .sc-day"))
-        self.assertTrue({d for p, d in self.fetched(n0)} == {"20261015"} and len({p for p, d in self.fetched(n0)}) == 8)  # one dated request per ESPN league
+        dated = [(p, d) for p, d in self.fetched(n0) if d]                                                          # the upcoming soccer cards' SIM also loads that league's own scoreboard (no date: the posted O/U), see test_scores_sim.py
+        self.assertTrue({d for p, d in dated} == {"20261015"} and len({p for p, d in dated}) == 8)                   # one dated request per ESPN league
         c = self.cards(pg)
         self.assertEqual({x["lg"] for x in c}, {"NHL", "CFB", "PL", "LIIGA"})                                       # ESPN day + the Liiga game from the schedule file
         self.assertTrue(all(x["b"] == "pre" for x in c))
