@@ -814,6 +814,40 @@ rect.mom-pin{fill:rgba(255,221,0,.09)}line.mom-pin{stroke:var(--gc);stroke-width
 .sc-ln{display:grid;grid-template-columns:50px minmax(0,1fr);gap:4px;min-height:17px;font-size:11px;line-height:1.55;letter-spacing:.02em;color:var(--t2);white-space:nowrap}
 .sc-ln .sc-l0{color:var(--t3);letter-spacing:0}.sc-ln .sc-lv{display:flex;min-width:0;overflow:hidden}.sc-ln .vt{min-width:0;overflow:hidden;text-overflow:ellipsis}.sc-ln .vp{flex:none;white-space:pre}.sc-ln b{color:var(--t);font-weight:700}.sc-ln .na{color:var(--t3)}
 .sc-ln.best .sc-lv{color:#f000ff;font-weight:700;text-shadow:0 0 6px rgba(240,0,255,.45)}
+.sc-fv{display:block;margin:8px 0 0 auto;padding:4px 9px;font-family:var(--mono);font-size:12px;letter-spacing:1px;color:var(--nc);background:rgba(0,240,255,.07);border:1px solid rgba(0,240,255,.45);border-radius:3px;cursor:pointer}.sc-fv:hover{background:rgba(0,240,255,.16)}@media (pointer:coarse){.sc-fv{min-height:36px}}
+.sc-card.sc-pre{cursor:pointer}.sc-card.sc-pre:hover{border-color:rgba(0,240,255,.5)}.sc-card.sc-pre:focus-visible{outline:2px solid var(--nc);outline-offset:1px}
+body.sc-ov-open{overflow:hidden}
+#sc-ov{position:fixed;inset:0;z-index:100000;display:none;flex-direction:column;background:var(--void);color:var(--t);font-family:var(--mono);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#sc-ov .so-bar{position:sticky;top:0;z-index:4;flex:0 0 auto;box-sizing:border-box;height:calc(48px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:10px;padding:env(safe-area-inset-top,0px) max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));border-bottom:1px solid rgba(0,240,255,.2);background:var(--b2)}
+#sc-ov .so-x{font-family:var(--mono);font-size:13px;letter-spacing:1px;color:var(--nc);background:transparent;border:1px solid rgba(0,240,255,.45);border-radius:3px;padding:5px 10px;min-height:34px;cursor:pointer}
+#sc-ov .so-ttl{flex:1;min-width:0;text-align:center;font-size:12px;letter-spacing:.5px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sc-ov .so-body{box-sizing:border-box;width:100%;max-width:760px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+#sc-ov .so-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+#sc-ov .so-tm{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+#sc-ov .so-tm img{width:54px;height:54px;object-fit:contain}
+#sc-ov .so-tn{font-family:var(--orb);font-size:16px;line-height:1.15;overflow-wrap:anywhere}
+#sc-ov .so-role{font-size:11px;letter-spacing:1px;color:var(--t3)}
+#sc-ov .so-wp{font-family:var(--orb);font-size:30px;font-weight:700;color:var(--t2)}#sc-ov .so-wp.fav{color:var(--nc)}
+#sc-ov .so-mid{flex:0 0 auto;align-self:center;text-align:center;color:var(--t3);font-size:12px;letter-spacing:1px}
+#sc-ov .so-mid .so-wp{font-size:22px}
+#sc-ov .so-bar3{display:flex;height:8px;margin:12px 0 4px;border-radius:4px;overflow:hidden;background:var(--w2)}
+#sc-ov .so-bar3 i{display:block;height:100%}#sc-ov .so-bar3 .a{background:rgba(255,255,255,.35)}#sc-ov .so-bar3 .d{background:rgba(255,255,255,.14)}#sc-ov .so-bar3 .h{background:var(--nc)}
+#sc-ov .so-when{margin:14px 0 4px;text-align:center;font-size:13px;letter-spacing:1px;color:var(--t2)}
+#sc-ov .so-tag{color:var(--nc);border:1px solid currentColor;border-radius:2px;padding:0 6px;margin-right:6px}
+#sc-ov .so-sec{margin-top:18px}
+#sc-ov .so-sh{font-size:12px;letter-spacing:2px;color:var(--t3);padding-bottom:5px;border-bottom:1px solid var(--w2)}
+#sc-ov .so-row{padding:10px 0;border-bottom:1px dashed var(--w2)}
+#sc-ov .so-r1{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#sc-ov .so-l{flex:none;min-width:84px;font-size:12px;letter-spacing:1.5px;color:var(--t3)}
+#sc-ov .so-v{flex:1;min-width:0;text-align:right;font-size:17px;color:var(--t);overflow-wrap:anywhere}#sc-ov .so-v b{font-weight:700}#sc-ov .so-v .p{color:var(--t2);margin-left:2px}
+#sc-ov .so-v .na{color:var(--t3);font-size:14px}
+#sc-ov .so-n{margin-top:3px;font-size:12px;line-height:1.45;color:var(--t3)}
+#sc-ov .so-row.best .so-v{color:#f000ff;font-weight:700;text-shadow:0 0 6px rgba(240,0,255,.45)}#sc-ov .so-row.best .so-v b,#sc-ov .so-row.best .so-v .p{color:inherit}
+#sc-ov .so-pk{margin-top:6px;font-size:13px;padding:3px 8px;border:1px solid var(--nc);border-radius:2px;color:var(--nc)}#sc-ov .so-pk.w{border-color:var(--rc);color:var(--rc)}#sc-ov .so-pk.l{border-color:var(--hc);color:var(--hc)}
+#sc-ov .so-foot{margin-top:18px;font-size:12px;line-height:1.5;color:var(--t3)}
+html.cv-ipad-app #sc-ov .so-bar{height:calc(48px + env(safe-area-inset-top,0px) + 16px);padding-top:calc(env(safe-area-inset-top,0px) + 16px)}
+@media (max-width:480px){#sc-ov .so-wp{font-size:26px}#sc-ov .so-tn{font-size:14px}#sc-ov .so-v{font-size:16px}}
+@media (pointer:coarse){#sc-ov .so-x{min-height:44px}}
 @media (max-width:640px){.sc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sc-card{padding:8px}.sc-ln{grid-template-columns:48px minmax(0,1fr);gap:2px;font-size:10.5px;letter-spacing:0}.sc-tz{display:none}}
 @media (pointer:coarse){.sc-btn{min-height:44px}.sc-date{min-height:44px}}
 .sc-pick{font-size:11px;padding:1px 6px;border:1px solid var(--nc);border-radius:2px;color:var(--nc);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -24914,7 +24948,7 @@ function _scStatus(g,b){
 // Soccer adds a DRAW row at the bottom.  The simulation runs one game at a time for the cards on screen (cached 30 min); the adjusted lines come from running each league's card builder once for the shown day
 // (computeTopPicksToday(day), 30 min cache) -- the same model run the Top Picks tab does.  A matchup with no team model says so instead of showing league averages.  Nothing here locks or emails anything.
 const _SC_SIM_N=4000,_SC_SIM_TTL=1800000;
-_SC.sim={};_SC.adj={};_SC.simWant=[];_SC.simBusy=false;_SC.adjBusy=false;
+_SC.sim={};_SC.adj={};_SC.cards={};_SC.ov=null;_SC.simWant=[];_SC.simBusy=false;_SC.adjBusy=false;
 function _scSimKey(g){return g.k+'|'+g.home+'|'+g.away+'|'+_scDayOf(g.startMs);}
 function _scSimName(g,side){   // the name the simulator's team picker holds: NFL / CFB take the club's name (the card carries ESPN's abbreviation), everything else the card's own label
   const a=side==='h'?g.home:g.away;
@@ -24969,7 +25003,7 @@ function _scAdjKick(){
   Promise.resolve().then(()=>day===today()?_tpComputeShared():computeTopPicksToday(day)).catch(e=>console.warn('[CV] scores adjusted lines failed',e)).finally(()=>{
     _SC.adj[day]={ts:Date.now()};_SC.adjBusy=false;if(_scVisible())_scPaint(true);});
 }
-function _scKick(){_scSimKick();_scAdjKick();}
+function _scKick(){_scSimKick();_scAdjKick();_scDetailPaint();}
 // this game's best adjusted spread / total (highest estimated win probability) and which of the two is the game's best overall
 function _scAdjFor(g,day){
   const reg=window._altReg||{};let spr=null,ou=null;
@@ -25011,12 +25045,71 @@ function _scCardHTML(x){
     return`<div class="sc-row${win&&win!==side?' lose':''}"><span class="sc-tm">${_teamLogoHTML(sport,name,side,22,{url:logo,name})}<span>${_escHtml(name)}</span></span>${wp!=null?`<span class="sc-sc sc-sw${fav?' fav':''}" title="Simulated win chance">${_scSimPct(wp)}</span>`:`<span class="sc-sc">${show?sc:'–'}</span>`}</div>`;};
   const st=_scStatus(g,b),lk=x.locks.map(p=>`<div class="sc-pick${p.outcome==='win'?' w':p.outcome==='loss'?' l':''}" title="Engine pick locked on this game: ${_escHtml(p.betOn)}">LOCKED ${_escHtml(p.betOn)}${p.outcome==='win'?' ✓':p.outcome==='loss'?' ✗':''}</div>`).join('');
   const tr=b!=='pre'&&_gtCovered(g);                                    // live or finished ESPN game: the whole card opens the game tracker
-  return`<div class="sc-card st-${b}${tr?' sc-trk':''}" role="listitem" data-b="${b}" data-lg="${_escHtml(g.tag)}"${tr?` data-gk="${_escHtml(g.k)}" data-gid="${_escHtml(g.id)}"`:''} aria-label="${_escHtml(g.tag+': '+g.away+(show?' '+g.awayScore:'')+' at '+g.home+(show?' '+g.homeScore:'')+', '+(b==='in'?'live, ':'')+st)}">`
+  const fv=b==='pre'&&!/postpon|cancel/i.test(g.note||'')&&!!SIM_CFG[g.k];   // an upcoming game with a team model: the whole card opens the full-screen view
+  if(fv){_SC.cards[_scSimKey(g)]={g,x};}
+  return`<div class="sc-card st-${b}${tr?' sc-trk':''}${fv?' sc-pre':''}" role="listitem" data-b="${b}" data-lg="${_escHtml(g.tag)}"${tr?` data-gk="${_escHtml(g.k)}" data-gid="${_escHtml(g.id)}"`:''}${fv?` data-sk="${_escHtml(_scSimKey(g))}" tabindex="0"`:''} aria-label="${_escHtml(g.tag+': '+g.away+(show?' '+g.awayScore:'')+' at '+g.home+(show?' '+g.homeScore:'')+', '+(b==='in'?'live, ':'')+st)}">`
     +`<div class="sc-top"><span class="sc-lg">${_escHtml(g.tag)}</span><span class="sc-st">${b==='in'?'<span class="sc-pulse" aria-hidden="true"></span>':''}${b==='pre'?_escHtml(st).replace(/(\s[A-Z]{2,5})$/,'<span class="sc-tz">$1</span>'):_escHtml(st)}</span></div>`
     +row('a',g.away,g.awayScore,g.awayLogo)+row('h',g.home,g.homeScore,g.homeLogo)
     +(b==='pre'&&!/postpon|cancel/i.test(g.note||'')?_scLinesHTML(g):'')
-    +(lk?`<div class="sc-lk">${lk}</div>`:'')+(tr?`<button type="button" class="gt-btn" data-gt="1">TRACK ▸</button>`:'')+`</div>`;
+    +(lk?`<div class="sc-lk">${lk}</div>`:'')+(tr?`<button type="button" class="gt-btn" data-gt="1">TRACK ▸</button>`:'')+(fv?`<button type="button" class="sc-fv" data-sv="1" aria-label="Open the full view of ${_escHtml(g.away)} at ${_escHtml(g.home)}">FULL VIEW ▸</button>`:'')+`</div>`;
 }
+// ── FULL VIEW of an upcoming game (owner 2026-12-02: click the card for a matchup before it starts and see everything on the card, full screen: projection, spread, total, adjusted spread, adjusted total, and the draw where it applies) ──
+// Reads the same cached numbers the card shows (_scSimRow for the simulation, _scAdjFor for the adjusted lines), so the two never disagree; it repaints itself when a late result arrives.  Display only: nothing here locks or sends anything.
+function _scFvSport(g){return g.k==='nba'||g.k==='nhl'||g.k==='cfb'||g.k==='nfl'?g.k:_LV_ESPN.some(d=>d.k===g.k)?'soccer':g.k;}
+function _scDetailHTML(){
+  const o=_SC.ov;if(!o)return'';
+  const ent=_SC.cards[o.key]||o,g=ent.g,x=ent.x||{},day=_scDayOf(g.startMs),c=_scSimRow(g),r=c&&c.r,adj=_scAdjFor(g,day),adjDone=!!_SC.adj[day];
+  const wait='<span class="na">calculating…</span>',none='<span class="na">not offered</span>';
+  const f=v=>r&&r.goals?v.toFixed(1):String(Math.round(v)),pc=_scSimPct,sport=_scFvSport(g),nm=t=>_escHtml(t);
+  const row=(lbl,val,note,cls)=>`<div class="so-row${cls?' '+cls:''}"><div class="so-r1"><span class="so-l">${lbl}</span><span class="so-v">${val}</span></div>${note?`<div class="so-n">${note}</div>`:''}</div>`;
+  const team=(side,name,logo,wp,other)=>`<div class="so-tm">${_teamLogoHTML(sport,name,side,54,{url:logo,name})}<span class="so-tn">${nm(name)}</span><span class="so-role">${side==='h'?'HOME':'AWAY'}</span>${wp!=null?`<span class="so-wp${wp>=other&&wp>(r.soccer?r.dP:0)?' fav':''}" title="Simulated win chance">${pc(wp)}</span>`:''}</div>`;
+  const when=new Date(g.startMs).toLocaleString([],{weekday:'long',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+  let h=`<div class="so-when"><span class="so-tag">${nm(g.tag)}</span>${nm(when.toUpperCase())}</div>`
+    +`<div class="so-hd">${team('a',g.away,g.awayLogo,r?r.aP:null,r?r.hP:0)}<div class="so-mid">${r&&r.soccer?`DRAW<br><span class="so-wp">${pc(r.dP)}</span>`:'AT'}</div>${team('h',g.home,g.homeLogo,r?r.hP:null,r?r.aP:0)}</div>`;
+  if(r){const a=Math.round(r.aP*100),d=r.soccer?Math.round(r.dP*100):0,hh=Math.max(0,100-a-d);
+    h+=`<div class="so-bar3" role="img" aria-label="Simulated win chances"><i class="a" style="width:${a}%"></i>${d?`<i class="d" style="width:${d}%"></i>`:''}<i class="h" style="width:${hh}%"></i></div>`;}
+  const proj=!c?wait:!r?'<span class="na">NO TEAM MODEL for this matchup, so no simulation is shown</span>':`<b>${nm(g.away)} ${f(r.aM)} – ${nm(g.home)} ${f(r.hM)}</b> <span class="p">${f(r.tM)} total</span>`;
+  const spread=!c?wait:r&&r.sp?`<b>${nm(r.sp.fav==='h'?g.home:g.away)} -${_simFmtLine(r.sp.pts)}</b> <span class="p">covers ${pc(r.sp.p)}</span>`:none;
+  const total=!c?wait:r&&r.line!=null?`<b>${_simFmtLine(r.line)}</b> <span class="p">${r.lean==='O'?'OVER':'UNDER'} ${pc(r.leanP)}</span>`:none;
+  const ab=a=>nm(String(a.label)),adjRow=(key,lbl,note)=>{const a=adj[key],best=adj.best===key;
+    return a?row(lbl,`<b>${ab(a)}</b> <span class="p">${pc(a.prob)}${best?' ★':''}</span>`,(best?'BEST ADJUSTED LINE for this game. ':'')+note,best?'best':''):row(lbl,adjDone?none:wait,note);};
+  h+=`<div class="so-sec"><div class="so-sh">SIMULATION</div>`
+    +row('PROJECTION',proj,'Projected score and total from the model simulation, home edge, injuries and form on.')
+    +(r&&r.soccer?row('DRAW',`<b>${pc(r.dP)}</b>`,'Simulated chance of a draw after 90 minutes.'):'')
+    +`</div><div class="so-sec"><div class="so-sh">POSTED LINES</div>`
+    +row('SPREAD',spread,'The favourite on the posted spread, and the simulated chance it covers.')
+    +row('TOTAL',total,'The posted over/under, and the simulation\'s lean with its chance.')
+    +`</div><div class="so-sec"><div class="so-sh">ADJUSTED LINES</div>`
+    +adjRow('spr','ADJ SPREAD','The posted spread moved to a safer number. An estimate, shown whether or not it is locked.')
+    +adjRow('ou','ADJ TOTAL','The posted total moved to a safer number. An estimate, shown whether or not it is locked.')
+    +`</div>`;
+  const lk=(x.locks||[]).map(p=>`<div class="so-pk${p.outcome==='win'?' w':p.outcome==='loss'?' l':''}">LOCKED ${_escHtml(p.betOn)}</div>`).join('');
+  if(lk)h+=`<div class="so-sec"><div class="so-sh">ENGINE PICKS LOCKED ON THIS GAME</div>${lk}</div>`;
+  h+=`<div class="so-foot">Monte Carlo simulation (${_SC_SIM_N.toLocaleString()} runs) from the same ${nm(g.tag)} engine model as its league tab. Win chances include overtime / shootout. Projections and adjusted lines are estimates, not picks.</div>`;
+  return h;
+}
+function _scDetailPaint(){
+  const ov=document.getElementById('sc-ov');if(!ov||!_SC.ov||ov.style.display==='none')return;
+  const body=ov.querySelector('.so-body'),html=_scDetailHTML();
+  if(body&&html!==_SC.ov.sig){const top=ov.scrollTop;body.innerHTML=html;_SC.ov.sig=html;ov.scrollTop=top;}
+}
+function _scDetailOpen(key,from){
+  const ent=_SC.cards[key];if(!ent)return;
+  _SC.ov={key,g:ent.g,x:ent.x,sig:'',from:from||null};
+  let ov=document.getElementById('sc-ov');
+  if(!ov){ov=document.createElement('div');ov.id='sc-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Game details');
+    ov.innerHTML='<div class="so-bar"><button type="button" class="so-x" aria-label="Close">✕ CLOSE</button><span class="so-ttl"></span></div><div class="so-body"></div>';
+    ov.querySelector('.so-x').addEventListener('click',_scDetailClose);document.body.appendChild(ov);}
+  ov.querySelector('.so-ttl').textContent=ent.g.away+' at '+ent.g.home;
+  ov.style.display='flex';ov.scrollTop=0;document.body.classList.add('sc-ov-open');
+  _scDetailPaint();_scKick();
+  try{ov.querySelector('.so-x').focus({preventScroll:true});}catch(e){}
+}
+function _scDetailClose(){
+  const ov=document.getElementById('sc-ov');if(ov)ov.style.display='none';document.body.classList.remove('sc-ov-open');
+  const from=_SC.ov&&_SC.ov.from;_SC.ov=null;try{if(from&&document.contains(from))from.focus({preventScroll:true});}catch(e){}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&_SC.ov)_scDetailClose();});
 function _scPaint(quiet){
   const root=document.getElementById('sc-root');if(!root)return;
   const ae=document.activeElement;
@@ -25075,6 +25168,7 @@ function _scOnLive(){if(_scVisible()&&_scDay()===today())_scPaint(true);}
   const root=document.getElementById('sc-root');if(!root)return;
   root.addEventListener('click',e=>{
     const tc=e.target.closest('.sc-card[data-gid]');if(tc&&root.contains(tc)&&!e.target.closest('[data-sc]'))return _gtOpen(tc.getAttribute('data-gk'),tc.getAttribute('data-gid'));
+    const pc=e.target.closest('.sc-card[data-sk]');if(pc&&root.contains(pc)&&!e.target.closest('[data-sc]'))return _scDetailOpen(pc.getAttribute('data-sk'),pc);
     const b=e.target.closest('[data-sc]');if(!b||!root.contains(b))return;
     const a=b.getAttribute('data-sc'),v=b.getAttribute('data-v');
     if(a==='lg')_SC.lg=v;else if(a==='st')_SC.st=v;else if(a==='reset'){_SC.lg='ALL';_SC.st='ALL';}
@@ -25083,6 +25177,7 @@ function _scOnLive(){if(_scVisible()&&_scDay()===today())_scPaint(true);}
     else if(a==='refresh')return renderScores(true);
     _scPaint();
   });
+  root.addEventListener('keydown',e=>{const pc=e.target.closest&&e.target.closest('.sc-card[data-sk]');if(pc&&e.target===pc&&(e.key==='Enter'||e.key===' ')){e.preventDefault();_scDetailOpen(pc.getAttribute('data-sk'),pc);}});
   root.addEventListener('change',e=>{if(e.target.id==='sc-date'&&/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){e.target.blur();_scGo(e.target.value);}});   // blur: the picker is done, so poll repaints may resume
 })();
 // the only timer: nothing happens while the tab is hidden / off screen / on another day.  A live ESPN game -> mark its league due so the live layer's own refreshLive() re-fetches it (it repaints via _scOnLive).
