@@ -136,8 +136,9 @@ class Engines(unittest.TestCase):
 
     def test_nba_spread_chip_uses_the_same_margin_sigma(self):
         html = (ROOT / "docs" / "app.html").read_text()
-        # the chip's cover probability is _nbaCoverP (shared with the Scores tab), and it divides by the engine's own margin sigma
-        self.assertIn("normalCDF((favProjMargin-line)/NBA_SIGMA_MARGIN+0.015)", html)
+        # the chip's cover probability is _nbaCoverP (shared with the Scores tab), it divides by the engine's own margin sigma, and the stray +0.015 on the z score (a free 0.6 pt of cover probability) is gone
+        self.assertIn("normalCDF((favProjMargin-line)/NBA_SIGMA_MARGIN)", html)
+        self.assertNotIn("NBA_SIGMA_MARGIN+0.015", html)
         self.assertIn("const sprdP=_nbaCoverP(favProjMargin,lineMargin);", html)
         self.assertNotIn("const _nbaSigma=11.5;", html)
 
