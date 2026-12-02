@@ -92,7 +92,7 @@ class Parity(unittest.TestCase):
 
     def test_no_card_posts_the_raw_model_margin_as_its_line(self):
         src = (ROOT / "docs" / "app.html").read_text()
-        self.assertEqual(src.count("Math.abs(g.spread):_postedHalf(mc.avgMargin)"), 2)      # CFB + NFL cards
+        self.assertEqual(src.count("Math.abs(g.spread):_postedHalf(mc.avgMargin)"), 4)      # CFB + NFL: each card AND its card-probability helper (_cfbCardProbs / _nflCardProbs, which the Scores tab shares)
         self.assertNotIn("Math.abs(g.spread):Math.abs(mc.avgMargin)", src)
 
     def test_every_adjusted_line_ends_in_point_five(self):

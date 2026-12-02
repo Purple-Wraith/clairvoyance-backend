@@ -318,6 +318,7 @@ class MainPolicy(unittest.TestCase):
         with mock.patch.object(H, "GITHUB_TOKEN", token), mock.patch.object(H, "ALERT_TO", "owner@example.com"), \
                 mock.patch.object(H, "check_lock_markers", return_value=[]), \
                 mock.patch.object(H, "check_pending_emails", return_value=[]), \
+                mock.patch.object(H, "check_unlocked_legs", return_value=[]), \
                 mock.patch.object(H, "check_workflow", return_value=None), \
                 mock.patch.object(H, "check_refresh_health", return_value=wf_findings), \
                 mock.patch.object(H, "check_data_freshness", return_value=data_findings), \

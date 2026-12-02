@@ -209,6 +209,78 @@ class SimCards(unittest.TestCase):
         self.assertEqual(r, [{"fav": "h", "pts": 1.5}, {"fav": "a", "pts": 2.5}, {"fav": "h", "pts": 12.5}, {"fav": "a", "pts": 1.5}, {"fav": "h", "pts": 1.5}, None, None])
         pg.close()
 
+    # ---- FULL VIEW (owner 2026-12-02): click an upcoming card -> everything on it, full screen ----
+    def fv_rows(self, pg):
+        return {r.split("\t")[0]: r.split("\t")[1] for r in pg.evaluate("[...document.querySelectorAll('#sc-ov .so-row')].map(r=>r.querySelector('.so-l').textContent+'\\t'+r.querySelector('.so-v').innerText.replace(/\\s+/g,' ').trim())")}
+
+    def test_clicking_an_upcoming_card_opens_every_line_full_screen(self):
+        pg = self.tab()
+        self.card(pg, "LAL").click()
+        pg.wait_for_selector("#sc-ov .so-row")
+        self.assertEqual(pg.evaluate("getComputedStyle(document.getElementById('sc-ov')).display"), "flex")
+        self.assertEqual(pg.evaluate("(()=>{const r=document.getElementById('sc-ov').getBoundingClientRect();return[r.width,r.height]===[innerWidth,innerHeight]||(Math.round(r.width)===innerWidth&&Math.round(r.height)===innerHeight)})()"), True)
+        r = self.fv_rows(pg)
+        self.assertEqual(list(r.keys()), ["PROJECTION", "SPREAD", "TOTAL", "ADJ SPREAD", "ADJ TOTAL"])      # no DRAW row outside soccer
+        self.assertEqual(r["PROJECTION"], "LAL 105 – BOS 110 215 total")
+        self.assertEqual(r["SPREAD"], "BOS -5.5 covers 60%")
+        self.assertEqual(r["TOTAL"], "214.5 OVER 55%")
+        self.assertEqual(r["ADJ SPREAD"], "LAL +11.5 68% ★")                                              # the game's best adjusted line is lit and starred, like on the card
+        self.assertEqual(r["ADJ TOTAL"], "OVER 205.5 67%")
+        self.assertEqual(pg.locator("#sc-ov .so-row.best").count(), 1)
+        self.assertEqual(pg.locator("#sc-ov .so-wp").all_inner_texts(), ["40%", "60%"])
+        self.assertIn("LAL", pg.inner_text("#sc-ov .so-ttl")); self.assertIn("BOS", pg.inner_text("#sc-ov .so-ttl"))
+        pg.close()
+
+    def test_soccer_full_view_adds_the_draw_and_the_three_way_bar(self):
+        pg = self.tab()
+        pg.click("#sc-root [aria-label='Next day']")
+        pg.wait_for_function("document.querySelector('#sc-date').value==='2026-10-15'&&document.querySelectorAll('#sc-root .sc-card').length>0")
+        self.wait_done(pg)
+        self.card(pg, "Liverpool").click()
+        pg.wait_for_selector("#sc-ov .so-row")
+        r = self.fv_rows(pg)
+        self.assertEqual(list(r.keys()), ["PROJECTION", "DRAW", "SPREAD", "TOTAL", "ADJ SPREAD", "ADJ TOTAL"])
+        self.assertEqual(r["DRAW"], "23%"); self.assertEqual(r["SPREAD"], "not offered"); self.assertEqual(r["ADJ TOTAL"], "OVER 1.5 74% ★")
+        self.assertEqual(pg.locator("#sc-ov .so-wp").all_inner_texts(), ["25%", "23%", "52%"])            # away, draw, home
+        self.assertEqual(pg.locator("#sc-ov .so-bar3 i").count(), 3)
+        pg.close()
+
+    def test_a_matchup_with_no_model_says_so_and_closing_works_three_ways(self):
+        pg = self.tab()
+        self.card(pg, "MTL").click()
+        pg.wait_for_selector("#sc-ov .so-row")
+        self.assertIn("NO TEAM MODEL", self.fv_rows(pg)["PROJECTION"])
+        pg.click("#sc-ov .so-x")                                                                       # the button
+        self.assertEqual(pg.evaluate("getComputedStyle(document.getElementById('sc-ov')).display"), "none")
+        self.assertFalse(pg.evaluate("document.body.classList.contains('sc-ov-open')"))
+        self.card(pg, "LAL").click(); pg.wait_for_selector("#sc-ov .so-row")
+        pg.keyboard.press("Escape")                                                                    # the Escape key
+        self.assertEqual(pg.evaluate("getComputedStyle(document.getElementById('sc-ov')).display"), "none")
+        self.card(pg, "LAL").focus(); pg.keyboard.press("Enter")                                       # the keyboard opens it too
+        pg.wait_for_selector("#sc-ov .so-row")
+        self.assertEqual(pg.evaluate("getComputedStyle(document.getElementById('sc-ov')).display"), "flex")
+        pg.close()
+
+    def test_live_and_final_cards_do_not_open_the_full_view_and_no_dead_button(self):
+        pg = self.tab()
+        for x in pg.evaluate("[...document.querySelectorAll('#sc-root .sc-card.st-in,#sc-root .sc-card.st-post')].map(c=>({sk:c.hasAttribute('data-sk'),sv:!!c.querySelector('.sc-fv[data-sv]'),t:c.innerText}))"):
+            self.assertFalse(x["sk"], x["t"]); self.assertFalse(x["sv"], x["t"])
+        self.assertTrue(all(pg.evaluate("[...document.querySelectorAll('#sc-root .sc-card.st-pre[data-sk]')].map(c=>!!c.querySelector('.sc-fv[data-sv]'))")))
+        pg.close()
+
+    def test_the_full_view_fills_in_when_the_numbers_arrive_and_fits_an_iphone(self):
+        pg = self.page(width=402)
+        pg.evaluate(STUB)
+        self.open_tab(pg); self.wait_done(pg)
+        self.card(pg, "LAL").click()
+        pg.wait_for_selector("#sc-ov .so-row")
+        pg.evaluate("window._altReg['NBA|2026-10-14|BOS|LAL|SPREAD'].alt.label='Washington Commanders +11.5';_scPaint();_scDetailPaint()")
+        self.assertIn("Washington Commanders +11.5", self.fv_rows(pg)["ADJ SPREAD"])                     # a long label wraps instead of hiding the chance
+        self.assertIn("68%", self.fv_rows(pg)["ADJ SPREAD"])
+        r = pg.evaluate("(()=>{const o=document.getElementById('sc-ov');return{x:o.scrollWidth>o.clientWidth+1,page:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,bar:o.querySelector('.so-bar').getBoundingClientRect().height}})()")
+        self.assertFalse(r["x"]); self.assertFalse(r["page"])
+        pg.close()
+
 
 if __name__ == "__main__":
     unittest.main()

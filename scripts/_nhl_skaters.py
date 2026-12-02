@@ -79,3 +79,50 @@ def build_skater_value(cur_rows: list[dict], prior_rows: list[dict], shrink: int
     for v in players.values():
         v.sort(key=lambda e: (e[0], -e[1]))
     return players
+
+
+# ---------------------------------------------------------------------------------------------------------------------------
+# PAGINATION (2026-12-01 hockey audit, A3).  The NHL stats API silently CAPS every skater/summary response at 100 rows no matter
+# what `limit` says (limit=-1 -- "everything" -- also returns 100).  With ~800 skaters per season the table held 61 players and the
+# injury adjustment matched 10 of 94 injured skaters (MacKinnon, Pastrnak, Bedard, Necas, Kane ... all missing).  The fix is to walk
+# `start` in steps of PAGE_SIZE until the payload's own `total` is reached (or a page comes back short/empty), with a stable sort so
+# a row can never fall between two pages, and to de-duplicate on (playerId, teamAbbrevs) in case a page boundary repeats a row.
+PAGE_SIZE = 100
+MAX_PAGES = 30          # 3,000 rows: ~4x a real season, a hard stop against a server that ignores `start` and repeats a page forever
+SORT_PARAM = '[{"property":"playerId","direction":"ASC"}]'
+
+
+def fetch_all_rows(get_page, page_size: int = PAGE_SIZE, max_pages: int = MAX_PAGES) -> list[dict]:
+    """Collect EVERY skater row for a season through `get_page(start, limit, sort) -> {"data": [...], "total": n} | None`.
+
+    `get_page` is the only network seam (clairvoyance_update.fetch_nhl_skater_value passes a requests-backed one; the tests pass fixture pages).
+    `sort` is SORT_PARAM or None: if the very first sorted request fails the whole walk is retried once WITHOUT the sort param (a server that
+    rejects the parameter must not turn a 10-of-94 table into an empty one).  A later page that fails ends the walk and keeps what was
+    collected (a partial table only disables the adjustment for the missing players -- the same fail-open direction as an unmatched name)."""
+    def walk(sort):
+        rows: list[dict] = []
+        seen: set = set()
+        total = None
+        for page in range(max_pages):
+            payload = get_page(page * page_size, page_size, sort)
+            if payload is None:
+                return rows, False
+            data = payload.get("data") or []
+            if isinstance(payload.get("total"), int):
+                total = payload["total"]
+            fresh = 0
+            for r in data:
+                key = (r.get("playerId"), r.get("teamAbbrevs"), r.get("skaterFullName"))
+                if key in seen:
+                    continue
+                seen.add(key)
+                rows.append(r)
+                fresh += 1
+            if len(data) < page_size or fresh == 0 or (total is not None and len(rows) >= total):
+                break
+        return rows, True
+
+    rows, ok = walk(SORT_PARAM)
+    if not ok and not rows:
+        rows, _ = walk(None)
+    return rows
