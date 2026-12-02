@@ -797,7 +797,7 @@ rect.mom-pin{fill:rgba(255,221,0,.09)}line.mom-pin{stroke:var(--gc);stroke-width
 .sc-card.st-in{border-left-color:var(--hc)}.sc-card.st-pre{border-left-color:var(--nc)}.sc-card.st-post{border-left-color:rgba(255,255,255,.28)}
 .sc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:6px;font-size:11px;letter-spacing:.08em}
 .sc-lg{color:var(--nc);border:1px solid currentColor;border-radius:2px;padding:0 5px;white-space:nowrap}
-.sc-st{min-width:0;color:var(--t3);text-align:right;line-height:1.25;overflow-wrap:anywhere}
+.sc-st{min-width:0;color:var(--t3);text-align:right;line-height:1.25;overflow-wrap:anywhere}.sc-card.st-pre .sc-st{white-space:nowrap}
 .sc-card.st-in .sc-st{color:var(--hc);font-weight:700}
 .sc-pulse{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:var(--hc);animation:scpulse 1.4s ease-in-out infinite}
 @keyframes scpulse{0%,100%{opacity:1}50%{opacity:.25}}
@@ -811,10 +811,11 @@ rect.mom-pin{fill:rgba(255,221,0,.09)}line.mom-pin{stroke:var(--gc);stroke-width
 .sc-lk{margin-top:6px;display:flex;flex-direction:column;gap:3px}
 .sc-card.st-pre .sc-sc.sc-sw{color:var(--t2);font-weight:700}.sc-card.st-pre .sc-sc.sc-sw.fav{color:var(--nc)}
 .sc-lines{margin-top:6px;padding-top:5px;border-top:1px dashed var(--w2)}
-.sc-ln{display:grid;grid-template-columns:54px minmax(0,1fr);gap:4px;min-height:17px;font-size:11px;line-height:1.55;letter-spacing:.02em;color:var(--t2);white-space:nowrap}
-.sc-ln .sc-l0{color:var(--t3);letter-spacing:.06em}.sc-ln .sc-lv{overflow:hidden;text-overflow:ellipsis}.sc-ln b{color:var(--t);font-weight:700}.sc-ln .na{color:var(--t3)}
+.sc-ln{display:grid;grid-template-columns:50px minmax(0,1fr);gap:4px;min-height:17px;font-size:11px;line-height:1.55;letter-spacing:.02em;color:var(--t2);white-space:nowrap}
+.sc-ln .sc-l0{color:var(--t3);letter-spacing:0}.sc-ln .sc-lv{display:flex;min-width:0;overflow:hidden}.sc-ln .vt{min-width:0;overflow:hidden;text-overflow:ellipsis}.sc-ln .vp{flex:none;white-space:pre}.sc-ln b{color:var(--t);font-weight:700}.sc-ln .na{color:var(--t3)}
 .sc-ln.best .sc-lv{color:#f000ff;font-weight:700;text-shadow:0 0 6px rgba(240,0,255,.45)}
-@media (max-width:640px){.sc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sc-ln{grid-template-columns:44px minmax(0,1fr);gap:3px;font-size:10.5px;letter-spacing:0}.sc-ln .sc-l0{letter-spacing:0}}
+@media (max-width:640px){.sc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sc-card{padding:8px}.sc-ln{grid-template-columns:48px minmax(0,1fr);gap:2px;font-size:10.5px;letter-spacing:0}.sc-tz{display:none}}
+@media (pointer:coarse){.sc-btn{min-height:44px}.sc-date{min-height:44px}}
 .sc-pick{font-size:11px;padding:1px 6px;border:1px solid var(--nc);border-radius:2px;color:var(--nc);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sc-pick.w{border-color:var(--rc);color:var(--rc)}.sc-pick.l{border-color:var(--hc);color:var(--hc)}
 .sc-empty{padding:26px 10px;text-align:center;font-family:var(--mono);font-size:14px;letter-spacing:.08em;color:var(--t3)}
@@ -25173,15 +25174,16 @@ function _scLinesHTML(g){
   if(!SIM_CFG[g.k])return'';
   const day=_scDayOf(g.startMs),c=_scSimRow(g),r=c&&c.r,wait='…',none='—',adjDone=!!_SC.adj[day];
   const f=v=>r.goals?v.toFixed(1):String(Math.round(v));
-  const ln=(lbl,val,cls,title)=>`<div class="sc-ln${cls?' '+cls:''}"${title?` title="${_escHtml(title)}"`:''}><span class="sc-l0">${lbl}</span><span class="sc-lv">${val}</span></div>`;
+  const ln=(lbl,val,cls,title)=>'<div class="sc-ln'+(cls?' '+cls:'')+'"'+(title?' title="'+_escHtml(title)+'"':'')+'><span class="sc-l0">'+lbl+'</span><span class="sc-lv">'+val+'</span></div>';
+  const vv=(main,tail)=>'<span class="vt">'+main+'</span>'+(tail?'<span class="vp"> · '+tail+'</span>':'');     // the name / line may shrink with an ellipsis, the chance never does
   const name=side=>_escHtml(side==='h'?g.home:g.away);
   const proj=!c?wait:!r?'<span class="na" title="No team model for this matchup yet, so no simulation is shown.">NO TEAM MODEL</span>'
-    :`<b>${f(r.aM)}–${f(r.hM)}</b> · ${f(r.tM)}`;
-  const spread=!c?wait:r&&r.sp?`${name(r.sp.fav)} <b>-${_simFmtLine(r.sp.pts)}</b> · ${_scSimPct(r.sp.p)}`:none;
-  const total=!c?wait:r&&r.line!=null?`<b>${_simFmtLine(r.line)}</b> · ${r.lean} ${_scSimPct(r.leanP)}`:none;
+    :vv(`<b>${f(r.aM)}–${f(r.hM)}</b>`,f(r.tM));
+  const spread=!c?wait:r&&r.sp?vv(`${name(r.sp.fav)} <b>-${_simFmtLine(r.sp.pts)}</b>`,_scSimPct(r.sp.p)):none;
+  const total=!c?wait:r&&r.line!=null?vv(`<b>${_simFmtLine(r.line)}</b>`,r.lean+' '+_scSimPct(r.leanP)):none;
   const adj=_scAdjFor(g,day),ab=a=>String(a.label).replace(/^OVER\s/,'O ').replace(/^UNDER\s/,'U ');
   const adjRow=(key,lbl)=>{const a=adj[key];if(!a)return ln(lbl,adjDone?none:wait,'');const best=adj.best===key;
-    return ln(lbl,`${_escHtml(ab(a))} · ${_scSimPct(a.prob)}${best?' ★':''}`,best?'best':'',(best?'Best adjusted line for this game. ':'')+'Adjusted line (estimated win chance, estimated price): the posted line moved to a safer number. Shown whether or not it is locked.');};
+    return ln(lbl,vv(_escHtml(ab(a)),_scSimPct(a.prob)+(best?'★':'')),best?'best':'',(best?'Best adjusted line for this game. ':'')+'Adjusted line (estimated win chance, estimated price): the posted line moved to a safer number. Shown whether or not it is locked.');};
   const tip='Monte Carlo simulation ('+_SC_SIM_N.toLocaleString()+' runs) from the same '+g.tag+' engine model as its tab: home edge, injuries and form on. Projection only, not a pick. Win % includes overtime / shootout.';
   return`<div class="sc-lines">`
     +ln('PROJ',proj,'',tip)+ln('SPREAD',spread,'','Posted spread: the favourite, and the simulated chance it covers.')+ln('TOTAL',total,'','Posted over/under, and the simulation\'s lean (O = over, U = under) with its chance.')
@@ -25198,7 +25200,7 @@ function _scCardHTML(x){
   const st=_scStatus(g,b),lk=x.locks.map(p=>`<div class="sc-pick${p.outcome==='win'?' w':p.outcome==='loss'?' l':''}" title="Engine pick locked on this game: ${_escHtml(p.betOn)}">LOCKED ${_escHtml(p.betOn)}${p.outcome==='win'?' ✓':p.outcome==='loss'?' ✗':''}</div>`).join('');
   const tr=b!=='pre'&&_gtCovered(g);                                    // live or finished ESPN game: the whole card opens the game tracker
   return`<div class="sc-card st-${b}${tr?' sc-trk':''}" role="listitem" data-b="${b}" data-lg="${_escHtml(g.tag)}"${tr?` data-gk="${_escHtml(g.k)}" data-gid="${_escHtml(g.id)}"`:''} aria-label="${_escHtml(g.tag+': '+g.away+(show?' '+g.awayScore:'')+' at '+g.home+(show?' '+g.homeScore:'')+', '+(b==='in'?'live, ':'')+st)}">`
-    +`<div class="sc-top"><span class="sc-lg">${_escHtml(g.tag)}</span><span class="sc-st">${b==='in'?'<span class="sc-pulse" aria-hidden="true"></span>':''}${_escHtml(st)}</span></div>`
+    +`<div class="sc-top"><span class="sc-lg">${_escHtml(g.tag)}</span><span class="sc-st">${b==='in'?'<span class="sc-pulse" aria-hidden="true"></span>':''}${b==='pre'?_escHtml(st).replace(/(\s[A-Z]{2,5})$/,'<span class="sc-tz">$1</span>'):_escHtml(st)}</span></div>`
     +row('a',g.away,g.awayScore,g.awayLogo)+row('h',g.home,g.homeScore,g.homeLogo)
     +(b==='pre'&&!/postpon|cancel/i.test(g.note||'')?_scLinesHTML(g):'')
     +(lk?`<div class="sc-lk">${lk}</div>`:'')+(tr?`<button type="button" class="gt-btn" data-gt="1">TRACK ▸</button>`:'')+`</div>`;

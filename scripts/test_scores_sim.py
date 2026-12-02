@@ -103,7 +103,7 @@ class SimCards(unittest.TestCase):
         self.open_tab(pg); self.wait_done(pg)
         c = self.card(pg, "LAL")
         r = self.rows(c)
-        self.assertEqual(r["ADJ SPR"], "LAL +11.5 · 68% ★")                     # the game's best adjusted line: starred ...
+        self.assertEqual(r["ADJ SPR"], "LAL +11.5 · 68%★")                     # the game's best adjusted line: starred ...
         self.assertEqual(r["ADJ TOT"], "O 205.5 · 67%")                         # ... the best adjusted total is the strongest total, never the weaker UNDER option
         self.assertEqual(c.locator(".sc-ln.best").count(), 1)
         self.assertIn("LOCKED BOS ML", c.inner_text())                          # the lock chip is still there, the adjusted lines do not depend on it
@@ -147,7 +147,7 @@ class SimCards(unittest.TestCase):
         self.assertEqual(c.locator(".sc-sw").all_inner_texts(), ["25%", "52%"])
         r = self.rows(c)
         self.assertEqual(list(r.keys()), ROWS + ["DRAW"])
-        self.assertEqual(r["DRAW"], "23%"); self.assertEqual(r["SPREAD"], "—"); self.assertEqual(r["ADJ TOT"], "O 1.5 · 74% ★")      # soccer's adjusted total, starred as the only option
+        self.assertEqual(r["DRAW"], "23%"); self.assertEqual(r["SPREAD"], "—"); self.assertEqual(r["ADJ TOT"], "O 1.5 · 74%★")      # soccer's adjusted total, starred as the only option
         self.assertIn(["pl", "Liverpool", "Man City"], [[x[0], x[1], x[2]] for x in pg.evaluate("__calls")])
         sea = self.rows(self.card(pg, "SEA"))                                                        # hockey: goals keep one decimal; only the model's own total: no posted total -> a dash
         self.assertEqual(sea["PROJ"], "1.9–2.6 · 4.5"); self.assertEqual(sea["TOTAL"], "—")
@@ -159,6 +159,24 @@ class SimCards(unittest.TestCase):
         self.assertEqual(out, [0, True, 1])                                                          # nothing is scheduled that day, and the lock pass's own legs were never replaced
         legs = pg.evaluate("async()=>{const r=await computeTopPicksToday();return Array.isArray(r);}")
         self.assertTrue(legs)                                                                        # called with no day it still returns the lock legs array
+        pg.close()
+
+    def test_on_an_iphone_the_rows_stay_in_place_and_a_long_name_never_hides_the_chance(self):
+        pg = self.page(width=402)                                                                       # iPhone 17 Pro width: two columns
+        pg.evaluate(STUB)
+        self.open_tab(pg); self.wait_done(pg)
+        pg.evaluate("window._altReg['NBA|2026-10-14|BOS|LAL|SPREAD'].alt.label='Washington Commanders +11.5';_scPaint()")
+        self.wait_done(pg)
+        self.assertEqual(pg.evaluate("document.querySelectorAll('#sc-root .sc-grid').length"), 1)
+        self.assertEqual(pg.evaluate("getComputedStyle(document.querySelector('#sc-root .sc-grid')).gridTemplateColumns.split(' ').length"), 2)
+        r = pg.evaluate("""()=>{const c=[...document.querySelectorAll('#sc-root .sc-card.st-pre')].find(x=>x.innerText.includes('LAL'));
+          const row=[...c.querySelectorAll('.sc-ln')].find(x=>x.innerText.includes('ADJ SPR')),lv=row.querySelector('.sc-lv'),vt=lv.querySelector('.vt'),vp=lv.querySelector('.vp');
+          return{name:vt.scrollWidth>vt.clientWidth,tailInside:vp.getBoundingClientRect().right<=lv.getBoundingClientRect().right+1,tail:vp.innerText.trim(),
+                 pageX:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,tz:[...c.querySelectorAll('.sc-tz')].every(e=>getComputedStyle(e).display==='none')};}""")
+        self.assertTrue(r["name"]); self.assertTrue(r["tailInside"]); self.assertEqual(r["tail"], "· 68%★")   # the long name gives way, the chance never does
+        self.assertFalse(r["pageX"]); self.assertTrue(r["tz"])                                         # no sideways scroll; the time-zone name is dropped so a header never wraps
+        tops = pg.evaluate("[...document.querySelectorAll('#sc-root .sc-card.st-pre')].map(c=>[...c.querySelectorAll('.sc-ln')].map(r=>Math.round(r.getBoundingClientRect().top-c.getBoundingClientRect().top)).join(','))")
+        self.assertEqual(len(set(tops)), 1, tops)                                                       # every card's rows start at the same offsets
         pg.close()
 
     def test_a_filtered_out_league_is_not_simulated(self):
