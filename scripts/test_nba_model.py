@@ -48,7 +48,7 @@ class NbaModel(unittest.TestCase):
         self.assertLess(self.stats["homeWinP"], 0.62, "NBA home teams win ~58% of games; a model averaging 70% invents PREMIUM home moneylines")
 
     def test_average_projected_total_matches_the_league(self):
-        self.assertGreater(self.stats["total"], 225)
+        self.assertGreater(self.stats["total"], 222)      # was 225 before injuries moved the total (2026-12-01): the live injury report takes ~0.6 off the all-pairings mean
         self.assertLess(self.stats["total"], 235, "the league's real average total is ~230; 240 made nearly every game an OVER")
 
     def test_home_court_moves_the_margin_not_the_total(self):

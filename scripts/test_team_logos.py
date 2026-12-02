@@ -40,6 +40,7 @@ ALLOWED_CALLERS = {
     "_nhlUpcomingCardRaw", "_renderSocMatchCardRaw", "_liigaMatchCardRaw", "_shlMatchCardRaw", "_nlaMatchCardRaw", "_extraligaMatchCardRaw",
     "_pickLogo",  # in-app locked-pick rows (pending/settled lists) -- in-app only, never an export or email
     "_scCardHTML",  # the SCORES tab's score cards -- in-app only
+    "_scDetailHTML",  # the SCORES tab's full-screen view of an upcoming game -- in-app only
 }
 LOGO_HOSTS = ("a.espncdn.com", "static.flashscore.com")
 PNG_1X1 = bytes.fromhex("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360f8cfc0f00f0002c60180e5e7b4b30000000049454e44ae426082")
