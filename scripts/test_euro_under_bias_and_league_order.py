@@ -43,14 +43,18 @@ class T(unittest.TestCase):
           const b=_hkBlendOU(p,g,line,20,lg);return b?{p:b.p,model:b.model,market:b.market,alpha:b.alpha,ub:b.underBias||0}:null}""", [line, lg, p_over, dec, dec_u])
 
     def test_each_league_moves_the_blend_toward_the_under(self):
-        for lg, sh in (("SHL", .5), ("EXTRALIGA", .4), ("NLA", .3), ("LIIGA", .25)):
+        # 2026-12-01 re-check (hockey audit B4): the closing ladders support the shift for SHL / Extraliga only; NLA and Liiga show no gap -> 0
+        for lg, sh in (("SHL", .5), ("EXTRALIGA", .4), ("NLA", 0), ("LIIGA", 0)):
             b = self.blend(5.5, lg)
             self.assertEqual(b["ub"], sh, lg)
             base = self.blend(5.5, "NHL-like-none")["p"]
             self.assertAlmostEqual(base, .5, places=3)
             want = 1 / (1 + math.exp(b["alpha"] * sh))          # logit(.5) = 0, minus alpha x shift
             self.assertAlmostEqual(b["p"], want, places=4, msg=lg)
-            self.assertLess(b["p"], .5, lg)
+            if sh:
+                self.assertLess(b["p"], .5, lg)
+            else:
+                self.assertAlmostEqual(b["p"], .5, places=6, msg=lg)
 
     def test_only_lines_5_5_to_6_5_and_only_with_a_market(self):
         self.assertEqual(self.blend(4.5, "SHL")["ub"], 0)
@@ -74,7 +78,7 @@ class T(unittest.TestCase):
             for(const L of [4.5,5.5,6.5,7.5]){const mc=fn[lg]('a','b',L);let cdf=0;for(let k=0;k<=Math.floor(L);k++)cdf+=_socPoissonPmf(mc.avgTReg,k);
               res[lg][L]={got:mc.overP,plain:Math.min(.999,1-cdf+_hkOtGoalOverAdd(mc.avgH,mc.avgA,L,lg)),bookT:mc.avgT};}}
           return res}""")
-        shifts = {"SHL": .5, "EXTRALIGA": .4, "NLA": .3, "LIIGA": .25}
+        shifts = {"SHL": .5, "EXTRALIGA": .4, "NLA": 0, "LIIGA": 0}
         for lg, rows in out.items():
             for line, r in rows.items():
                 sh = shifts[lg] if 5.5 <= float(line) <= 6.5 and r["bookT"] < float(line) else 0       # gate (2026-10-29): no shift once the projected total is at/above the line

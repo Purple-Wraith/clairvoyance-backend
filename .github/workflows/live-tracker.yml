@@ -222,10 +222,16 @@ jobs:
           TZ: America/Denver
         run: python3 scripts/live_tracker.py
 
+      # Closing-line log: keeps the latest pre-kickoff spread / total / moneyline of every game starting within 120 min (the schedule files drop a game's lines once it is played, so no history existed to
+      # fit the market anchors against). Reads the committed odds files only -- no network -- and is idempotent; committed by the publish step below. Fail-open: it must never hold up live scores.
+      - name: Log closing lines
+        continue-on-error: true
+        run: python3 scripts/log_closing_lines.py
+
       # 2026-10-10: the inline commit/push/rebase block is now the shared publish step (commit -> fetch+rebase retry -> push -> R2 mirror -> dispatch pages-deploy.yml when docs/ changed).
       # A conflict is skipped, not fatal: the next tick (30 min) refreshes the same data anyway.
       - name: Publish live data
         uses: ./.github/actions/publish
         with:
-          paths: docs/live_data.json
+          paths: docs/live_data.json data/closing_lines.jsonl
           message: 'live: {MT_HHMM} MT scores'

@@ -2232,7 +2232,7 @@ def fetch_moneypuck() -> dict:
 def fetch_nhl_skater_value() -> dict:
     """Per-skater points-per-game table for the app's NHL injury adjustment (docs/app.html nhlMC / NHL_INJ_*).
 
-    One request per season (current + prior) to the NHL stats API's skater/summary (every skater in one response, ~940 rows).
+    One paginated walk per season (current + prior) of the NHL stats API's skater/summary (it caps every response at 100 rows, ~800-940 skaters per season).
     Estimation/shrinkage rules are in scripts/_nhl_skaters.py's docstring.  Fail-open: any failure returns an empty
     `players` dict and the app applies no skater adjustment."""
     log("NHL skater value (stats API, current + prior season)…")
@@ -2240,17 +2240,21 @@ def fetch_nhl_skater_value() -> dict:
     prior = _nhl_prior_season_id(current)
     out: dict = {"season": current, "priorSeason": prior, "shrinkGames": _nhl_skaters.SHRINK_GAMES, "players": {}}
     def rows(season: str) -> list[dict]:
-        try:
-            r = requests.get(
-                f"{NHL_STATS}/skater/summary",
-                params={"isAggregate": "false", "isGame": "false", "start": 0, "limit": -1,
-                        "cayenneExp": f"seasonId={season} and gameTypeId=2"},
-                headers=HEADERS, timeout=25,
-            )
-            return ((r.json() or {}).get("data") or []) if r.ok else []
-        except Exception as exc:
-            log(f"NHL skater value {season}: {exc}", "WARN")
-            return []
+        # The stats API caps EVERY response at 100 rows (limit=-1 included): walk `start` page by page (see _nhl_skaters.fetch_all_rows).
+        def get_page(start: int, limit: int, sort):
+            params = {"isAggregate": "false", "isGame": "false", "start": start, "limit": limit,
+                      "cayenneExp": f"seasonId={season} and gameTypeId=2"}
+            if sort:
+                params["sort"] = sort
+            try:
+                r = requests.get(f"{NHL_STATS}/skater/summary", params=params, headers=HEADERS, timeout=25)
+                return (r.json() or {}) if r.ok else None
+            except Exception as exc:
+                log(f"NHL skater value {season} (start={start}): {exc}", "WARN")
+                return None
+        got = _nhl_skaters.fetch_all_rows(get_page)
+        vlog(f"  NHL skater rows {season}: {len(got)}")
+        return got
     cur_rows = rows(current)
     time.sleep(0.5)
     pri_rows = rows(prior)
