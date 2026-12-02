@@ -131,7 +131,7 @@ class Browser(unittest.TestCase):
         """The stated probability of each ML leg is still _socMarketBlend's number (model .85 / market .15 then _socCal): the new field moves no probability."""
         out = self.render("Alpha FC", "Beta FC", PRICES)
         by = {m["side"]: m for m in out["markets"]}
-        got = self.pg.evaluate("""(pr)=>{const mc=_soccerMC(_socExpectedGoals(_socXG('Alpha FC','pl'),_socXG('Beta FC','pl'),'pl','Alpha FC','Beta FC').hxg,_socExpectedGoals(_socXG('Alpha FC','pl'),_socXG('Beta FC','pl'),'pl','Alpha FC','Beta FC').axg,_SOC_MC_N);
+        got = self.pg.evaluate("""(pr)=>{const mc=_soccerMC(_socExpectedGoals(_socXG('Alpha FC','pl'),_socXG('Beta FC','pl'),'pl','Alpha FC','Beta FC').hxg,_socExpectedGoals(_socXG('Alpha FC','pl'),_socXG('Beta FC','pl'),'pl','Alpha FC','Beta FC').axg);
           const b=_socMarketBlend(mc.hWin,mc.draw,mc.aWin,pr.hML,pr.dML,pr.aML);return [b.hP,b.dP,b.aP,b.blended]}""", PRICES)
         self.assertTrue(got[3])
         for side, v in zip(("home", "draw", "away"), got[:3]):
