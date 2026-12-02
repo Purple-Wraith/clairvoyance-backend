@@ -33,7 +33,7 @@ see yesterday's now-finalized numbers. A same-day evening refresh will still
 be scraping incomplete/prior data for anything that happened that day.
 """
 
-import argparse, csv, io, json, os, re, shutil, subprocess, sys, time
+import argparse, csv, io, json, math, os, re, shutil, subprocess, sys, time
 from datetime import datetime, timezone, timedelta, date
 from pathlib import Path
 
@@ -536,6 +536,12 @@ def fetch_wnba_roster() -> dict:
 # 5 -> 15 (2026-10-05, owner's call): a raw 5-game ortg/drtg/pace is mostly noise (reliability ~25%) and replaced a full-season prior outright; 15 games is where it carries real signal.
 NBA_MIN_GAMES_FOR_CURRENT = 15
 NBA_MIN_TEAMS_FOR_CURRENT = 24      # of 30 -- tolerate a few teams with a light early schedule
+
+# The Home-page NBA hero picks (calculate_best_bets) mirror the app's NBA card; these three numbers are the app's own NBA_HCA / NBA_SIGMA_MARGIN / NBA_MKT_CAP
+# (docs/app.html) and scripts/test_nba_audit_fixes.py pins them to the page so the two cannot drift apart.
+NBA_HCA = 2.9
+NBA_SIGMA_MARGIN = 13.0
+NBA_MKT_CAP = 0.065
 
 # Elo / rating seed parameters (see build_nba_team_ratings)
 NBA_ELO_MEAN        = 1550   # == the app's own `NBA_ELO[x] || 1550` default
@@ -4364,26 +4370,29 @@ def calculate_best_bets(
     # NBA advanced stats helper
     _nba_adv = nba_adv or {}
 
-    def _nba_net_rtg_adj(home: str, away: str) -> tuple[float, str]:
+    def _nba_model_home_prob(home: str, away: str, nv_home: float) -> tuple[float, str]:
         """
-        Return (home_prob_adj, note) from net rating differential.
-        Net Rating gap of 10 pts → ~4% win probability swing.
+        Home win probability for the Home-page hero picks, mirroring the app's NBA card (docs/app.html nbaEns):
+        the card's Monte-Carlo view (opponent-adjusted ortg/drtg x pace, home court NBA_HCA, margin sigma NBA_SIGMA_MARGIN)
+        blended 75/25 with the NO-VIG market probability, then held within NBA_MKT_CAP of that market probability.
+        Returns (probability, note).  The old version started from the VIG-INCLUDED implied probability and then ADDED a net-rating
+        and an eFG% adjustment on top of it: the market price already contains team strength, so strength was counted twice
+        (NY ML showed 80.5% LOCK while the card said 70.6%).  Either team missing from the ratings -> the market probability itself.
         """
         ht = _nba_adv.get(home, {}); at = _nba_adv.get(away, {})
-        if not ht or not at: return 0.0, ""
-        h_net = ht.get("net_rtg", 0.0)
-        a_net = at.get("net_rtg", 0.0)
-        diff  = h_net - a_net
-        adj   = diff * 0.004       # 10pt gap → +4% for home
-        parts = []
-        if abs(adj) > 0.005:
-            parts.append(f"NetRtg: {home} {h_net:+.1f} / {away} {a_net:+.1f}")
-        h_efg = ht.get("efg_pct", 0); a_efg = at.get("efg_pct", 0)
-        efg_adj = (h_efg - a_efg) * 0.5  # 2% eFG gap → ~1% prob swing
-        if abs(efg_adj) > 0.005:
-            adj += efg_adj
-            parts.append(f"eFG%: {home} {h_efg*100:.1f} / {away} {a_efg*100:.1f}")
-        return adj, "  ".join(parts)
+        if not ht or not at or None in (ht.get("ortg"), ht.get("drtg"), at.get("ortg"), at.get("drtg")):
+            return nv_home, ""
+        drtgs = [t["drtg"] for t in _nba_adv.values() if t.get("drtg") is not None]
+        lg_drtg = sum(drtgs) / len(drtgs) if len(drtgs) >= 10 else 115.7
+        paces = [x for x in (ht.get("pace"), at.get("pace")) if x]
+        poss = (sum(paces) / len(paces) if paces else 99.0) / 100
+        margin = (ht["ortg"] * at["drtg"] - at["ortg"] * ht["drtg"]) / lg_drtg * poss + NBA_HCA
+        p_mc = 0.5 * (1 + math.erf(margin / NBA_SIGMA_MARGIN / math.sqrt(2)))
+        p = 0.75 * p_mc + 0.25 * nv_home
+        p = min(nv_home + NBA_MKT_CAP, max(nv_home - NBA_MKT_CAP, p))
+        p = max(0.10, min(0.90, p))
+        h_net = ht.get("net_rtg", ht["ortg"] - ht["drtg"]); a_net = at.get("net_rtg", at["ortg"] - at["drtg"])
+        return p, f"NetRtg: {home} {h_net:+.1f} / {away} {a_net:+.1f}"
 
     # NBA moneylines
     _nba_pre_skipped = 0
@@ -4400,10 +4409,14 @@ def calculate_best_bets(
         hprob_raw, aprob_raw = _ml_to_prob(hml), _ml_to_prob(aml)
         home, away = g.get("home",""), g.get("away","")
         game_str   = f"{away} @ {home}"
-        adv_adj, adv_note = _nba_net_rtg_adj(home, away)
+        # no-vig market probability (hprob_raw / aprob_raw are the vig-included implied ones)
+        nv_home = (hprob_raw / (hprob_raw + aprob_raw)) if (hprob_raw and aprob_raw) else None
+        if nv_home is not None:
+            hprob, adv_note = _nba_model_home_prob(home, away, nv_home)
+            aprob = 1 - hprob
+        else:
+            hprob = aprob = None; adv_note = ""
         extra_sig  = 1 if adv_note else 0
-        hprob = max(0.05, min(0.95, hprob_raw + adv_adj)) if hprob_raw else None
-        aprob = max(0.05, min(0.95, aprob_raw - adv_adj)) if aprob_raw else None
         if hprob and hprob > 0.62:
             add("NBA", game_str, f"{home} ML {hml}", hprob, hml,
                 "LOCK" if hprob>0.67 else "GOOD",

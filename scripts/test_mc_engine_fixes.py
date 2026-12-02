@@ -130,7 +130,7 @@ class Engines(unittest.TestCase):
           const abbr=Object.keys(window.__CV_DATA.nba.teamAdv||{});const h=abbr[0],a=abbr[1];
           const line=226.5;const mc=nbaMC(h,a,300000,line);
           return{mc,line,sm:NBA_SIGMA_MARGIN,st:NBA_SIGMA_TOTAL,hwNormal:normalCDF(mc.spread/NBA_SIGMA_MARGIN),overNormal:1-normalCDF((line-mc.avgT)/NBA_SIGMA_TOTAL)}}""")
-        self.assertEqual((r["sm"], r["st"]), (13.0, 18.5))
+        self.assertEqual((r["sm"], r["st"]), (13.0, 19.3))
         self.assertAlmostEqual(r["mc"]["overP"], r["overNormal"], delta=0.012)
         self.assertAlmostEqual(r["mc"]["hwP"], r["hwNormal"], delta=0.02)      # ties are split, rounding to whole points adds ~1-2% ties
 

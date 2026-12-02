@@ -2113,18 +2113,18 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
       <div id="nba-tab-model" class="tab">
         <div class="sh"><span class="i"></span> NBA MODEL ARCHITECTURE</div>
         <div class="g3" style="margin-bottom:12px">
-          <div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">5K sims. Net Rating + Pace + eFG% + HFA. ESPN odds calibration.</div></div>
-          <div class="card cp"><div class="ct">BAYESIAN</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Beta-binomial posterior. Series + rest day adjustments.</div></div>
-          <div class="card cn"><div class="ct">ELO + MOV</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">K=20. Margin-of-victory multiplier. BBRef advanced stats.</div></div>
+          <div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Exact normal model, no sampling. Opponent-adjusted offensive and defensive rating x average pace, home court +2.9 pts, league scoring shift. Margin sigma 13, total sigma 19.3, projected total pulled 30% toward the league average. Injuries move win %, margin and total.</div></div>
+          <div class="card cp"><div class="ct">BAYESIAN</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Beta-binomial on the win-loss record: last season's win % as 15 pseudo-games plus this season's record, +2.8% home edge. No rest or series adjustment.</div></div>
+          <div class="card cn"><div class="ct">ELO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Rating from point margin (this season blended with last season's), 28 Elo per point, +2.8% home. Not updated game by game.</div></div>
         </div>
         <div class="sh"><span class="i"></span> MODEL FACTORS</div>
         <div class="g3" style="margin-bottom:12px;gap:8px">
-          <div class="card ci" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--ic);margin-bottom:4px">NET RATING</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Points per 100 possessions differential. Weight: HIGH</div><div style="height:3px;background:rgba(0,200,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:85%;background:var(--ic);border-radius:1px"></div></div></div>
-          <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">PACE-ADJ eFG%</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Effective FG% adjusted for pace. Weight: HIGH</div><div style="height:3px;background:rgba(240,0,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:80%;background:var(--pc);border-radius:1px"></div></div></div>
-          <div class="card cn" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--nc);margin-bottom:4px">DEFENSIVE RTG</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Points allowed per 100 possessions. Weight: HIGH</div><div style="height:3px;background:rgba(0,255,136,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:75%;background:var(--nc);border-radius:1px"></div></div></div>
-          <div class="card cm" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--mc);margin-bottom:4px">TO%</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Turnover rate — efficiency indicator. Weight: MED</div><div style="height:3px;background:rgba(255,170,0,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:55%;background:var(--mc);border-radius:1px"></div></div></div>
-          <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">FT RATE</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Free throw attempt rate. Weight: MED</div><div style="height:3px;background:rgba(240,0,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:50%;background:var(--pc);border-radius:1px"></div></div></div>
-          <div class="card ci" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--ic);margin-bottom:4px">REST ADVANTAGE</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Days rest differential between teams. Weight: LOW</div><div style="height:3px;background:rgba(0,200,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:35%;background:var(--ic);border-radius:1px"></div></div></div>
+          <div class="card ci" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--ic);margin-bottom:4px">OFF / DEF RATING</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Points per 100 possessions scored and allowed, adjusted for the opponent. Weight: HIGH</div><div style="height:3px;background:rgba(0,200,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:85%;background:var(--ic);border-radius:1px"></div></div></div>
+          <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">PACE</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Average possessions of the two teams set the scoring volume. Weight: HIGH</div><div style="height:3px;background:rgba(240,0,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:75%;background:var(--pc);border-radius:1px"></div></div></div>
+          <div class="card cn" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--nc);margin-bottom:4px">HOME COURT</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">+2.9 pt margin shift (not in the total); +2.8% in the record and Elo views. Weight: MED</div><div style="height:3px;background:rgba(0,255,136,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:55%;background:var(--nc);border-radius:1px"></div></div></div>
+          <div class="card cm" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--mc);margin-bottom:4px">INJURIES</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Player tiers 7 / 4.5 / 2.5%, Day-To-Day counts 30%, games already missed are not counted twice. Weight: MED</div><div style="height:3px;background:rgba(255,170,0,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:50%;background:var(--mc);border-radius:1px"></div></div></div>
+          <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">MARKET CAP</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">With a posted moneyline the win % stays within 6.5 pts of the no-vig market. Weight: CAP</div><div style="height:3px;background:rgba(240,0,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:45%;background:var(--pc);border-radius:1px"></div></div></div>
+          <div class="card ci" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--ic);margin-bottom:4px">REST / BACK-TO-BACK</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Shown on the card only. NOT modelled. Weight: NONE</div><div style="height:3px;background:rgba(0,200,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:10%;background:var(--ic);border-radius:1px"></div></div></div>
         </div>
         <div id="nba-model-weights"></div>
       </div>
@@ -2139,13 +2139,6 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
           <div class="dv"></div>
           <div class="rr"><span class="rrl">ELO</span><span class="rrv" id="nba-elo-v">30%</span></div><input type="range" id="nba-w-elo" min="5" max="50" value="30" oninput="document.getElementById('nba-elo-v').textContent=this.value+'%';applyNBAWeights()">
           <button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applyNBAWeights()">APPLY</button>
-        </div>
-        <div class="sg">
-          <div class="sgt">// PICK THRESHOLDS</div>
-          <div class="rr"><span class="rrl">MIN EV %</span><span class="rrv" id="nba-ev-v">2%</span></div><input type="range" id="nba-ev-thresh" min="0" max="10" value="2" step="0.5" oninput="document.getElementById('nba-ev-v').textContent=this.value+'%'">
-          <div class="dv"></div>
-          <div class="rr"><span class="rrl">MIN WIN PROB</span><span class="rrv" id="nba-minp-v">55%</span></div><input type="range" id="nba-min-p" min="50" max="75" value="55" oninput="document.getElementById('nba-minp-v').textContent=this.value+'%'">
-          <button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applyNBAWeights()">SAVE</button>
         </div>
         <div id="nba-model-weights-b"></div>
       </div>
@@ -2511,7 +2504,7 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
       <div style="font-family:var(--mono);font-size:14px;color:var(--t3);letter-spacing:2px">INCLUDE:</div>
       <label style="font-family:var(--mono);font-size:16px;color:var(--t2);display:flex;align-items:center;gap:4px"><input type="checkbox" id="sim-inc-injury" checked title="Use the engine's own injury inputs (NHL/NFL/soccer/NBA)"> Injury Adj.</label>
       <label style="font-family:var(--mono);font-size:16px;color:var(--t2);display:flex;align-items:center;gap:4px"><input type="checkbox" id="sim-inc-home" checked title="Off = treat the venue as neutral (the engines' home edge is removed)"> Home Adv.</label>
-      <label style="font-family:var(--mono);font-size:16px;color:var(--t2);display:flex;align-items:center;gap:4px"><input type="checkbox" id="sim-inc-form" checked title="Use the engines' recent-form factors (hockey, soccer); off = neutral 1.00"> Recent Form</label>
+      <label style="font-family:var(--mono);font-size:16px;color:var(--t2);display:flex;align-items:center;gap:4px"><input type="checkbox" id="sim-inc-form" checked title="Use the engines' recent-form factors (hockey, soccer only: no effect for NBA, NFL or CFB); off = neutral 1.00"> Recent Form</label>
       <label style="font-family:var(--mono);font-size:16px;color:var(--t2);display:flex;align-items:center;gap:4px"><input type="checkbox" id="sim-inc-weather" title="NFL/CFB: apply the forecast adjustment when the game's forecast is loaded"> Weather</label>
       <button class="btn btn-p" style="margin-left:auto;padding:6px 18px;background:var(--pc);color:#fff" onclick="runSimulator()">RUN SIMULATION</button>
       <button class="btn btn-p btn-sm" style="background:var(--pc);color:#fff" onclick="_simClearHistory()">CLEAR HISTORY</button>
@@ -8929,7 +8922,6 @@ function renderWeightsPanel(sport, factors) {
 }
 const MODEL_FACTORS = {
   nhl:[{key:'mc',name:'MONTE CARLO',desc:'xGF/60 Poisson sims'},{key:'bay',name:'BAYESIAN',desc:'Series-history beta prior'},{key:'elo',name:'ELO+MOV',desc:'Margin-of-victory ELO'},{key:'mp',name:'MONEYPUCK',desc:'HDCF%/xGF% analytics'},{key:'gsax',name:'GSAx',desc:'Goalie goals-saved-above-expected'},{key:'pp',name:'PP/PK',desc:'Special teams efficiency'}],
-  nba:[{key:'mc',name:'MONTE CARLO',desc:'Net rating pace-adjusted sims'},{key:'bay',name:'BAYESIAN',desc:'eFG%/TS% posterior'},{key:'elo',name:'ELO+MOV',desc:'K=20 margin of victory'},{key:'net',name:'NET RATING',desc:'Points per 100 possessions diff'},{key:'rest',name:'REST ADV',desc:'Days rest differential'}],
   f1:[{key:'qual',name:'QUALIFYING',desc:'Grid position vs overtaking difficulty'},{key:'elo',name:'DRIVER ELO',desc:'Multi-season performance rating'},{key:'strat',name:'STRATEGY',desc:'Pit window simulation'},{key:'wx',name:'WEATHER ADJ',desc:'Rain probability vs wet performance'},{key:'const',name:'CONSTRUCTOR',desc:'Team reliability & upgrade trajectory'}],
   wnba:[{key:'mc',name:'MONTE CARLO',desc:'5K Poisson sims — net rating + pace + HFA'},{key:'bay',name:'BAYESIAN',desc:'Win-pct beta prior with rest adjustment'},{key:'elo',name:'ELO+MOV',desc:'K=20 margin-of-victory WNBA ELO'},{key:'net',name:'NET RATING',desc:'ORtg/DRtg differential from BBRef'},{key:'odds',name:'ESPN ODDS',desc:'Market implied probability blend (30%)'}]
 };
@@ -12964,6 +12956,8 @@ function applyNHLWeightsModel(){
   try{renderNHLPicks();}catch(e){}
   toast('// NHL WEIGHTS APPLIED');
 }
+function renderNBAModelWeights(){const el=document.getElementById('nba-model-weights');if(!el)return;const w=NBA_ENS||{mc:.5,bay:.2,elo:.3},t=(w.mc+w.bay+w.elo)||1;
+  el.innerHTML='<div style="font-family:var(--mono);font-size:15px;color:var(--t3);margin-top:8px">ACTIVE ENSEMBLE WEIGHTS (normalised) \u2014 MC:'+Math.round(w.mc/t*100)+'% \u00b7 BAYES:'+Math.round(w.bay/t*100)+'% \u00b7 ELO:'+Math.round(w.elo/t*100)+'%</div>';}
 function applyNBAWeights(){const mc=+document.getElementById('nba-w-mc')?.value||50;const bay=+document.getElementById('nba-w-bay')?.value||20;const elo=+document.getElementById('nba-w-elo')?.value||30;const s=mc+bay+elo||100;NBA_ENS={mc:mc/s,bay:bay/s,elo:elo/s};S.s('nba_ens',NBA_ENS);try{renderNBAPicks();}catch(e){}toast('// NBA WEIGHTS LIVE — PICKS RECALCULATED');}
 
 // ═══ SOCCER LEAGUE MODEL/CONFIG (shared across cl/pl/liga/bl/mls) ══════════
@@ -15198,8 +15192,17 @@ function nbaTeamScore(abbr){
 // ═══ NBA SIMULATION ENGINES ══════════════════════════════════
 // NBA sim dispersion (audit 2026-10-29): the sim drew each team's score with an SD of ~17 (18 - (TS% - .56) x 40), independent, so the MARGIN and TOTAL both had an SD of ~24 -- against 16.7 / 19.1 observed in the 68
 // finished games of 2026 (about 13-14 / 18 long-run).  Win and over probabilities came out far too close to 50%.  The margin and the total are now drawn directly with realistic spreads; the spread chip uses the same margin sigma.
-const NBA_SIGMA_MARGIN=13.0,NBA_SIGMA_TOTAL=18.5;
-function nbaMC(hA,awA,n=25000,ouLine=220.5){
+// NBA model constants (audit 2026-12-01, leave-one-game-out over the 303 finished regular-season games of 2026-27).  ONE place for each so the engine, the spread chip and the Sim tab (SIM_CFG.nba via _simCfg) cannot drift.
+//   NBA_HCA            home-court margin shift in points.  Held at 2.9: home teams won only 51.5% of those games (mean margin +1.3) and a 2.0 shift lowered the Brier score by 0.0010 +- 0.0023 -- inside the noise, so not adopted.
+//   NBA_SIGMA_MARGIN   13: out-of-sample margin residual SD is 14.5 but the residuals are peaked, and P(cover) at lines within +-12 of the projection calibrates better at 13 (stated 75.2% vs actual 74.5% for legs >= 62%) than at 14.5 (73.0%).
+//   NBA_SIGMA_TOTAL    19.3: the residual SD of the shrunk total projection (19.32); 18.5 left legs >= 62% stated 68.5% vs 67.8% actual.
+//   NBA_TOTAL_SHRINK   0.7: actual total deviation from the league mean is only 0.45 x the projected deviation (0.40 / 0.52 in the two halves of the season); k = 0.7 cuts the squared total error by 8.1 +- 8.1 and the RMSE 19.53 -> 19.32.
+const NBA_HCA=2.9,NBA_SIGMA_MARGIN=13.0,NBA_SIGMA_TOTAL=19.3,NBA_TOTAL_SHRINK=0.7;
+// Injury weights (win-probability points) by player tier; ROTATION = a top-150 scorer below the 12 ppg GOOD cut.  NBA_INJ_DTD: ESPN's Day-To-Day is a coin flip, not an absence.  NBA_INJ_UNRATED_W: only used when the player-stats list is missing entirely -- the median rated weight (GOOD), not the old 1.2% bench fallback.
+const NBA_INJ_W={PREMIUM:.070,OPTIMAL:.045,GOOD:.025,ROTATION:.015},NBA_INJ_DTD=.30,NBA_INJ_UNRATED_W=.025,NBA_INJ_OFF_SHARE=.65,NBA_INJ_ABSENT_SHARE=.35;
+const _nbaCanon=a=>{try{return canonTeam(a);}catch(e){return String(a||'').toUpperCase().trim();}};   // NYK -> NY etc. (_TEAM_ALIAS, defined further down)
+function nbaMC(hA,awA,n=25000,ouLine=220.5,opts){
+  hA=_nbaCanon(hA);awA=_nbaCanon(awA);
   // AUDIT FIX: NBA_TEAMS/NBA_BBREF are both hardcoded to the same 4 teams
   // from a single past Finals matchup (OKC/SA/NY/CLE) — for any of the
   // other 26 teams, this used to hard-return null (a flat 50/50 coinflip
@@ -15216,7 +15219,9 @@ function nbaMC(hA,awA,n=25000,ouLine=220.5){
   const _trAdv=a=>{const pr=window.__CV_DATA?.nba?.teamRatings?.teams?.[a]?.prior;return(pr&&pr.ortg!=null&&pr.drtg!=null)?{ortg:pr.ortg,drtg:pr.drtg,pace:pr.pace}:undefined;};
   const hLive=liveAdv[hA]||_trAdv(hA),aLive=liveAdv[awA]||_trAdv(awA);
   const ht=NBA_TEAMS[hA],awt=NBA_TEAMS[awA];
-  if(!ht&&!awt&&!hLive&&!aLive)return null; // truly no data for either team from any source
+  // A team with no data from ANY source used to fall back to league averages while the other side was real (an unknown abbreviation such as NYK showed a confident number built on a made-up opponent).
+  // Now either side missing -> null, which nbaEns reports as 'no model' (p .5, mcD null; the simulator shows its NO TEAM MODEL badge).
+  if(!(hLive||h||ht)||!(aLive||aw||awt))return null;
   // League-average constants (honest neutral fallback) instead of the old
   // broken x/x formula — used only when neither live data nor the static
   // 4-team table has this specific team.
@@ -15233,17 +15238,31 @@ function nbaMC(hA,awA,n=25000,ouLine=220.5){
   // is a margin shift split between the sides (+/- HCA/2) so it moves the spread, not the total.
   const _advAll=Object.values(liveAdv).filter(t=>t&&t.ortg!=null&&t.drtg!=null);
   const lgDrtg=_advAll.length>=10?_advAll.reduce((x,t)=>x+t.drtg,0)/_advAll.length:115.7;
-  const poss=pace/100,HCA=2.9;
+  const poss=pace/100,HCA=NBA_HCA;
   // League-scoring correction (2026-11-15): early in a season the ratings above are LAST season's (teamRatings.statsMode 'prior'), so projected totals sat ~3 points above this season's results
   // (230.2 vs 227.2 over 188 games). clairvoyance_update.py nba_total_shift() measures that bias on this season's finished games (shrunk n/(n+60), clamped +/-6) and ships it as
   // nba.teamRatings.totalShift.shift; it is split between the two sides, so the total moves and the margin / home-court shift do not.
   const _tSh=Math.max(-6,Math.min(6,Number(window.__CV_DATA?.nba?.teamRatings?.totalShift?.shift)||0));
-  const hProj=hOrtg*(aDrtg/lgDrtg)*poss+HCA/2+_tSh/2;
-  const aProj=aOrtg*(hDrtg/lgDrtg)*poss-HCA/2+_tSh/2;
+  let hProj=hOrtg*(aDrtg/lgDrtg)*poss+HCA/2+_tSh/2;
+  let aProj=aOrtg*(hDrtg/lgDrtg)*poss-HCA/2+_tSh/2;
+  const mProj0=hProj-aProj;
+  // Total shrink (2026-12-01): projected total deviations from the league-average total are halved-ish in reality (slope 0.45), so pull them toward the centre by NBA_TOTAL_SHRINK. The centre is the league-average total
+  // 2 x mean ortg x mean pace/100 (+ the same totalShift), taken from the live table; the cut is split equally between the sides so the margin is untouched.
+  if(_advAll.length>=10){
+    const lgOrtg=_advAll.reduce((x,t)=>x+t.ortg,0)/_advAll.length,_pcs=_advAll.filter(t=>t.pace!=null),lgPaceM=_pcs.length>=10?_pcs.reduce((x,t)=>x+t.pace,0)/_pcs.length:null;
+    if(lgPaceM!=null){const tC=2*lgOrtg*lgPaceM/100+_tSh,dT=(tC+NBA_TOTAL_SHRINK*((hProj+aProj)-tC))-(hProj+aProj);hProj+=dT/2;aProj+=dT/2;}
+  }
+  // Injuries (2026-12-01): the spread and O/U used to be injury-blind (only the ML probability was nudged in nbaEns).  computeInjuryImpact('nba') returns a win-probability penalty per side; it is converted to margin points with the engine's
+  // own slope at 50% (phi(0)/sigma per point), then split between a side's own scoring (NBA_INJ_OFF_SHARE) and the points it allows, so the margin moves by the full amount and the total by (2 x share - 1) of it.
+  // opts.noInj switches it off.  hwP0 is the win probability BEFORE injuries: nbaEns blends that one and applies its own penalty to the whole ensemble, so the ML probability is not double-counted.
+  let injH=null,injA=null;
+  if(!(opts&&opts.noInj)){try{injH=computeInjuryImpact(hA,'nba');injA=computeInjuryImpact(awA,'nba');}catch(e){injH=injA=null;}}
+  const _ptsPerP=NBA_SIGMA_MARGIN/0.39894,LH=injH?injH.penalty*_ptsPerP:0,LA=injA?injA.penalty*_ptsPerP:0,_os=NBA_INJ_OFF_SHARE;
+  hProj+=-_os*LH+(1-_os)*LA;aProj+=-_os*LA+(1-_os)*LH;
   // EXACT (2026-10-29): margin ~ N(mProj, NBA_SIGMA_MARGIN), total ~ N(tProj, NBA_SIGMA_TOTAL) in closed form instead of n sampled games (rounding to whole points and the 70-point floor moved nothing measurable).
   const mProj=hProj-aProj,tProj=hProj+aProj;
-  const hwP=normalCDF(mProj/NBA_SIGMA_MARGIN),overP=1-normalCDF((ouLine-tProj)/NBA_SIGMA_TOTAL);
-  return{hwP,avgH:+hProj.toFixed(1),avgA:+aProj.toFixed(1),avgT:+tProj.toFixed(1),spread:+mProj.toFixed(1),overP,underP:1-overP,exact:true,dist:'normal'};
+  const hwP=normalCDF(mProj/NBA_SIGMA_MARGIN),hwP0=normalCDF(mProj0/NBA_SIGMA_MARGIN),overP=1-normalCDF((ouLine-tProj)/NBA_SIGMA_TOTAL);
+  return{hwP,hwP0,avgH:+hProj.toFixed(1),avgA:+aProj.toFixed(1),avgT:+tProj.toFixed(1),spread:+mProj.toFixed(1),overP,underP:1-overP,exact:true,dist:'normal',injMargin:+(LA-LH).toFixed(2)};
 }
 function nbaGetBayes(abbr){
   // Same audit fix as nbaMC(): NBA_TEAMS only has the 4 hardcoded teams, so
@@ -15270,6 +15289,7 @@ function nbaGetBayes(abbr){
 function nbaEloWP(eA,eB){return 1/(1+Math.pow(10,(eB-eA)/400));}
 const NBA_MKT_CAP=0.065;   // max distance (probability points) between the model's home win % and the no-vig market %, see nbaEns
 function nbaEns(hA,awA,espnGame){
+  hA=_nbaCanon(hA);awA=_nbaCanon(awA);
   const nbaOUL=parseFloat(espnGame?.ou||espnGame?.overUnder||220.5);
   // Standardized to 25,000 -- was 5,000 (the lowest of any sport's real
   // ensemble call, including a nightly loop over the full slate at
@@ -15295,9 +15315,12 @@ function nbaEns(hA,awA,espnGame){
   // live blend is identical to today's until adaptiveTick() actually
   // nudges NBA_ENS away from default, and then it responds proportionally.
   const _nbaW=NBA_ENS||{mc:.50,bay:.20,elo:.30};
-  let p=Math.min(.90,Math.max(.10,(mc.hwP*(.45/.50)*_nbaW.mc+bay*(.30/.20)*_nbaW.bay+eloP*(.25/.30)*_nbaW.elo)));
-  // Blend with ESPN implied odds if available
-  if(espnGame?.hL){const mld=ml2d(espnGame.hL);const imp=Math.min(.88,Math.max(.12,1/mld));p=p*.75+imp*.25;}
+  // Weights normalised (2026-12-01): the three coefficients above sum to exactly 1.000 only at NBA_ENS's declared default; with the live adaptive weights they summed to 1.023, which scaled every probability up by ~2% (home p inflated 1.2-1.6 pts).
+  // Dividing by the sum keeps the blend a true weighted average and is an exact no-op at the default weights.  mc.hwP0 = the MC win probability before injuries (injuries are applied once, to the whole ensemble, below).
+  const _wMc=(.45/.50)*_nbaW.mc,_wBay=(.30/.20)*_nbaW.bay,_wElo=(.25/.30)*_nbaW.elo,_wSum=(_wMc+_wBay+_wElo)||1;
+  let p=Math.min(.90,Math.max(.10,(mc.hwP0*_wMc+bay*_wBay+eloP*_wElo)/_wSum));
+  // Blend with ESPN implied odds if available.  The implied probability is the NO-VIG one when both prices are given (the raw 1/decimal carries ~4.5% of vig: a -110/-110 market read 52.4% per side); home price only -> strip an assumed 4.5%.
+  if(espnGame?.hL){const _ih0=1/ml2d(espnGame.hL),_ia0=espnGame?.aL?1/ml2d(espnGame.aL):null;const imp=Math.min(.88,Math.max(.12,_ia0!=null?_ih0/(_ih0+_ia0):_ih0/1.045));p=p*.75+imp*.25;}
   p=sportCalibrate(p,'NBA');
   const injH=computeInjuryImpact(hA,'nba');
   const injA=computeInjuryImpact(awA,'nba');
@@ -15312,13 +15335,7 @@ function nbaEns(hA,awA,espnGame){
     const lo=Math.max(.10,mkt-NBA_MKT_CAP),hi=Math.min(.90,mkt+NBA_MKT_CAP);
     const pc=Math.min(hi,Math.max(lo,p));if(pc!==p){capped=true;p=pc;}
   }
-  return{p,mc:mc.hwP,bay,elo:eloP,mcD:mc,injH,injA,mkt,capped};
-}
-function updateNBAElo(hA,awA,hWon){
-  const K=20,eH=nbaEloWP(NBA_ELO[hA]||1550,NBA_ELO[awA]||1550);
-  if(hWon===undefined)return;
-  NBA_ELO[hA]=Math.round((NBA_ELO[hA]||1550)+K*(hWon?1:0-eH));
-  NBA_ELO[awA]=Math.round((NBA_ELO[awA]||1550)+K*(hWon?0:1-(1-eH)));
+  return{p,mc:mc.hwP0,bay,elo:eloP,mcD:mc,injH,injA,mkt,capped};
 }
 
 // ═══ NBA RENDER FUNCTIONS ════════════════════════════════════
@@ -15492,7 +15509,7 @@ function _nbaGameCard(espnEv){
       const statusTxt=post?`FINAL · ${an} ${as2} — ${hn} ${hs}`:live?`Q${c.status?.period||'?'} ${c.status?.displayClock||''} · ${an} ${as2}–${hs} ${hn}`:(espnEv.date?new Date(espnEv.date).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',timeZoneName:'short'}):'SCHEDULED');
       // Odds: Odds API → ESPN → model fallback
       const espnOdds=(c.odds||[])[0];
-      const _sl=_nbaSchedLine(hn,an);   // schedule-file line, used only where ESPN's own event has none
+      const _sl=_nbaSchedLine(hn,an,espnEv.date);   // schedule-file line, used only where ESPN's own event has none
       const espnHL=espnOdds?.homeTeamOdds?.moneyLine??(_sl?_sl.homeML:undefined);const espnAL=espnOdds?.awayTeamOdds?.moneyLine??(_sl?_sl.awayML:undefined);
       const espnOU=espnOdds?.overUnder||(_sl?_sl.ou:null)||null;
       const espnSprdDetails=espnOdds?.details||'';   // e.g. 'NYK -7.5' (the market favourite + line); was deleted by accident in d3047068 while its reader stayed -> ReferenceError for EVERY NBA game
@@ -15547,14 +15564,14 @@ const espnSprdNum=-_sprdL;const sprdFav=_mktFav;const sprdLbl=sprdFav+' '+espnSp
       const favProjMargin=(_mktFav===hn?mcProjSpread:-mcProjSpread);const lineMargin=_sprdL;   // projected margin of the MARKET favourite (mcProjSpread > 0 = home favoured)
       // P(fav covers) = normalCDF((projMargin - lineMargin) / nba_sigma)
       const _nbaSigma=NBA_SIGMA_MARGIN;   // was 11.5 (the sim itself used ~24): one margin sigma for both now
-      const sprdP=Math.min(0.82,Math.max(0.18,normalCDF((favProjMargin-lineMargin)/_nbaSigma+0.015)));
-      const sprdD=ml2d('-115');const sprdCS=chipC(sprdP,ev(sprdP,sprdD));
+      const sprdP=Math.min(0.82,Math.max(0.18,normalCDF((favProjMargin-lineMargin)/_nbaSigma)));   // the stray +0.015 on the z score (a free 0.6 pt of cover probability) is gone
+      const sprdD=ml2d('-110');const sprdCS=chipC(sprdP,ev(sprdP,sprdD));   // both sides of a spread are priced at -110 (the favourite used to be -115 = 1.87 and the dog +105 = 2.05, which flattered every dog's EV by ~7 pts)
       // Engine reasoning — best-market evaluation across ML, spread, O/U
       const _nbaFav=hP>=aP?hn:an,_nbaDog=hP>=aP?an:hn;
       const _nbaFavP=Math.max(hP,aP),_nbaDogP=Math.min(hP,aP);
       const _nbaFavD=hP>=aP?hD:aD,_nbaDogD=hP>=aP?aD:hD;
       const _nbaFavEV=hP>=aP?hEV:aEV,_nbaDogEV=hP>=aP?aEV:hEV;
-      const _nbaDogSprdP=Math.max(0.28,1-sprdP);
+      const _nbaDogSprdP=1-sprdP;   // the two sides of one line sum to 1 (a 0.28 floor on the dog let the pair add up to 1.10 when the favourite was at the 0.82 clamp)
       const _nbaEnsStr=`MC ${(ens.mc*100).toFixed(0)}% / BAY ${(ens.bay*100).toFixed(0)}% / ELO ${(ens.elo*100).toFixed(0)}%`;
       // Email-only summary: real MC-simulated score projection, no model-name
       // breakdown (see NHL's _nhlEmailMc for why).
@@ -15563,8 +15580,8 @@ const espnSprdNum=-_sprdL;const sprdFav=_mktFav;const sprdLbl=sprdFav+' '+espnSp
         // ml/dec = the price this card shows for the side (market line when posted, else the model's own); without them every NBA moneyline locked at a placeholder -110 (MIA ML -190 locked at -110).
         {label:`${_nbaFav} ML`,prob:_nbaFavP,evVal:_nbaFavEV,side:'mlFav',...((hP>=aP?hML:aML)?{ml:_mlFmt(hP>=aP?hML:aML),dec:_nbaFavD}:{})},
         {label:`${_nbaDog} ML`,prob:_nbaDogP,evVal:_nbaDogEV,side:'mlDog',...((hP>=aP?aML:hML)?{ml:_mlFmt(hP>=aP?aML:hML),dec:_nbaDogD}:{})},
-        ...(_sprdMkt?[{label:`${_mktFav} -${_forceHalfLine(_sprdL)}`,prob:sprdP,evVal:ev(sprdP,1.87),side:'sprdFav'},
-        {label:`${_mktDog} +${_forceHalfLine(_sprdL)}`,prob:_nbaDogSprdP,evVal:ev(_nbaDogSprdP,2.05),side:'sprdDog'}]:[]),
+        ...(_sprdMkt?[{label:`${_mktFav} -${_forceHalfLine(_sprdL)}`,prob:sprdP,evVal:ev(sprdP,sprdD),side:'sprdFav'},
+        {label:`${_mktDog} +${_forceHalfLine(_sprdL)}`,prob:_nbaDogSprdP,evVal:ev(_nbaDogSprdP,sprdD),side:'sprdDog'}]:[]),
         ...(ouL?[
           {label:`OVER ${ouL}`,prob:ouP,evVal:ev(ouP,1.91),side:'over'},
           {label:`UNDER ${ouL}`,prob:1-ouP,evVal:ev(1-ouP,1.91),side:'under'},
@@ -15592,25 +15609,34 @@ const espnSprdNum=-_sprdL;const sprdFav=_mktFav;const sprdLbl=sprdFav+' '+espnSp
         const _hTeam=NBA_TEAMS[hn]||{},_aTeam=NBA_TEAMS[an]||{};
         const _hHasData=!!(_hLiveR||_hBbr.p100||_hTeam.net!=null);
         const _aHasData=!!(_aLiveR||_aBbr.p100||_aTeam.net!=null);
-        const _hOrtg=(_hLiveR?.ortg??_hBbr.p100?.ortg??(_hTeam.net!=null?_hTeam.net+110:null)??110).toFixed(1);
-        const _aOrtg=(_aLiveR?.ortg??_aBbr.p100?.ortg??(_aTeam.net!=null?_aTeam.net+110:null)??110).toFixed(1);
-        const _hDrtg=(_hLiveR?.drtg??_hBbr.p100?.drtg??(110-(_hTeam.net||0))).toFixed(1);
-        const _aDrtg=(_aLiveR?.drtg??_aBbr.p100?.drtg??(110-(_aTeam.net||0))).toFixed(1);
-        const _hNet=(_hLiveR?.net??_hTeam.net??_hBbr.adv?.net_rtg??0).toFixed(1);
-        const _aNet=(_aLiveR?.net??_aTeam.net??_aBbr.adv?.net_rtg??0).toFixed(1);
-        const _hEFG=((_hLiveR?.efg_pct??_hBbr.p100?.efg_pct??_hTeam.efg??.520)*100).toFixed(1);
-        const _aEFG=((_aBbr.p100?.efg_pct||_aTeam.efg||.520)*100).toFixed(1);
-        const _hTS=((_hBbr.p100?.ts_pct||_hTeam.ts||.560)*100).toFixed(1);
-        const _aTS=((_aBbr.p100?.ts_pct||_aTeam.ts||.560)*100).toFixed(1);
-        const _hTOV=((_hBbr.p100?.tov_pct||_hTeam.tov||13.0)).toFixed(1);
-        const _aTOV=((_aBbr.p100?.tov_pct||_aTeam.tov||13.0)).toFixed(1);
-        const _hPace=(_hBbr.p100?.pace||98.8).toFixed(1);
-        const _aPace=(_aBbr.p100?.pace||98.8).toFixed(1);
-        const _hOppEFG=((_hBbr.p100?.opp_efg||.510)*100).toFixed(1);
-        const _aOppEFG=((_aBbr.p100?.opp_efg||.510)*100).toFixed(1);
-        const _projHScr=(nbaEnsD?.mcD?.avgH||hP*220).toFixed(1);
-        const _projAScr=(nbaEnsD?.mcD?.avgA||aP*220).toFixed(1);
-        const _projSprdDisp=(parseFloat(_projHScr)-parseFloat(_projAScr)).toFixed(1);
+        // One lookup per stat, the SAME way for both teams (2026-12-01): live teamAdv > fourFactors > the static 4-team tables > null (printed as n/a, never as a made-up constant).  Before this the away side read hard-coded defaults
+        // for eFG / TS / TOV / opp eFG / pace and both sides read a field called .net that does not exist (it is net_rtg), so cards printed 'Net: 0.0 vs 0.0' and 'eFG% 52.0' for every away team.
+        const _ffR=window.__CV_DATA?.nba?.fourFactors||{};
+        const _stat=(ab,k)=>{const L=_liveAdvR[ab]||{},F=_ffR[ab]||{},B=(NBA_BBREF[ab]||{}).p100||{},T=NBA_TEAMS[ab]||{};
+          const v=k==='ortg'?(L.ortg??B.ortg??(T.net!=null?T.net+110:null))
+            :k==='drtg'?(L.drtg??B.drtg??(T.net!=null?110-T.net:null))
+            :k==='net'?(L.net_rtg??((L.ortg!=null&&L.drtg!=null)?L.ortg-L.drtg:null)??T.net??(NBA_BBREF[ab]||{}).adv?.net_rtg)
+            :k==='efg'?(L.efg_pct??F.efg_pct??B.efg_pct??T.efg)
+            :k==='ts'?(L.ts_pct??B.ts_pct??T.ts)
+            :k==='tov'?(F.tov_pct??B.tov_pct??T.tov)
+            :k==='oppefg'?(F.opp_efg_pct??B.opp_efg)
+            :k==='pace'?(L.pace??B.pace):null;
+          return(v==null||isNaN(v))?null:+v;};
+        const _fx=(v,d,m)=>v==null?'n/a':(v*(m||1)).toFixed(d==null?1:d),_sgn=x=>(x>=0?'+':'')+x.toFixed(1);
+        const _hOrtg=_fx(_stat(hn,'ortg')),_aOrtg=_fx(_stat(an,'ortg'));
+        const _hDrtg=_fx(_stat(hn,'drtg')),_aDrtg=_fx(_stat(an,'drtg'));
+        const _hNet=_fx(_stat(hn,'net')),_aNet=_fx(_stat(an,'net'));
+        const _hEFG=_fx(_stat(hn,'efg'),1,100),_aEFG=_fx(_stat(an,'efg'),1,100);
+        const _hTS=_fx(_stat(hn,'ts'),1,100),_aTS=_fx(_stat(an,'ts'),1,100);
+        const _hTOV=_fx(_stat(hn,'tov')),_aTOV=_fx(_stat(an,'tov'));
+        const _hPaceN=_stat(hn,'pace'),_aPaceN=_stat(an,'pace'),_hPace=_fx(_hPaceN),_aPace=_fx(_aPaceN);
+        const _avgPaceN=(_hPaceN!=null&&_aPaceN!=null)?(_hPaceN+_aPaceN)/2:null;
+        const _avgPace=_fx(_avgPaceN);
+        const _paceWord=_avgPaceN==null?'':(_avgPaceN>100?'up-tempo':_avgPaceN<97?'half-court':'normal pace')+' game';
+        const _hOppEFG=_fx(_stat(hn,'oppefg'),1,100),_aOppEFG=_fx(_stat(an,'oppefg'),1,100);
+        const _projHScr=(nbaEnsD?.mcD?.avgH??(hP*220)).toFixed(1);
+        const _projAScr=(nbaEnsD?.mcD?.avgA??(aP*220)).toFixed(1);
+        const _projSprdDisp=(parseFloat(_projHScr)-parseFloat(_projAScr)).toFixed(1);   // HOME minus away (home-signed): the favourite-signed numbers used in the spread sentences are favProjMargin / lineMargin
         const _favNbaN=hP>=aP?hn:an,_dogNbaN=hP>=aP?an:hn;
         const _favOrtg=hP>=aP?_hOrtg:_aOrtg,_dogOrtg=hP>=aP?_aOrtg:_hOrtg;
         const _favDrtg=hP>=aP?_hDrtg:_aDrtg,_dogDrtg=hP>=aP?_aDrtg:_hDrtg;
@@ -15623,19 +15649,22 @@ const espnSprdNum=-_sprdL;const sprdFav=_mktFav;const sprdLbl=sprdFav+' '+espnSp
         const _nbaEdge=_edge(_bmNBA.prob,_bmNBA.dec||1.91);
         const _nbaKelly=(_kelly(_bmNBA.prob,_bmNBA.dec||1.91)*100).toFixed(1);
         const _nbaDataNote=(!_hHasData||!_aHasData)?` (${!_hHasData&&!_aHasData?'both teams':!_hHasData?hn:an} on league-average estimates — no live/season data source matched yet)`:'';
-        const _nbaCtxLine=`ORtg: ${_favOrtg} vs ${_dogOrtg} | DRtg: ${_favDrtg} vs ${_dogDrtg} | Net: ${_favNet} vs ${_dogNet} | eFG%: ${_favEFG} vs ${_dogEFG} | TS%: ${_favTS} | TOV%: ${_favTOV} | Opp eFG%: ${_favOppEFG}${_nbaDataNote}`;
-        const _nbaProjLine=`Projected: ${_favNbaN} ${_projHScr>=_projAScr?_projHScr:_projAScr}–${_projHScr>=_projAScr?_projAScr:_projHScr} (margin ${_projSprdDisp>0?'+':''}${_projSprdDisp} vs line ${espnSprdNum>0?'+':''}${espnSprdNum})`;
+        const _dogTS=hP>=aP?_aTS:_hTS,_dogTOV=hP>=aP?_aTOV:_hTOV,_dogOppEFG=hP>=aP?_aOppEFG:_hOppEFG;
+        const _nbaCtxLine=`ORtg: ${_favOrtg} vs ${_dogOrtg} | DRtg: ${_favDrtg} vs ${_dogDrtg} | Net: ${_favNet} vs ${_dogNet} | eFG%: ${_favEFG} vs ${_dogEFG} | TS%: ${_favTS} vs ${_dogTS} | TOV%: ${_favTOV} vs ${_dogTOV} | Opp eFG%: ${_favOppEFG} vs ${_dogOppEFG}${_nbaDataNote}`;
+        const _mfEFG=_mktFav===hn?_hEFG:_aEFG,_mfOppEFG=_mktFav===hn?_hOppEFG:_aOppEFG,_noMdl=!nbaEnsD?.mcD;
+        const _nbaProjLine=_noMdl?`NO TEAM MODEL for ${an} @ ${hn} - no projection (win probability is the market price when one is posted, else 50/50)`:`Projected: ${an} ${_projAScr} – ${hn} ${_projHScr} (${parseFloat(_projSprdDisp)>=0?hn:an} by ${Math.abs(parseFloat(_projSprdDisp)).toFixed(1)}${_sprdMkt?` vs market line ${_mktFav} ${espnSprdNum}`:''})`;
         if(topTier===0){explanation=`No qualifying edge (${(_nbaFavP*100).toFixed(1)}% vs implied ${(1/(_bmNBA.dec||1.91)*100).toFixed(1)}%, edge ${(_nbaEdge*100).toFixed(1)}pp). Net rating: ${_favNbaN} ${_favNet} vs ${_dogNbaN} ${_dogNet}. ${_nbaEnsStr} (σ ${(_nbaSig*100).toFixed(1)}%). Line appears efficient — skip or monitor.`;}
         else{
           const _bpNBA=(_bmNBA.prob*100).toFixed(1);
           const _sizeNBA=_nmNBA.size+'-unit play';
-          if(_bmNBA.side==='mlFav')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_nbaFav} ML</strong> · ${topTierLabel} · ${_bpNBA}% · EV ${evPct}% · edge +${(_nbaEdge*100).toFixed(1)}pp. `+`${_nbaCtxLine}. `+`${_nbaProjLine}. Pace avg ${(parseFloat(_hPace)+parseFloat(_aPace)/2).toFixed(1)} — ${parseFloat(_hPace)>100?'up-tempo':parseFloat(_hPace)<97?'half-court':'normal pace'} game. ${_nbaEnsStr} (${_nbaSigStr}). Kelly ${_nbaKelly}%. ${_sizeNBA}${_nmNBA.secStr}.`;
-          else if(_bmNBA.side==='mlDog')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_nbaDog} ML</strong> · ${topTierLabel} · ${_bpNBA}% · EV ${evPct}% · edge +${(_nbaEdge*100).toFixed(1)}pp. `+`Underdog value: ${_dogNbaN} net ${_dogNet} / DRtg ${_dogDrtg} / eFG ${_dogEFG}% — metrics don't justify the line. ${_nbaCtxLine}. ${_nbaProjLine}. ${_nbaEnsStr} (${_nbaSigStr}). Kelly ${_nbaKelly}%. ${_sizeNBA}${_nmNBA.secStr}.`;
-          else if(_bmNBA.side==='sprdFav'){const _nbaFavCoverPct=(sprdP*100).toFixed(1);explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_mktFav} -ATS (${sprdLbl})</strong> · ${topTierLabel} · ${_bpNBA}% · EV ${evPct}% · edge +${(_nbaEdge*100).toFixed(1)}pp. `+`Fav covers -${Math.abs(espnSprdNum)} in ${_nbaFavCoverPct}% of simulations. ${_projSprdDisp}-pt proj margin vs ${espnSprdNum} line (+${(parseFloat(_projSprdDisp)-Math.abs(espnSprdNum)).toFixed(1)} value). ${_nbaCtxLine}. eFG ${_favEFG}% vs opp-allowed ${_favOppEFG}%. ${_nbaEnsStr} (${_nbaSigStr}). Kelly ${_nbaKelly}%. ${_sizeNBA}${_nmNBA.secStr}.`;}
-          else if(_bmNBA.side==='sprdDog'){const _nbaDogCoverPct=((1-sprdP)*100).toFixed(1);explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_mktDog} +ATS (${sprdLbl})</strong> · ${topTierLabel} · ${_bpNBA}% · EV ${evPct}% · edge +${(_nbaEdge*100).toFixed(1)}pp. `+`Dog covers +${Math.abs(espnSprdNum)} in ${_nbaDogCoverPct}% of simulations. ${_projSprdDisp}-pt proj margin vs ${espnSprdNum} line — fav falls short by ${(Math.abs(espnSprdNum)-Math.abs(parseFloat(_projSprdDisp))).toFixed(1)} pts. ${_nbaCtxLine}. ${_nbaEnsStr} (${_nbaSigStr}). Kelly ${_nbaKelly}%. ${_sizeNBA}${_nmNBA.secStr}.`;}
-          else if(_bmNBA.side==='over')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">OVER ${ouL}</strong> · ${topTierLabel} · ${_bpNBA}% · EV ${evPct}% · edge +${(_nbaEdge*100).toFixed(1)}pp. `+`Totals play: projected combined ${(parseFloat(_projHScr)+parseFloat(_projAScr)).toFixed(1)} vs ${ouL} line. Pace: ${_hPace}/${_aPace} (avg ${((parseFloat(_hPace)+parseFloat(_aPace))/2).toFixed(1)} pos/game). eFG: ${_hEFG}%/${_aEFG}% — above-average efficiency both sides. ${_nbaEnsStr} (${_nbaSigStr}). Kelly ${_nbaKelly}%. ${_sizeNBA}${_nmNBA.secStr}.`;
-          else explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">UNDER ${ouL}</strong> · ${topTierLabel} · ${_bpNBA}% · EV ${evPct}% · edge +${(_nbaEdge*100).toFixed(1)}pp. `+`Under play: projected ${(parseFloat(_projHScr)+parseFloat(_projAScr)).toFixed(1)} combined vs ${ouL} line. DRtg: ${_hDrtg}/${_aDrtg} — elite defensive resistance limiting efficient scoring. TOV%: ${_hTOV}/${_aTOV}. ${_nbaEnsStr} (${_nbaSigStr}). Kelly ${_nbaKelly}%. ${_sizeNBA}${_nmNBA.secStr}.`;
+          if(_bmNBA.side==='mlFav')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_nbaFav} ML</strong> · ${topTierLabel} · ${_bpNBA}% · EV ${evPct}% · edge ${_sgn(_nbaEdge*100)}pp. `+`${_nbaCtxLine}. `+`${_nbaProjLine}. ${_avgPaceN!=null?`Pace avg ${_avgPace} - ${_paceWord}. `:''}${_nbaEnsStr} (${_nbaSigStr}). Kelly ${_nbaKelly}%. ${_sizeNBA}${_nmNBA.secStr}.`;
+          else if(_bmNBA.side==='mlDog')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_nbaDog} ML</strong> · ${topTierLabel} · ${_bpNBA}% · EV ${evPct}% · edge ${_sgn(_nbaEdge*100)}pp. `+`Underdog value: ${_dogNbaN} net ${_dogNet} / DRtg ${_dogDrtg} / eFG ${_dogEFG}% — metrics don't justify the line. ${_nbaCtxLine}. ${_nbaProjLine}. ${_nbaEnsStr} (${_nbaSigStr}). Kelly ${_nbaKelly}%. ${_sizeNBA}${_nmNBA.secStr}.`;
+          else if(_bmNBA.side==='sprdFav'){const _nbaFavCoverPct=(sprdP*100).toFixed(1);explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_mktFav} -ATS (${sprdLbl})</strong> · ${topTierLabel} · ${_bpNBA}% · EV ${evPct}% · edge ${_sgn(_nbaEdge*100)}pp. `+`${_mktFav} covers -${_forceHalfLine(_sprdL)} with probability ${_nbaFavCoverPct}% (exact normal model). Projected margin for ${_mktFav}: ${_sgn(favProjMargin)} vs the -${_sprdL} line (${_sgn(favProjMargin-lineMargin)} against the number). ${_nbaCtxLine}. ${_mktFav} eFG ${_mfEFG}% vs opponent-allowed ${_mfOppEFG}%. ${_nbaEnsStr} (${_nbaSigStr}). Kelly ${_nbaKelly}%. ${_sizeNBA}${_nmNBA.secStr}.`;}
+          else if(_bmNBA.side==='sprdDog'){const _nbaDogCoverPct=((1-sprdP)*100).toFixed(1);explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_mktDog} +ATS (${sprdLbl})</strong> · ${topTierLabel} · ${_bpNBA}% · EV ${evPct}% · edge ${_sgn(_nbaEdge*100)}pp. `+`${_mktDog} covers +${_forceHalfLine(_sprdL)} with probability ${_nbaDogCoverPct}% (exact normal model). Projected margin for ${_mktFav}: ${_sgn(favProjMargin)} vs the -${_sprdL} line - ${favProjMargin<lineMargin?`${_mktFav} falls short of the number by ${(lineMargin-favProjMargin).toFixed(1)} pts`:`${_mktFav} is projected to clear the number by ${(favProjMargin-lineMargin).toFixed(1)} pts, the dog edge is the price`}. ${_nbaCtxLine}. ${_nbaEnsStr} (${_nbaSigStr}). Kelly ${_nbaKelly}%. ${_sizeNBA}${_nmNBA.secStr}.`;}
+          else if(_bmNBA.side==='over')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">OVER ${ouL}</strong> · ${topTierLabel} · ${_bpNBA}% · EV ${evPct}% · edge ${_sgn(_nbaEdge*100)}pp. `+`Totals play: projected combined ${(parseFloat(_projHScr)+parseFloat(_projAScr)).toFixed(1)} vs ${ouL} line. Pace: ${_hPace}/${_aPace} (avg ${_avgPace} pos/game). eFG: ${_hEFG}%/${_aEFG}%. ${_nbaEnsStr} (${_nbaSigStr}). Kelly ${_nbaKelly}%. ${_sizeNBA}${_nmNBA.secStr}.`;
+          else explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">UNDER ${ouL}</strong> · ${topTierLabel} · ${_bpNBA}% · EV ${evPct}% · edge ${_sgn(_nbaEdge*100)}pp. `+`Under play: projected ${(parseFloat(_projHScr)+parseFloat(_projAScr)).toFixed(1)} combined vs ${ouL} line. DRtg: ${_hDrtg}/${_aDrtg}. TOV%: ${_hTOV}/${_aTOV}. ${_nbaEnsStr} (${_nbaSigStr}). Kelly ${_nbaKelly}%. ${_sizeNBA}${_nmNBA.secStr}.`;
         }
+        if(_noMdl)explanation=`<strong style="color:var(--hc)">NO TEAM MODEL</strong> for ${an} @ ${hn}: a team abbreviation with no ratings (not in the ratings table or the alias list), so there is no projection and no model pick. ${_nbaProjLine}.`;
       }else if(live){explanation=`IN PROGRESS — ${an} ${as2} · ${hn} ${hs} · Q${c.status?.period||'?'} ${c.status?.displayClock||''}. Live model suspended during game.`;}
       else{explanation=`FINAL — ${as2>hs?an:hn} WIN · ${Math.max(as2,hs)}-${Math.min(as2,hs)}.`;}
       // "Why this pick" capture -- _autoLockCapture moved to AFTER
@@ -22638,7 +22667,7 @@ function T(sport,tabId){const D=window.__CV_DATA||{};
       nbaLiveEl.innerHTML='<div class="empty">NO LIVE NBA GAMES RIGHT NOW<br><span style="font-size:17px;color:var(--t3)">Games load 17:00-23:00 MT · Live scores refresh every 30s</span></div>';
     }
   }
-}if(tabId==='model'){renderModelWeights('nba','nba-model-weights');}if(tabId==='config'){}}if(tabId==='games'){try{if(typeof renderNBAGames==='function')renderNBAGames();}catch(e){}}
+}if(tabId==='model'){renderNBAModelWeights();}if(tabId==='config'){}}if(tabId==='games'){try{if(typeof renderNBAGames==='function')renderNBAGames();}catch(e){}}
   else if(sport==='pl'||sport==='liga'||sport==='bl'||sport==='mls'||sport==='cl'||sport==='ita'){
     try{if(tabId==='matches')renderLeagueMatches(sport);else if(tabId==='standings')renderLeagueStandings(sport);else if(tabId==='props')renderLeagueProps(sport);}catch(e){}
   }
@@ -23889,9 +23918,15 @@ function _applyNBASchedule(){
   }catch(e){}
 }
 // market line for one game from the schedule file (used by the NBA card when ESPN's own event carries no odds): {homeML,awayML,ou,spread (HOME-signed)} or null
-function _nbaSchedLine(hn,an){
+// A home/away pair meets several times a season and the file keeps the finished ones (null odds) ahead of the upcoming one, so a bare home/away .find() returned the EARLIER meeting and the card lost its market line (6 of 12 lined
+// games on 2026-12-01).  With the card's own event date the game whose tip-off is within 12 h is used (nothing else: a different meeting's line is not this game's); without a date, the earliest not-yet-played meeting.
+function _nbaSchedLine(hn,an,date){
   try{
-    const g=((window._NBA_SCHED&&window._NBA_SCHED.games)||[]).find(x=>x.home===hn&&x.away===an&&!x.carried&&!x.postponed);
+    const cand=((window._NBA_SCHED&&window._NBA_SCHED.games)||[]).filter(x=>x.home===hn&&x.away===an&&!x.carried&&!x.postponed);
+    const t0=date?Date.parse(date):NaN;
+    let g=null;
+    if(!isNaN(t0))g=cand.find(x=>x.date&&Math.abs(Date.parse(x.date)-t0)<12*36e5)||null;
+    else g=cand.filter(x=>x.state==='pre').sort((a,b)=>String(a.date).localeCompare(String(b.date)))[0]||null;
     if(!g||(g.homeML==null&&g.ou==null&&g.spread==null))return null;
     return{homeML:g.homeML,awayML:g.awayML,ou:g.ou!=null?g.ou:g.overUnder,spread:g.spread};
   }catch(e){return null;}
@@ -27884,8 +27919,51 @@ function buildInjuryRoster(){
   window._injRoster=r;return r;
 }
 
+// NBA injury impact (audit 2026-12-01).  Four changes against the generic path below:
+//  1. Day-To-Day counts NBA_INJ_DTD (.30), not a full absence (the generic '-day' match made 17 DTD players full weight).
+//  2. A player's tier comes from the roster rating, else from his current-season scoring in nba.players (any player with >= 3 games: stars with < 15 GP were never tiered and fell to a 1.2% bench weight); a top-150 scorer under 12 ppg is ROTATION.
+//  3. The team ratings (teamAdv) are season averages over the team's games, so they already contain the games a player missed.  Penalising his absence in full counts it twice: a player who has missed the whole season is already IN the ratings.
+//     The correction is exact under a linear model: ratings = f x (with him) + (1 - f) x (without), where f = his games played / team games played, and tonight is 'without' -> the missing strength is f x his full effect.
+//     nba.players is the top 150 scorers of ESPN's per-game feed, which only lists players with about 70% of their team's games (its smallest games-played count is 14 of ~20), so a player ABSENT from it has played between 0 and ~70% of
+//     the games: his share is the midpoint NBA_INJ_ABSENT_SHARE (.35).  A listed player's share is his games played / the team's.  If nba.players or the team's games played are unavailable the share is 1 (the old behaviour).
+//  4. Statuses are read once, here (out / IR / suspension = 1, doubtful .75, questionable .30, day-to-day .30).
+function _nbaInjSev(status){
+  const sl=String(status||'').toLowerCase();
+  if(/day[- ]to[- ]day|\bdtd\b/.test(sl))return NBA_INJ_DTD;
+  if(sl.includes('out')||sl.includes('-il')||sl.includes(' ir')||sl.includes('suspen'))return 1.0;
+  if(sl.includes('doubtful'))return .75;
+  if(sl.includes('questionable'))return .30;
+  return 0;
+}
+function _nbaInjuryImpact(teamAbbr){
+  const injs=(window.__CV_DATA?.injuries||{}).nba||[];
+  if(!injs.length)return{penalty:0,flag:false,players:[]};
+  const roster=window._injRoster||buildInjuryRoster();
+  const ta=(teamAbbr||'').toUpperCase();
+  const plist=window.__CV_DATA?.nba?.players,haveList=Array.isArray(plist)&&plist.length>=100;
+  const pidx={};if(haveList)for(const q of plist){if(q&&q.name)pidx[String(q.name).toLowerCase()]=q;}
+  const tgp=Number(window.__CV_DATA?.nba?.teamAdv?.[ta]?.gp)||0;
+  let total=0;const affected=[];
+  for(const inj of injs){
+    const sf=_nbaInjSev(inj.status);if(sf===0)continue;
+    const nl=(inj.name||'').toLowerCase();
+    let entry=roster[nl];
+    if(!entry){const last=nl.split(' ').pop();if(last&&last.length>3){const found=Object.entries(roster).find(([k,v])=>k.split(' ').pop()===last&&v.sport==='nba');if(found)entry=found[1];}}
+    if(!entry||(entry.team||'').toUpperCase()!==ta)continue;
+    const q=haveList?pidx[nl]:null;
+    let tier=NBA_INJ_W[entry.rating]!=null&&entry.rating!=='ROTATION'?entry.rating:null;
+    if(!tier&&q&&q.gp>=3&&q.ppg!=null)tier=q.ppg>=24?'PREMIUM':q.ppg>=18?'OPTIMAL':q.ppg>=12?'GOOD':'ROTATION';
+    const w=tier?NBA_INJ_W[tier]:(haveList?NBA_INJ_W.ROTATION:NBA_INJ_UNRATED_W);
+    const share=(haveList&&tgp>=10)?(q?Math.min(1,(q.gp||0)/tgp):NBA_INJ_ABSENT_SHARE):1;
+    const pen=w*sf*share;
+    total+=pen;affected.push({name:inj.name,pos:inj.pos||'?',status:inj.status,pen:+(pen*100).toFixed(1),share:+share.toFixed(2),tier:tier||'UNRATED'});
+  }
+  total=Math.min(0.12,total);
+  return{penalty:total,flag:total>0.015,players:affected};
+}
 // Returns {penalty (0-0.12), flag (bool), players []} for team vs their sport's injury list
 function computeInjuryImpact(teamAbbr,sport){
+  if(String(sport).toLowerCase()==='nba')return _nbaInjuryImpact(teamAbbr);
   // NHL: the real, capped, identity-matched adjustment now lives INSIDE nhlMC (_nhlInjAdj -- scoring lambda + goalie term), so this returns
   // penalty 0 (no second win-probability nudge, no double count) and only carries the matched players for injFlagHTML-style chips.  The
   // generic name->roster path below never matched NHL anyway (NHL[].key is empty) and its flat .03/.045/.08 weights were uncalibrated.
@@ -33845,7 +33923,7 @@ function simUpdateTeams() {
    Honest limits: CBB and any league without a team model fall back to league averages (badge says so); NBA has no market anchor in the engine, so its total
    blend is a stated 50/50; the O/U is priced on regulation goals in hockey (as the game cards do). */
 var SIM_CFG={
-  nba:{fam:'pts',unit:'pts',label:'NBA',lgT:228,hfa:2.9,sdT:18.5,sdM:12.5,ot:2,floorT:120,blow:15},
+  nba:{fam:'pts',unit:'pts',label:'NBA',lgT:228,hfa:2.9,sdT:19.3,sdM:13,ot:2,floorT:120,blow:15},   // sdT/sdM/hfa are overridden by NBA_SIGMA_TOTAL / NBA_SIGMA_MARGIN / NBA_HCA in _simCfg (these literals are the same numbers)
   nfl:{fam:'pts',unit:'pts',label:'NFL',lgT:44,hfa:1.8,sdT:13,sdM:13.5,ot:3,floorT:14,blow:14},
   cfb:{fam:'pts',unit:'pts',label:'CFB',lgT:52,hfa:2.2,sdT:13,sdM:16.5,ot:3,floorT:7,blow:21},
   cbb:{fam:'pts',unit:'pts',label:'CBB',lgT:144,hfa:3.5,sdT:15,sdM:11,ot:2,floorT:90,blow:15},
@@ -33863,7 +33941,8 @@ var SIM_CFG_DEFAULT={fam:'pois',unit:'pts',label:'',lgH:3.0,lgA:2.7,blow:3};
 var SIM_LEAGUE_TAG={nba:'NBA',nfl:'NFL',cfb:'CFB',nhl:'NHL',shl:'SHL',liiga:'LIIGA',nla:'NLA',extraliga:'EXTRALIGA',liga:'LIGA',pl:'PL',seriea:'SERIEA',cl:'CL'};
 function _simCfg(sport){var c=SIM_CFG[sport]||SIM_CFG_DEFAULT,o={};for(var k in c)o[k]=c[k];
   // NFL/CFB sigmas are the engines' own (nflMC/cfbMC) so the two stay in step if they are ever refitted.
-  try{if(sport==='nfl'){o.sdT=_NFL_SIGMA_TOTAL;o.sdM=_NFL_SIGMA_MARGIN;o.hfa=_nflHFA();}
+  try{if(sport==='nba'){o.sdT=NBA_SIGMA_TOTAL;o.sdM=NBA_SIGMA_MARGIN;o.hfa=NBA_HCA;}   // one set of NBA dispersion/home-court numbers for the engine, the chips and this simulator (sdM was 12.5 here, 13 in the engine)
+      if(sport==='nfl'){o.sdT=_NFL_SIGMA_TOTAL;o.sdM=_NFL_SIGMA_MARGIN;o.hfa=_nflHFA();}
       if(sport==='cfb'){o.sdT=_CFB_SIGMA_TOTAL;o.sdM=_CFB_SIGMA_MARGIN;}}catch(e){}
   return o;}
 // mean mu such that E[max(floor, N(mu,sd))] = avg (closed form for the clamped normal, solved by bisection)
