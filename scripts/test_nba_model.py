@@ -56,7 +56,8 @@ class NbaModel(unittest.TestCase):
         self.assertLess(self.stats["margin"], 4.0)
 
     def test_the_stale_home_inflating_calibration_is_gone(self):
-        self.assertEqual(self.stats["cal"], {"B": 0})
+        self.assertEqual(self.stats["cal"]["B"], 0)
+        self.assertFalse(self.stats["cal"].get("live"), "the NBA constant must stay unapplied: the whole calibration layer is the evidence-gated identity until NBA has 100 clean picks")
 
     def test_model_is_held_within_the_market_cap(self):
         """With a posted moneyline the final home win % stays within 6.5 points of the no-vig market, however far the raw model is from it."""
