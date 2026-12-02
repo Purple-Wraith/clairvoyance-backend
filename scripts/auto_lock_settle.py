@@ -454,8 +454,7 @@ LINEUP_HOLDS: list[dict] = []      # every leg held this process (for the watchd
 def lineup_requalify(q: dict, p: float, ev) -> tuple[bool, int, bool]:
     """Would this leg still be locked at probability `p` / EV `ev`?  -> (qualifies, tierN, lane_only).  Mirrors docs/app.html: hockey = HOCKEY_TIER_* on the
     real price plus the high-probability lane; every other sport = tier()'s app-wide .55/.62/.67 + .01/.03/.05 floors, plus the ML >= 75% rule.
-    (The app's own _calAdjProbByType re-pricing of legs that are not market-anchored is not reproduced: lineups._settle treats a leg whose original
-    qualification cannot be reproduced here as 'margin unknown'.)"""
+    (tier() no longer re-prices a leg with any calibration band -- the stated probability is the one it grades -- so this is an exact mirror.)"""
     sport, side = q.get("sport"), q.get("side")
     e = -1.0 if ev is None else ev
     if sport in HOCKEY_SPORTS:
@@ -862,15 +861,12 @@ def run_adaptive_recalibration(page, live: bool) -> None:
           // leagues are withheld (unknown timing) rather than learned from blindly.
           try { if (typeof _tbLoad === 'function') await _tbLoad(); } catch (e) {}
           const state = adaptiveTick();
-          // renderOverall() is what actually computes+sets
-          // window.__CV_CAL_ADJ_BY_SPORT (the per-sport probability-band
-          // calibration -- see docs/app.html's own comment on this, added
-          // 2026-09-02) -- this headless session never visits the Overall
-          // tab under normal operation (everything here drives specific
-          // functions directly, not real UI navigation), so nothing would
-          // ever compute it otherwise. Safe to call directly: it only
-          // needs #ovr-dashboard to exist in the DOM, which it always
-          // does regardless of which tab is visually active.
+          // 2026-12-02: the probability-calibration table (cal_v2) is ONE evidence-gated function (docs/app.html calLearnV2): a sport's
+          // table is ON only with >= 100 clean settled moneyline picks locked after CAL_GATE.epochMs and a walk-forward Brier gain, else the
+          // identity.  calRefreshV2() reads the table this page booted with (adaptive_weights.json) as `prev`, so a table that is already ON stays frozen.
+          // renderOverall() is still run because it computes window.__CV_CAL_EXCL (what the learning withheld), which cal_inputs records.
+          let calV2 = null;
+          try{ if(typeof calRefreshV2==='function') calV2 = calRefreshV2(); }catch(e){}
           try{ if(typeof renderOverall==='function') renderOverall(); }catch(e){}
           return {
             state,
@@ -879,7 +875,7 @@ def run_adaptive_recalibration(page, live: bool) -> None:
             // capture, and overwriting NHL_ENS with an incomplete object at
             // boot would silently drop it.
             raw: {ens: ENS, nhl_ens: NHL_ENS, nba_ens: NBA_ENS, wnba_ens: WNBA_ENS},
-            calAdjBySport: window.__CV_CAL_ADJ_BY_SPORT || null,
+            calV2: calV2,
             calExcl: window.__CV_CAL_EXCL || null,
           };
         }
@@ -890,7 +886,7 @@ def run_adaptive_recalibration(page, live: bool) -> None:
         return
     state = result.get("state") or {}
     raw = result.get("raw") or {}
-    cal_adj_by_sport = result.get("calAdjBySport")
+    cal_v2 = result.get("calV2")
     cal_excl = result.get("calExcl")
     if cal_excl:
         log(f"  calibration inputs: {cal_excl.get('used')} of {cal_excl.get('settled')} settled picks used, "
@@ -907,11 +903,12 @@ def run_adaptive_recalibration(page, live: bool) -> None:
         log(f"  {sport}: {perf.get('acc', 0)*100:.1f}% ({perf.get('wins')}W-{perf.get('losses')}L)")
     for rec in state.get("recommendations") or []:
         log(f"  [{rec.get('priority')}] {rec.get('action')}: {rec.get('detail')}")
-    if cal_adj_by_sport:
-        for sport, bands in sorted(cal_adj_by_sport.items()):
-            if bands:
-                log(f"  {sport} per-band calibration: " +
-                    ", ".join(f"{float(k)*100:.0f}%+={v*100:+.1f}pp" for k, v in bands.items()))
+    if cal_v2:
+        for sport, t in sorted((cal_v2.get("sports") or {}).items()):
+            gain = t.get("gain")
+            log(f"  {sport} calibration: {'TABLE ON' if t.get('on') else 'identity'} -- {t.get('n')} clean moneyline picks"
+                + (f", walk-forward Brier {t.get('brierId'):.4f} -> {t.get('brierCal'):.4f} (z {t.get('z'):.2f})" if gain is not None else ", no walk-forward evidence yet")
+                + (": " + ", ".join(f"{float(k)*100:.0f}%+={v*100:+.1f}pp" for k, v in (t.get('bands') or {}).items()) if t.get("on") else ""))
 
     if not live:
         log("[DRY RUN] Would write docs/adaptive_weights.json (pass --live to write)")
@@ -922,7 +919,9 @@ def run_adaptive_recalibration(page, live: bool) -> None:
         "nhl_ens": raw.get("nhl_ens"),
         "nba_ens": raw.get("nba_ens"),
         "wnba_ens": raw.get("wnba_ens"),
-        "cal_adj_by_sport": cal_adj_by_sport,
+        # ONE evidence-gated, symmetric, monotone calibration table per sport (docs/app.html calLearnV2); read by the app and by every headless lock run
+        # from this file only.  Absent / identity for a sport = the stated probability is the model probability.
+        "cal_v2": cal_v2,
         # What the calibration learned from: picks locked after the game started are withheld (docs/app.html _calEligible).
         "cal_inputs": cal_excl,
         "evt": state.get("evThreshold"),
