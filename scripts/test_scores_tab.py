@@ -126,6 +126,11 @@ class Scores(unittest.TestCase):
     def open_tab(self, pg):
         pg.click("#sbar .sp:has-text('SCORES')")
         pg.wait_for_selector("#sp-scores.spane.act .sc-card")
+        self.settle(pg)
+
+    def settle(self, pg):
+        """The upcoming cards' SIM + adjusted lines run in the background (test_scores_sim.py); let them finish so a later request count only sees what the test itself caused."""
+        pg.wait_for_function("!_SC.simBusy&&!_SC.adjBusy&&![...document.querySelectorAll('#sc-root .sc-lv')].some(x=>x.textContent==='…')")
 
     def fetched(self, n):
         """ESPN requests since index n, minus the NBA tab's own opening-night preload (dates=20261020) which has nothing to do with SCORES."""
@@ -278,6 +283,7 @@ class Scores(unittest.TestCase):
         self.assertEqual(set(self.fetched(n)), {("hockey/nhl", None)})
         # a different day: nothing is fetched or repainted
         pg.click("#sc-root [aria-label='Next day']"); pg.wait_for_function("document.querySelector('#sc-date').value==='2026-10-15'&&document.querySelectorAll('#sc-root .sc-card').length>0")
+        self.settle(pg)
         n = len(self.espn); pg.evaluate("window._scTick()"); pg.wait_for_timeout(400)
         self.assertEqual(self.fetched(n), [])
         pg.click("#sc-root [data-sc=today]")
