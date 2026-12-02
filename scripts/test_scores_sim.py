@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""SIM on the SCORES tab's UPCOMING cards (owner request 2026-12-01: "show the sims info for games that haven't started yet so I can just go in scores tab and see sim information on game cards").
+"""SIM + LINES on the SCORES tab's UPCOMING cards (owner requests 2026-12-01: "show the sims info for games that haven't started yet ..."; then "make it uniform so total and spread lines [are] on same spot,
+and also indicate best adjusted lines ... regardless of if they are included on the locked locks for game").
 
-Every upcoming card carries the seeded simulation the SIMULATIONS tab runs (_simRun): win % on each team row, then projected score, projected total, the posted O/U with OVER % and (soccer) the draw %.
-Same fixtures as test_scores_tab.py (ESPN stubbed, Date.now() pinned to 2026-10-14 12:00 MDT).  _simRun / _simEnsureData are replaced by stubs so the numbers are known; the real simulator is covered by
-the simulator's own tests, and the real engines were checked against the live schedules by hand (every NBA / NHL / CFB / soccer / European-hockey game on a real slate got a simulation).
+Every upcoming card carries the same rows in the same order -- PROJ, SPREAD, TOTAL, ADJ SPR, ADJ TOT (soccer adds DRAW) -- so a line is always in the same place; "—" where a league has none.  The numbers come from the
+seeded simulation the SIMULATIONS tab runs (_simRun) and from the adjusted lines the league cards register (window._altReg, the same registry TOP ADJUSTED LINES reads), whether or not anything was locked.
+Same fixtures as test_scores_tab.py (ESPN stubbed, Date.now() pinned to 2026-10-14 12:00 MDT).  _simRun / _simEnsureData / computeTopPicksToday are stubbed so the numbers are known; the real simulator and card
+builders were checked against the live schedules by hand (every NBA / NHL / CFB / soccer / European-hockey game on a real slate got a simulation, and adjusted lines appeared wherever a posted line existed).
 
     python3 scripts/test_scores_sim.py
 """
@@ -13,16 +15,33 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_scores_tab as T  # noqa: E402
 
-STUB = """()=>{
-  window.__calls=[];
+# six runs: the favourite (BOS, home) wins by 10 in 6 of 10 and by 2 in 4 -> covers a 5.5-point spread in 60% (the cover share leaves pushes out)
+HS = [110] * 6 + [104] * 4
+AS = [100] * 6 + [102] * 4
+STUB = """(()=>{
+  const HS=%s,AS=%s;
+  window.__calls=[];window.__adjCalls=[];
   window._simEnsureData=async()=>null;
   window._simRun=function(k,h,a,N,flags){
     window.__calls.push([k,h,a,N,flags]);
     if(a==='MTL'||h==='MTL')return{hasModel:false};                       // a matchup the engine has no team model for
     var soc=k==='pl',pts=k==='nba'||k==='cfb';
-    return{hasModel:true,hP:soc?.52:.6,aP:soc?.25:.4,dP:soc?.23:0,hMean:pts?110.2:2.6,aMean:pts?104.7:1.9,totMean:pts?214.9:4.5,line:pts?214.5:5.5,lineSrc:k==='nhl'&&h==='SEA'?'model':'posted',overP:.55,cfg:{soccer:soc,unit:pts?'pts':'goals'}};
+    var posted=k==='nba'?{game:{home:h,away:a,spread:-5.5,spreadFav:h},line:214.5}:null;
+    return{hasModel:true,N:10,hS:HS,aS:AS,hP:soc?.52:.6,aP:soc?.25:.4,dP:soc?.23:0,hMean:pts?110.2:2.6,aMean:pts?104.7:1.9,totMean:pts?214.9:4.5,
+      line:pts?214.5:5.5,lineSrc:k==='nhl'&&h==='SEA'?'model':'posted',overNP:k==='nba'?.55:.4,overP:.5,posted:posted,cfg:{soccer:soc,unit:pts?'pts':'goals'}};
   };
-}"""
+  window.computeTopPicksToday=async function(day){                          // what the league card builders do: register each game's adjusted lines
+    window.__adjCalls.push(day===undefined?null:day);
+    window._altReg=window._altReg||{};
+    window._altReg['NBA|2026-10-14|BOS|LAL|SPREAD']={sport:'NBA',hA:'BOS',awA:'LAL',date:'2026-10-14',alt:{mkt:'SPREAD',label:'LAL +11.5',prob:.68}};
+    window._altReg['NBA|2026-10-14|BOS|LAL|OU']={sport:'NBA',hA:'BOS',awA:'LAL',date:'2026-10-14',alt:{mkt:'OU',label:'OVER 205.5',prob:.67}};
+    window._altReg['NBA|2026-10-14|BOS|LAL|OU|opp']={sport:'NBA',hA:'BOS',awA:'LAL',date:'2026-10-14',alt:{mkt:'OU',label:'UNDER 230.5',prob:.61}};     // a weaker option: never shown
+    window._altReg['SOC_PL|2026-10-15|Liverpool|Man City|OU']={sport:'SOC_PL',hA:'Liverpool',awA:'Man City',date:'2026-10-15',alt:{mkt:'OU',label:'OVER 1.5',prob:.74}};
+    return[];
+  };
+})()""" % (json.dumps(HS), json.dumps(AS))
+
+ROWS = ["PROJ", "SPREAD", "TOTAL", "ADJ SPR", "ADJ TOT"]
 
 
 class SimCards(unittest.TestCase):
@@ -30,82 +49,147 @@ class SimCards(unittest.TestCase):
     tearDownClass = T.Scores.__dict__["tearDownClass"]
     page = T.Scores.page
     open_tab = T.Scores.open_tab
+    settle = T.Scores.settle
     cards = T.Scores.cards
 
     def tab(self):
         pg = self.page()
         pg.evaluate(STUB)
         self.open_tab(pg)
+        self.wait_done(pg)
         return pg
 
-    def wait_sims(self, pg):
-        pg.wait_for_function("!_SC.simBusy&&!document.querySelector('.sc-sim.wait')")
+    def wait_done(self, pg):
+        pg.wait_for_function("!_SC.simBusy&&!_SC.adjBusy&&![...document.querySelectorAll('#sc-root .sc-lv')].some(x=>x.textContent==='…')")
 
     def card(self, pg, text):
         return pg.locator(f"#sc-root .sc-card:has-text('{text}')")
 
-    def test_upcoming_cards_show_win_percent_on_each_row_and_the_sim_line(self):
-        pg = self.tab(); self.wait_sims(pg)
+    def rows(self, loc):
+        return {r.split("\t")[0]: r.split("\t")[1] for r in loc.evaluate("c=>[...c.querySelectorAll('.sc-ln')].map(r=>r.children[0].textContent+'\\t'+r.children[1].innerText.replace(/\\s+/g,' ').trim())")}
+
+    def test_win_percent_sits_on_each_team_row_and_the_likelier_winner_is_lit(self):
+        pg = self.tab()
         nba = self.card(pg, "LAL")                                              # LAL at BOS, upcoming
         self.assertEqual(nba.locator(".sc-sw").all_inner_texts(), ["40%", "60%"])           # away on top, home below
-        self.assertIn("fav", nba.locator(".sc-sw").nth(1).get_attribute("class"))       # the likelier winner is lit
+        self.assertIn("fav", nba.locator(".sc-sw").nth(1).get_attribute("class"))
         self.assertNotIn("fav", nba.locator(".sc-sw").nth(0).get_attribute("class"))
-        line = nba.locator(".sc-sim").inner_text()
-        self.assertIn("PROJ 105–110", line); self.assertIn("TOTAL 215", line); self.assertIn("O/U 214.5 OVER 55%", line)
         pg.close()
 
-    def test_live_and_final_cards_never_carry_a_sim(self):
-        pg = self.tab(); self.wait_sims(pg)
-        for x in pg.evaluate("[...document.querySelectorAll('#sc-root .sc-card.st-in,#sc-root .sc-card.st-post')].map(c=>({sim:c.querySelectorAll('.sc-sim,.sc-sw').length,t:c.innerText}))"):
-            self.assertEqual(x["sim"], 0, x["t"])
-        self.assertEqual(len([c for c in pg.evaluate("__calls") if c[1] in ("BOS",) and c[2] == "NYR"]), 0)      # the live game was never simulated
+    def test_every_upcoming_card_has_the_same_rows_in_the_same_places(self):
+        pg = self.tab()
+        cards = pg.locator("#sc-root .sc-card.st-pre")
+        self.assertEqual(cards.count(), 2)                                      # NHL TOR at MTL (no model), NBA LAL at BOS
+        pos = []
+        for i in range(cards.count()):
+            c = cards.nth(i)
+            self.assertEqual(list(self.rows(c).keys()), ROWS)
+            pos.append(c.evaluate("c=>{const t=c.getBoundingClientRect().top;return [...c.querySelectorAll('.sc-ln')].map(r=>Math.round(r.getBoundingClientRect().top-t))}"))
+        self.assertEqual(pos[0], pos[1])                                        # the rows start at the same offset from the card's top, card to card
+        pg.close()
+
+    def test_spread_and_total_show_the_posted_lines_with_the_simulations_chance(self):
+        pg = self.tab()
+        r = self.rows(self.card(pg, "LAL"))
+        self.assertEqual(r["PROJ"], "105–110 · 215")
+        self.assertEqual(r["SPREAD"], "BOS -5.5 · 60%")                         # the favourite and the simulated chance it covers 5.5
+        self.assertEqual(r["TOTAL"], "214.5 · O 55%")                           # posted O/U + the lean and its chance
+        pg.close()
+
+    def test_best_adjusted_lines_show_whether_or_not_they_are_locked(self):
+        pg = self.page()
+        pg.evaluate(STUB)
+        pg.evaluate("saveP([{id:'x1',date:'2026-10-14',hA:'BOS',awA:'LAL',sport:'NBA',league:'NBA',betType:'ML',betOn:'BOS ML',outcome:'pending',lockedAt:1,winProb:.6,decOdds:1.7}])")   # a lock that is NOT the adjusted line
+        self.open_tab(pg); self.wait_done(pg)
+        c = self.card(pg, "LAL")
+        r = self.rows(c)
+        self.assertEqual(r["ADJ SPR"], "LAL +11.5 · 68%★")                     # the game's best adjusted line: starred ...
+        self.assertEqual(r["ADJ TOT"], "O 205.5 · 67%")                         # ... the best adjusted total is the strongest total, never the weaker UNDER option
+        self.assertEqual(c.locator(".sc-ln.best").count(), 1)
+        self.assertIn("LOCKED BOS ML", c.inner_text())                          # the lock chip is still there, the adjusted lines do not depend on it
+        pg.close()
+
+    def test_a_league_with_no_line_shows_a_dash_in_the_same_row(self):
+        pg = self.tab()
+        r = self.rows(self.card(pg, "MTL"))
+        self.assertEqual(r, {"PROJ": "NO TEAM MODEL", "SPREAD": "—", "TOTAL": "—", "ADJ SPR": "—", "ADJ TOT": "—"})
+        c = self.card(pg, "MTL")
+        self.assertEqual(c.locator(".sc-sw").count(), 0)                        # no made-up win %, the start-time dash stays
+        self.assertEqual(c.locator(".sc-sc").all_inner_texts(), ["–", "–"])
+        pg.close()
+
+    def test_live_and_final_cards_never_carry_the_rows(self):
+        pg = self.tab()
+        for x in pg.evaluate("[...document.querySelectorAll('#sc-root .sc-card.st-in,#sc-root .sc-card.st-post')].map(c=>({n:c.querySelectorAll('.sc-lines,.sc-sw').length,t:c.innerText}))"):
+            self.assertEqual(x["n"], 0, x["t"])
+        self.assertEqual([c for c in pg.evaluate("__calls") if c[1] == "BOS" and c[2] == "NYR"], [])      # the live game was never simulated
         pg.close()
 
     def test_the_simulator_gets_the_cards_teams_and_the_default_switches_once_each(self):
-        pg = self.tab(); self.wait_sims(pg)
+        pg = self.tab()
         calls = pg.evaluate("__calls")
         self.assertEqual(sorted((c[0], c[1], c[2]) for c in calls), [("nba", "BOS", "LAL"), ("nhl", "MTL", "TOR")])
         self.assertTrue(all(c[3] == 4000 for c in calls))
         self.assertEqual(calls[0][4], {"injury": True, "home": True, "neutral": False, "playoff": False, "form": True, "weather": False})
-        pg.evaluate("_scPaint(true);_scPaint(true)")                                              # repaints reuse the cached result
+        pg.evaluate("_scPaint(true);_scPaint(true)")                                              # repaints reuse the cached results
         pg.wait_for_timeout(400)
         self.assertEqual(len(pg.evaluate("__calls")), len(calls))
+        self.assertEqual(pg.evaluate("__adjCalls"), [None])                                      # today: the shared Top Picks model run, once
         pg.close()
 
-    def test_a_matchup_without_a_team_model_says_so_instead_of_showing_league_averages(self):
-        pg = self.tab(); self.wait_sims(pg)
-        self.assertEqual(pg.evaluate("[...document.querySelectorAll('.sc-sim.na')].length"), 1)       # MTL: the stub has no model
-        c = self.card(pg, "MTL")
-        self.assertIn("NO TEAM MODEL YET", c.locator(".sc-sim").inner_text())
-        self.assertEqual(c.locator(".sc-sw").count(), 0)                                             # no made-up win %, the start-time dash stays
-        self.assertEqual(c.locator(".sc-sc").all_inner_texts(), ["–", "–"])
-        pg.close()
-
-    def test_soccer_shows_the_draw_chance_and_the_simulator_gets_espns_team_names(self):
+    def test_another_day_runs_the_card_builders_for_that_day_and_soccer_gets_a_draw_row(self):
         pg = self.tab()
         pg.click("#sc-root [aria-label='Next day']")
         pg.wait_for_function("document.querySelector('#sc-date').value==='2026-10-15'&&document.querySelectorAll('#sc-root .sc-card').length>0")
-        self.wait_sims(pg)
+        self.wait_done(pg)
+        self.assertEqual(pg.evaluate("__adjCalls"), [None, "2026-10-15"])
         c = self.card(pg, "Liverpool")
         self.assertEqual(c.locator(".sc-sw").all_inner_texts(), ["25%", "52%"])
-        self.assertIn("DRAW 23%", c.locator(".sc-sim").inner_text())
+        r = self.rows(c)
+        self.assertEqual(list(r.keys()), ROWS + ["DRAW"])
+        self.assertEqual(r["DRAW"], "23%"); self.assertEqual(r["SPREAD"], "—"); self.assertEqual(r["ADJ TOT"], "O 1.5 · 74%★")      # soccer's adjusted total, starred as the only option
         self.assertIn(["pl", "Liverpool", "Man City"], [[x[0], x[1], x[2]] for x in pg.evaluate("__calls")])
-        sea = self.card(pg, "SEA").locator(".sc-sim").inner_text()                                   # hockey: goals keep one decimal; only the model's own total: no O/U / OVER claim
-        self.assertIn("PROJ 1.9–2.6", sea); self.assertIn("TOTAL 4.5", sea); self.assertNotIn("OVER", sea)
+        sea = self.rows(self.card(pg, "SEA"))                                                        # hockey: goals keep one decimal; only the model's own total: no posted total -> a dash
+        self.assertEqual(sea["PROJ"], "1.9–2.6 · 4.5"); self.assertEqual(sea["TOTAL"], "—")
+        pg.close()
+
+    def test_a_real_run_for_another_day_leaves_the_lock_legs_alone(self):
+        pg = self.page()
+        out = pg.evaluate("""async()=>{const legs=[{keep:1}];window._autoLockLegs=legs;const r=await computeTopPicksToday('2027-01-05');return[r.length,window._autoLockLegs===legs,legs.length];}""")
+        self.assertEqual(out, [0, True, 1])                                                          # nothing is scheduled that day, and the lock pass's own legs were never replaced
+        legs = pg.evaluate("async()=>{const r=await computeTopPicksToday();return Array.isArray(r);}")
+        self.assertTrue(legs)                                                                        # called with no day it still returns the lock legs array
+        pg.close()
+
+    def test_on_an_iphone_the_rows_stay_in_place_and_a_long_name_never_hides_the_chance(self):
+        pg = self.page(width=402)                                                                       # iPhone 17 Pro width: two columns
+        pg.evaluate(STUB)
+        self.open_tab(pg); self.wait_done(pg)
+        pg.evaluate("window._altReg['NBA|2026-10-14|BOS|LAL|SPREAD'].alt.label='Washington Commanders +11.5';_scPaint()")
+        self.wait_done(pg)
+        self.assertEqual(pg.evaluate("document.querySelectorAll('#sc-root .sc-grid').length"), 1)
+        self.assertEqual(pg.evaluate("getComputedStyle(document.querySelector('#sc-root .sc-grid')).gridTemplateColumns.split(' ').length"), 2)
+        r = pg.evaluate("""()=>{const c=[...document.querySelectorAll('#sc-root .sc-card.st-pre')].find(x=>x.innerText.includes('LAL'));
+          const row=[...c.querySelectorAll('.sc-ln')].find(x=>x.innerText.includes('ADJ SPR')),lv=row.querySelector('.sc-lv'),vt=lv.querySelector('.vt'),vp=lv.querySelector('.vp');
+          return{name:vt.scrollWidth>vt.clientWidth,tailInside:vp.getBoundingClientRect().right<=lv.getBoundingClientRect().right+1,tail:vp.innerText.trim(),
+                 pageX:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,tz:[...c.querySelectorAll('.sc-tz')].every(e=>getComputedStyle(e).display==='none')};}""")
+        self.assertTrue(r["name"]); self.assertTrue(r["tailInside"]); self.assertEqual(r["tail"], "· 68%★")   # the long name gives way, the chance never does
+        self.assertFalse(r["pageX"]); self.assertTrue(r["tz"])                                         # no sideways scroll; the time-zone name is dropped so a header never wraps
+        tops = pg.evaluate("[...document.querySelectorAll('#sc-root .sc-card.st-pre')].map(c=>[...c.querySelectorAll('.sc-ln')].map(r=>Math.round(r.getBoundingClientRect().top-c.getBoundingClientRect().top)).join(','))")
+        self.assertEqual(len(set(tops)), 1, tops)                                                       # every card's rows start at the same offsets
         pg.close()
 
     def test_a_filtered_out_league_is_not_simulated(self):
         pg = self.page(); pg.evaluate(STUB)
-        self.open_tab(pg); self.wait_sims(pg)
+        self.open_tab(pg); self.wait_done(pg)
         pg.evaluate("window.__calls=[];_SC.sim={}")                                                   # forget what the first paint simulated
         pg.click("#sc-root [data-sc=lg][data-v=NBA]")
-        pg.wait_for_function("__calls.length>=1"); self.wait_sims(pg)
+        pg.wait_for_function("__calls.length>=1"); self.wait_done(pg)
         self.assertEqual([c[0] for c in pg.evaluate("__calls")], ["nba"])
         pg.close()
 
     def test_football_cards_resolve_espns_abbreviation_to_the_club_name_the_simulator_expects(self):
         pg = self.page()
-        pg.evaluate("""()=>{window._NFL_DATA=window._NFL_DATA||{};}""")
         names = pg.evaluate("""()=>{
           const keep=[typeof _NFL_DATA!=='undefined'?_NFL_DATA:null,typeof _CFB_DATA!=='undefined'?_CFB_DATA:null];
           _NFL_DATA={teams:{WAS:{name:'Washington Commanders'},KC:{name:'Kansas City Chiefs'}}};
@@ -114,6 +198,18 @@ class SimCards(unittest.TestCase):
                    _scSimName({k:'nba',home:'BOS',away:'LAL'},'h')];
           _NFL_DATA=keep[0];_CFB_DATA=keep[1];return r;}""")
         self.assertEqual(names, ["Kansas City Chiefs", "Washington Commanders", "Auburn", None, "BOS"])   # WSH -> WAS; an unknown abbreviation -> no sim; NBA / NHL / soccer / European hockey pass the card's own label
+        pg.close()
+
+    def test_the_posted_spread_reads_each_leagues_own_fields(self):
+        pg = self.page()
+        r = pg.evaluate("""()=>[
+          _scSpreadOf({home:'CLE',away:'IND',spread:-1.5,spreadFav:'CLE'},'nba'),
+          _scSpreadOf({home:'LAR',away:'KC',spread:2.5,spreadDetails:'KC -2.5'},'nfl'),
+          _scSpreadOf({home:'LIB',away:'JXST',spread:-12.5,spreadDetails:'LIB -12.5'},'cfb'),
+          _scSpreadOf({home:'COL',away:'BOS',spread:-1.5,homeML:130,awayML:-150},'nhl'),
+          _scSpreadOf({home:'DET',away:'CGY',spread:-1.5,homeML:-148,awayML:124},'nhl'),
+          _scSpreadOf({home:'A',away:'B',spread:null},'nba'),_scSpreadOf({home:'A',away:'B',spread:0},'nba')]""")
+        self.assertEqual(r, [{"fav": "h", "pts": 1.5}, {"fav": "a", "pts": 2.5}, {"fav": "h", "pts": 12.5}, {"fav": "a", "pts": 1.5}, {"fav": "h", "pts": 1.5}, None, None])
         pg.close()
 
 
