@@ -691,8 +691,8 @@ def revenue_timeline(weeks: int = 8) -> list[dict]:
 
 # ── ESTIMATED MONEY IN (2026-11-03) ───────────────────────────────────────────────────────────────────────────────────────────────────
 # Payment amounts are not recorded anywhere (Venmo is the rail), so "collected" is INFERRED from the event log: every paid add / renew is a payment, and what it
-# was worth is the marginal price on the ladder: PRICE[paid lists after] - PRICE[paid lists already running].  A first $20 sport = $20; adding a second sport to
-# a running $20 plan = $35 - $20 = $15; renewing both sports at once = $35.  Events for one email within PAYMENT_GROUP_MINUTES are ONE payment (the CLI / admin add
+# was worth is the marginal price on the ladder: PRICE[paid lists after] - PRICE[paid lists already running].  A first sport = its ladder price; adding a second sport to
+# a running plan = the difference ($50 - $30 = $20 on the new ladder, $35 - $20 = $15 on the original one); renewing both sports at once = the plan price.  Events for one email within PAYMENT_GROUP_MINUTES are ONE payment (the CLI / admin add
 # several products back to back).  A free / promo month is never a payment.
 PAYMENT_GROUP_MINUTES = 60
 KIND_LABEL = {"new": "New customer", "addon": "Add-on sport", "renewal": "Renewal", "winback": "Win-back", "converted": "Free month to paid", "mixed": "Renewal + new sport"}

@@ -37979,8 +37979,8 @@ function _mlRenderAdd(){
 }
 // ── ANALYTICS TAB (rebuilt 2026-11-03) ───────────────────────────────────────────────────────────────────────────────────────────────────
 // Two different money numbers, never mixed up:
-//   COLLECTED     = money in. Inferred from the add / renew log (nothing records the real Venmo amounts): a first $20 sport is $20, adding a second sport to a running $20 plan is $15,
-//                   renewing both at once is $35. Drawn as bars, split by what the payment was.
+//   COLLECTED     = money in. Inferred from the add / renew log (nothing records the real Venmo amounts): a first sport costs its ladder price, adding a sport to a running plan is the price difference ($20 on the new prices, $15 on the original ones),
+//                   renewing everything at once is the plan price. Drawn as bars, split by what the payment was.
 //   ACTIVE VALUE  = the standard 30-day price of everything paid and running at that moment (a run-rate snapshot, what the old chart showed). Drawn as the green line.
 // Everything on the page is interactive and kept in memory only (nothing is stored in the browser): the money tiles preset the chart, a bar picks a week, the legend / list rows /
 // search filter the payment table, and the expiry card has a horizon. Every string that came from the list goes through _escHtml; handlers only ever receive indexes or fixed keys.
@@ -38010,7 +38010,7 @@ function _mlRenderAna(){
   ${a.weekly_collected===undefined?`<div class="ml-card"><div class="ml-ct" style="color:#ffd500">RESTART THE MAILING LIST SERVER</div><div class="ml-msg">The server on your Mac is still running an older version, so the money-in figures below are missing or out of date. Restart it (or run <span class="np">python3 scripts/subscribers_admin.py</span> again) and refresh.</div></div>`:''}
   <div id="ml-a-kpi"></div>
   <div class="ml-card"><div class="ml-ct">REVENUE BY WEEK</div><div id="ml-a-ctl"></div><div id="ml-a-chart"></div><div id="ml-a-detail"></div>
-    <div class="ml-msg">COLLECTED is money in, inferred from adds and renewals (adding a second sport to a $20 plan counts $15). ACTIVE VALUE is the standard 30-day price of everything running that week. Weeks run Monday to Sunday, Mountain time. Tap a bar to see that week's payments below.</div></div>
+    <div class="ml-msg">COLLECTED is money in, inferred from adds and renewals (adding a sport to a running plan counts the price difference: $20 on the new prices, $15 on the original ones). ACTIVE VALUE is the standard 30-day price of everything running that week. Weeks run Monday to Sunday, Mountain time. Tap a bar to see that week's payments below.</div></div>
   <div class="ml-card" id="ml-a-ledger"><div class="ml-ct">PAYMENTS (ESTIMATED)</div><div id="ml-a-lctl"></div><div class="ml-bar"><input class="ml-in" id="ml-a-q" type="search" placeholder="Search email" value="${_escHtml(A.q)}" oninput="_mlA().q=this.value;_mlA().limit=12;_mlAnaRows()"></div><div id="ml-a-rows"></div></div>
   <div class="ml-card"><div class="ml-ct">BY LIST</div><div id="ml-a-lists"></div></div>
   <div class="ml-card"><div class="ml-ct">EXPIRING SOON</div><div id="ml-a-exp"></div></div>
