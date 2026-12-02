@@ -108,15 +108,9 @@ def fetch_team_conference(team_id: str) -> dict | None:
             "abbr": t.get("abbreviation"),
             "name": t.get("displayName"),
             "confId": groups.get("id"),
-            # Stadium capacity, piggybacked on the same per-team detail call
-            # already made to resolve conference membership -- no extra API
-            # calls needed. Used to derive a team-specific home-field-
-            # advantage weight (a 100k-seat stadium plausibly provides a
-            # bigger real edge than a 20k-seat one), rather than treating
-            # every program's home crowd as identical. ESPN's field name
-            # for this varies by whether the venue record is fully
-            # populated; capacity is None when ESPN doesn't have it for a
-            # given school rather than guessed.
+            # venueCapacity / venueName / venueIndoor: ALWAYS None.  ESPN's per-team record carries no `venue` (it sits under `franchise.venue`), so every team in every commit has had these null.
+            # They fed a stadium-capacity home-field prior in docs/app.html that therefore never fired; the app no longer reads them (flat league HFA, 2026-12-01 audit).  The keys stay in
+            # cfb_teams.json so the file's shape does not change.
             "venueCapacity": venue.get("capacity"),
             "venueName": venue.get("fullName"),
             "venueIndoor": venue.get("indoor"),

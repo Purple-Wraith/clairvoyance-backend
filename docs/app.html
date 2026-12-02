@@ -1456,17 +1456,17 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
     <div id="cfb-tab-model" class="subp" style="display:none"><div class="sa">
       <div class="sh"><span class="p"></span> MODEL ARCHITECTURE</div>
       <div class="g3" style="margin-bottom:12px">
-        <div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Exact normal model (no sampling noise). FPI margin + capped yards/turnover/weather adjustments. Real per-venue forecast.</div></div>
+        <div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Exact normal model (no sampling noise). Margin = ESPN FPI gap (the one input that proved predictive in the as-of backtest) + a small Top-25 nudge and a 2025-history prior that fades out over the first 8 games, plus one flat home-field figure. A box-score margin is computed but carries 0% weight. Total = each side's scoring against the other's defense, with a real per-venue weather forecast.</div></div>
         <div class="card cp"><div class="ct">BAYESIAN</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Beta-binomial prior on this season's actual W-L record. Posterior updates per result.</div></div>
         <div class="card cn"><div class="ct">ELO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">K=20, MOV-multiplier, built from real final scores (not FPI-derived). Ramps in as games are played.</div></div>
       </div>
       <div class="sh"><span class="p"></span> WEIGHTS</div>
       <div class="card" style="margin-bottom:10px">
-        <div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="cfb-wmc">65%</span></div><input type="range" id="cfb-w-mc" min="10" max="85" value="65" oninput="document.getElementById('cfb-wmc').textContent=this.value+'%';renderCFBEW()">
+        <div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="cfb-wmc">70%</span></div><input type="range" id="cfb-w-mc" min="10" max="85" value="70" oninput="document.getElementById('cfb-wmc').textContent=this.value+'%';renderCFBEW()">
         <div class="dv"></div>
-        <div class="rr"><span class="rrl">BAYESIAN</span><span class="rrv" id="cfb-wbay">20%</span></div><input type="range" id="cfb-w-bay" min="5" max="60" value="20" oninput="document.getElementById('cfb-wbay').textContent=this.value+'%';renderCFBEW()">
+        <div class="rr"><span class="rrl">BAYESIAN</span><span class="rrv" id="cfb-wbay">18%</span></div><input type="range" id="cfb-w-bay" min="5" max="60" value="18" oninput="document.getElementById('cfb-wbay').textContent=this.value+'%';renderCFBEW()">
         <div class="dv"></div>
-        <div class="rr"><span class="rrl">ELO</span><span class="rrv" id="cfb-welo">15%</span></div><input type="range" id="cfb-w-elo" min="0" max="40" value="15" oninput="document.getElementById('cfb-welo').textContent=this.value+'%';renderCFBEW()">
+        <div class="rr"><span class="rrl">ELO</span><span class="rrv" id="cfb-welo">12%</span></div><input type="range" id="cfb-w-elo" min="0" max="40" value="12" oninput="document.getElementById('cfb-welo').textContent=this.value+'%';renderCFBEW()">
         <div style="font-family:var(--mono);font-size:18px;margin-top:7px" id="cfb-ews">SUM: 100%</div>
         <div style="font-family:var(--mono);font-size:13px;color:var(--t3);margin-top:4px">Elo's actual contribution ramps in with real games played per matchup (0% preseason) regardless of this slider — see any game card's ENSEMBLE line for the effective weight used.</div>
         <button class="btn btn-p btn-sm" style="margin-top:7px" onclick="applyCFBWeights()">APPLY</button>
@@ -1474,8 +1474,8 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
       <div id="cfb-model-weights"></div>
       <div class="sh" style="margin-top:14px"><span class="p"></span> HOME FIELD ADVANTAGE</div>
       <div class="card" style="margin-bottom:10px">
-        <div class="rr"><span class="rrl">HFA (points)</span><span class="rrv" id="cfb-whfa">2.2</span></div><input type="range" id="cfb-w-hfa" min="0" max="6" step="0.1" value="2.2" oninput="document.getElementById('cfb-whfa').textContent=this.value">
-        <div style="font-family:var(--mono);font-size:13px;color:var(--t3);margin-top:4px">Added directly to the FPI-based margin for non-neutral-site games only (neutral-site games get 0 regardless of this slider). Only applies when the model is FPI-driven — market-fallback games (FCS opponents) already have HFA priced into the book's own spread, so this isn't added on top of those.</div>
+        <div class="rr"><span class="rrl">HFA (points)</span><span class="rrv" id="cfb-whfa">3.5</span></div><input type="range" id="cfb-w-hfa" min="0" max="6" step="0.1" value="3.5" oninput="document.getElementById('cfb-whfa').textContent=this.value">
+        <div style="font-family:var(--mono);font-size:13px;color:var(--t3);margin-top:4px">One flat figure for every home team, added once to the finished neutral-field margin for non-neutral-site games only (neutral-site games get 0 regardless of this slider). Default 3.5 points = the 2026 as-of fit on FBS-v-FBS games. For market-fallback games (FCS opponents) the posted spread already has home-field priced in: it is converted to its neutral-field equivalent and this same figure goes back on, so the posted margin is never given home-field twice.</div>
         <button class="btn btn-p btn-sm" style="margin-top:7px" onclick="applyCFBHFA()">APPLY</button>
       </div>
       <div id="cfb-model-hfa"></div>
@@ -1505,7 +1505,7 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
     <div id="nfl2-tab-model" class="subp" style="display:none"><div class="sa">
       <div class="sh"><span class="p"></span> MODEL ARCHITECTURE</div>
       <div class="g3" style="margin-bottom:12px">
-        <div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Exact normal model (no sampling noise). Point-differential margin + capped yards/turnover/weather adjustments. Real per-venue forecast.</div></div>
+        <div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Exact normal model (no sampling noise). Point-differential margin + a capped takeaway term, injuries and weather. Real per-venue forecast.</div></div>
         <div class="card cp"><div class="ct">BAYESIAN</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Beta-binomial prior on this season's actual W-L record from real standings.</div></div>
       </div>
       <div class="sh"><span class="p"></span> WEIGHTS</div>
@@ -1611,28 +1611,26 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
       <div id="nhl-tab-model" class="tab">
         <div class="sh"><span class="p"></span> NHL MODEL ARCHITECTURE</div>
         <div class="g3" style="margin-bottom:12px">
-          <div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Poisson 5K sims. xGF/60 + GSAx + PP/PK. Home ice advantage baked in.</div></div>
-          <div class="card cp"><div class="ct">BAYESIAN</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Beta-binomial posterior. Series history + GSAx prior. Updates each game.</div></div>
-          <div class="card cn"><div class="ct">ELO + MOV</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">K=20. Margin-of-victory multiplier. HockeyViz xGF calibration.</div></div>
-          <div class="card cm"><div class="ct">MONEYPUCK</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">HDCF%, xGF%, GSAx, PP xG vs PK xGA. Series-adjusted.</div></div>
-          <div class="card cg"><div class="ct">MARKOV</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Win streak momentum. Hot/cold detection via HMM smoothing.</div></div>
-          <div class="card cr"><div class="ct">RF ENSEMBLE</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Random Forest feature blend. Goalie performance × matchup × fatigue.</div></div>
+          <div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Exact Poisson goal grid. Team scoring and goals against (shrunk toward the league mean), xGF/60 and xGA/60 ratings, goalie GSAx and save %, PP vs PK, shot quality, home ice. Injuries scale in and out.</div></div>
+          <div class="card cp"><div class="ct">XG SHARE (BAYESIAN SLOT)</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">The matchup's 5v5 expected-goals share, MoneyPuck xGF/60 against xGA/60, live for all 32 teams.</div></div>
+          <div class="card cn"><div class="ct">EDGE (ELO SLOT)</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Goalie GSAx gap plus the xG offence-minus-defence rating. The NHL has no Elo ratings; this slot holds the small situational edges.</div></div>
+          <div class="card cm"><div class="ct">MONEYPUCK</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">xGF%, xGF/60, xGA/60, Corsi % and high-danger share, refreshed daily. Season-to-date only.</div></div>
         </div>
         <div class="sh"><span class="p"></span> WEIGHTS</div>
         <div class="card" style="margin-bottom:10px">
           <div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="nhl-wmc-v">50%</span></div><input type="range" id="nhl-w-mc2" min="10" max="70" value="50" oninput="document.getElementById('nhl-wmc-v').textContent=this.value+'%'">
           <div class="dv"></div>
-          <div class="rr"><span class="rrl">BAYESIAN</span><span class="rrv" id="nhl-wby-v">20%</span></div><input type="range" id="nhl-w-bay2" min="5" max="50" value="20" oninput="document.getElementById('nhl-wby-v').textContent=this.value+'%'">
+          <div class="rr"><span class="rrl">XG SHARE</span><span class="rrv" id="nhl-wby-v">20%</span></div><input type="range" id="nhl-w-bay2" min="5" max="50" value="20" oninput="document.getElementById('nhl-wby-v').textContent=this.value+'%'">
           <div class="dv"></div>
-          <div class="rr"><span class="rrl">ELO</span><span class="rrv" id="nhl-welo-v">30%</span></div><input type="range" id="nhl-w-elo2" min="5" max="50" value="30" oninput="document.getElementById('nhl-welo-v').textContent=this.value+'%'">
+          <div class="rr"><span class="rrl">EDGE ADJUSTMENTS</span><span class="rrv" id="nhl-welo-v">30%</span></div><input type="range" id="nhl-w-elo2" min="5" max="50" value="30" oninput="document.getElementById('nhl-welo-v').textContent=this.value+'%'">
           <button class="btn btn-p btn-sm" style="margin-top:7px" onclick="applyNHLWeightsModel()">APPLY</button>
         </div>
         <div class="sh" style="margin-top:12px"><span class="i"></span> MODEL FACTORS</div>
         <div class="g3" style="margin-bottom:12px;gap:8px">
-          <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">CORSI FOR %</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Shot attempt % at even strength. Weight: HIGH</div><div style="height:3px;background:rgba(240,0,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:80%;background:var(--pc);border-radius:1px"></div></div></div>
+          <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">CORSI FOR %</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Shot attempt % at even strength. Weight: LOW (capped at 5%)</div><div style="height:3px;background:rgba(240,0,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:25%;background:var(--pc);border-radius:1px"></div></div></div>
           <div class="card ci" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--ic);margin-bottom:4px">xG DIFFERENTIAL</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Expected goals for minus against. Weight: HIGH</div><div style="height:3px;background:rgba(0,200,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:85%;background:var(--ic);border-radius:1px"></div></div></div>
           <div class="card cn" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--nc);margin-bottom:4px">GSAx</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Goals saved above expected. Weight: HIGH</div><div style="height:3px;background:rgba(0,255,136,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:75%;background:var(--nc);border-radius:1px"></div></div></div>
-          <div class="card cm" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--mc);margin-bottom:4px">PDO</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">SV% + SH% regression indicator. Weight: MED</div><div style="height:3px;background:rgba(255,170,0,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:55%;background:var(--mc);border-radius:1px"></div></div></div>
+          <div class="card cm" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--mc);margin-bottom:4px">GOALS FOR / AGAINST</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Goals per game, shrunk toward the league mean. Weight: MED</div><div style="height:3px;background:rgba(255,170,0,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:55%;background:var(--mc);border-radius:1px"></div></div></div>
           <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">PP EFFICIENCY</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Power play % vs PK%. Weight: MED</div><div style="height:3px;background:rgba(240,0,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:60%;background:var(--pc);border-radius:1px"></div></div></div>
           <div class="card ci" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--ic);margin-bottom:4px">H/A SPLITS</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Home ice advantage adjustment. Weight: LOW</div><div style="height:3px;background:rgba(0,200,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:35%;background:var(--ic);border-radius:1px"></div></div></div>
         </div>
@@ -1668,9 +1666,9 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
           <div class="sgt">// MODEL WEIGHTS</div>
           <div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="nhl-mc-v">50%</span></div><input type="range" id="nhl-w-mc2-b" min="10" max="70" value="50" oninput="document.getElementById('nhl-mc-v').textContent=this.value+'%';applyNHLWeights()">
           <div class="dv"></div>
-          <div class="rr"><span class="rrl">BAYESIAN</span><span class="rrv" id="nhl-bay-v">20%</span></div><input type="range" id="nhl-w-bay2-b" min="5" max="50" value="20" oninput="document.getElementById('nhl-bay-v').textContent=this.value+'%';applyNHLWeights()">
+          <div class="rr"><span class="rrl">XG SHARE</span><span class="rrv" id="nhl-bay-v">20%</span></div><input type="range" id="nhl-w-bay2-b" min="5" max="50" value="20" oninput="document.getElementById('nhl-bay-v').textContent=this.value+'%';applyNHLWeights()">
           <div class="dv"></div>
-          <div class="rr"><span class="rrl">ELO</span><span class="rrv" id="nhl-elo-v">30%</span></div><input type="range" id="nhl-w-elo2-b" min="5" max="50" value="30" oninput="document.getElementById('nhl-elo-v').textContent=this.value+'%';applyNHLWeights()">
+          <div class="rr"><span class="rrl">EDGE ADJUSTMENTS</span><span class="rrv" id="nhl-elo-v">30%</span></div><input type="range" id="nhl-w-elo2-b" min="5" max="50" value="30" oninput="document.getElementById('nhl-elo-v').textContent=this.value+'%';applyNHLWeights()">
           <button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applyNHLWeights()">APPLY</button>
         </div>
         <div class="sg">
@@ -1730,8 +1728,8 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
         </div>
         <div id="shl-matches-list"><div class="loading"><span class="spi"></span></div></div>
       </div>
-      <div id="shl-tab-model" class="tab"><div class="sh"><span class="p"></span> MODEL ARCHITECTURE</div><div class="g3" style="margin-bottom:12px"><div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Poisson 5K sims once team-level scoring data connects for this league.</div></div><div class="card cp"><div class="ct">BAYESIAN</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Beta-binomial posterior, updated per result.</div></div><div class="card cn"><div class="ct">ELO + MOV</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">K=20. Margin-of-victory multiplier, home-ice adjustment.</div></div></div><div class="sh"><span class="p"></span> WEIGHTS</div><div class="card" style="margin-bottom:10px"><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="shl-mc-v">50%</span></div><input type="range" id="shl-w-mc" min="10" max="70" value="50" oninput="document.getElementById('shl-mc-v').textContent=this.value+'%'"><div class="dv"></div><div class="rr"><span class="rrl">BAYESIAN</span><span class="rrv" id="shl-bay-v">20%</span></div><input type="range" id="shl-w-bay" min="5" max="50" value="20" oninput="document.getElementById('shl-bay-v').textContent=this.value+'%'"><div class="dv"></div><div class="rr"><span class="rrl">ELO</span><span class="rrv" id="shl-elo-v">30%</span></div><input type="range" id="shl-w-elo" min="5" max="50" value="30" oninput="document.getElementById('shl-elo-v').textContent=this.value+'%'"><button class="btn btn-p btn-sm" style="margin-top:7px" onclick="applyHockeyWeights('shl')">APPLY</button></div><div id="shl-model-weights"></div></div>
-      <div id="shl-tab-config" class="tab"><div class="sh"><span class="i"></span> SHL ENGINE CONFIG</div><div class="sg"><div class="sgt">// MODEL WEIGHTS</div><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="shl-cw-mc-v">50%</span></div><input type="range" id="shl-cw-mc" min="10" max="70" value="50" oninput="document.getElementById('shl-cw-mc-v').textContent=this.value+'%';applyHockeyWeights('shl')"><div class="dv"></div><div class="rr"><span class="rrl">BAYESIAN</span><span class="rrv" id="shl-cw-bay-v">20%</span></div><input type="range" id="shl-cw-bay" min="5" max="50" value="20" oninput="document.getElementById('shl-cw-bay-v').textContent=this.value+'%';applyHockeyWeights('shl')"><div class="dv"></div><div class="rr"><span class="rrl">ELO</span><span class="rrv" id="shl-cw-elo-v">30%</span></div><input type="range" id="shl-cw-elo" min="5" max="50" value="30" oninput="document.getElementById('shl-cw-elo-v').textContent=this.value+'%';applyHockeyWeights('shl')"><button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applyHockeyWeights('shl')">SAVE</button></div></div>
+      <div id="shl-tab-model" class="tab"><div class="sh"><span class="p"></span> MODEL ARCHITECTURE</div><div class="g3" style="margin-bottom:12px"><div class="card ci"><div class="ct">POISSON GOAL MODEL</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Exact goal grid, no sampling. Goals for and against blend last season into this one (this season takes over 10/30/60/80/100% at 2/5/10/15/20 games), each team's rate is averaged with the opponent's allowed rate, home ice adds 5.5%. Gives win, total and puck-line odds.</div></div><div class="card cp"><div class="ct">TEAM RECORD (LOG5)</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Each team's win rate, regulation plus overtime and shootout wins, against a weak 1-1 prior, combined head to head with log5. No Elo, no series history.</div></div><div class="card cn"><div class="ct">MARKET BLEND</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">With a posted price the probability is blended with the no-vig market in logit space (market weight 75% moneyline, 65% totals, 70% puck line). SHL and Extraliga totals also lean under (a fitted bias; 0 for Liiga and NLA).</div></div></div><div class="sh"><span class="p"></span> WEIGHTS</div><div class="card" style="margin-bottom:10px"><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="shl-mc-v">70%</span></div><input type="range" id="shl-w-mc" min="10" max="90" value="70" oninput="document.getElementById('shl-mc-v').textContent=this.value+'%';document.getElementById('shl-rec-v').textContent=(100-this.value)+'%'"><div class="dv"></div><div class="rr"><span class="rrl">TEAM RECORD (LOG5)</span><span class="rrv" id="shl-rec-v">30%</span></div><button class="btn btn-p btn-sm" style="margin-top:7px" onclick="applyHockeyWeights('shl','w')">APPLY</button></div><div id="shl-model-weights"></div></div>
+      <div id="shl-tab-config" class="tab"><div class="sh"><span class="i"></span> SHL ENGINE CONFIG</div><div class="sg"><div class="sgt">// MODEL WEIGHTS</div><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="shl-cw-mc-v">70%</span></div><input type="range" id="shl-cw-mc" min="10" max="90" value="70" oninput="document.getElementById('shl-cw-mc-v').textContent=this.value+'%';document.getElementById('shl-cw-rec-v').textContent=(100-this.value)+'%';applyHockeyWeights('shl','cw')"><div class="dv"></div><div class="rr"><span class="rrl">TEAM RECORD (LOG5)</span><span class="rrv" id="shl-cw-rec-v">30%</span></div><button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applyHockeyWeights('shl','cw')">SAVE</button></div></div>
     </div>
   </div>
   <div id="hk-liiga" class="subp">
@@ -1751,8 +1749,8 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
         </div>
         <div id="liiga-matches-list"><div class="loading"><span class="spi"></span></div></div>
       </div>
-      <div id="liiga-tab-model" class="tab"><div class="sh"><span class="p"></span> MODEL ARCHITECTURE</div><div class="g3" style="margin-bottom:12px"><div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Poisson 5K sims once team-level scoring data connects for this league.</div></div><div class="card cp"><div class="ct">BAYESIAN</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Beta-binomial posterior, updated per result.</div></div><div class="card cn"><div class="ct">ELO + MOV</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">K=20. Margin-of-victory multiplier, home-ice adjustment.</div></div></div><div class="sh"><span class="p"></span> WEIGHTS</div><div class="card" style="margin-bottom:10px"><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="liiga-mc-v">50%</span></div><input type="range" id="liiga-w-mc" min="10" max="70" value="50" oninput="document.getElementById('liiga-mc-v').textContent=this.value+'%'"><div class="dv"></div><div class="rr"><span class="rrl">BAYESIAN</span><span class="rrv" id="liiga-bay-v">20%</span></div><input type="range" id="liiga-w-bay" min="5" max="50" value="20" oninput="document.getElementById('liiga-bay-v').textContent=this.value+'%'"><div class="dv"></div><div class="rr"><span class="rrl">ELO</span><span class="rrv" id="liiga-elo-v">30%</span></div><input type="range" id="liiga-w-elo" min="5" max="50" value="30" oninput="document.getElementById('liiga-elo-v').textContent=this.value+'%'"><button class="btn btn-p btn-sm" style="margin-top:7px" onclick="applyHockeyWeights('liiga')">APPLY</button></div><div id="liiga-model-weights"></div></div>
-      <div id="liiga-tab-config" class="tab"><div class="sh"><span class="i"></span> LIIGA ENGINE CONFIG</div><div class="sg"><div class="sgt">// MODEL WEIGHTS</div><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="liiga-cw-mc-v">50%</span></div><input type="range" id="liiga-cw-mc" min="10" max="70" value="50" oninput="document.getElementById('liiga-cw-mc-v').textContent=this.value+'%';applyHockeyWeights('liiga')"><div class="dv"></div><div class="rr"><span class="rrl">BAYESIAN</span><span class="rrv" id="liiga-cw-bay-v">20%</span></div><input type="range" id="liiga-cw-bay" min="5" max="50" value="20" oninput="document.getElementById('liiga-cw-bay-v').textContent=this.value+'%';applyHockeyWeights('liiga')"><div class="dv"></div><div class="rr"><span class="rrl">ELO</span><span class="rrv" id="liiga-cw-elo-v">30%</span></div><input type="range" id="liiga-cw-elo" min="5" max="50" value="30" oninput="document.getElementById('liiga-cw-elo-v').textContent=this.value+'%';applyHockeyWeights('liiga')"><button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applyHockeyWeights('liiga')">SAVE</button></div></div>
+      <div id="liiga-tab-model" class="tab"><div class="sh"><span class="p"></span> MODEL ARCHITECTURE</div><div class="g3" style="margin-bottom:12px"><div class="card ci"><div class="ct">POISSON GOAL MODEL</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Exact goal grid, no sampling. Goals for and against blend last season into this one (this season takes over 10/30/60/80/100% at 2/5/10/15/20 games), each team's rate is averaged with the opponent's allowed rate, home ice adds 5.5%. Gives win, total and puck-line odds.</div></div><div class="card cp"><div class="ct">TEAM RECORD (LOG5)</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Each team's win rate, regulation plus overtime and shootout wins, against a weak 1-1 prior, combined head to head with log5. No Elo, no series history.</div></div><div class="card cn"><div class="ct">MARKET BLEND</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">With a posted price the probability is blended with the no-vig market in logit space (market weight 75% moneyline, 65% totals, 70% puck line). SHL and Extraliga totals also lean under (a fitted bias; 0 for Liiga and NLA).</div></div></div><div class="sh"><span class="p"></span> WEIGHTS</div><div class="card" style="margin-bottom:10px"><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="liiga-mc-v">70%</span></div><input type="range" id="liiga-w-mc" min="10" max="90" value="70" oninput="document.getElementById('liiga-mc-v').textContent=this.value+'%';document.getElementById('liiga-rec-v').textContent=(100-this.value)+'%'"><div class="dv"></div><div class="rr"><span class="rrl">TEAM RECORD (LOG5)</span><span class="rrv" id="liiga-rec-v">30%</span></div><button class="btn btn-p btn-sm" style="margin-top:7px" onclick="applyHockeyWeights('liiga','w')">APPLY</button></div><div id="liiga-model-weights"></div></div>
+      <div id="liiga-tab-config" class="tab"><div class="sh"><span class="i"></span> LIIGA ENGINE CONFIG</div><div class="sg"><div class="sgt">// MODEL WEIGHTS</div><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="liiga-cw-mc-v">70%</span></div><input type="range" id="liiga-cw-mc" min="10" max="90" value="70" oninput="document.getElementById('liiga-cw-mc-v').textContent=this.value+'%';document.getElementById('liiga-cw-rec-v').textContent=(100-this.value)+'%';applyHockeyWeights('liiga','cw')"><div class="dv"></div><div class="rr"><span class="rrl">TEAM RECORD (LOG5)</span><span class="rrv" id="liiga-cw-rec-v">30%</span></div><button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applyHockeyWeights('liiga','cw')">SAVE</button></div></div>
     </div>
   </div>
   <div id="hk-nla" class="subp">
@@ -1772,8 +1770,8 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
         </div>
         <div id="nla-matches-list"><div class="loading"><span class="spi"></span></div></div>
       </div>
-      <div id="nla-tab-model" class="tab"><div class="sh"><span class="p"></span> MODEL ARCHITECTURE</div><div class="g3" style="margin-bottom:12px"><div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Poisson 5K sims once team-level scoring data connects for this league.</div></div><div class="card cp"><div class="ct">BAYESIAN</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Beta-binomial posterior, updated per result.</div></div><div class="card cn"><div class="ct">ELO + MOV</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">K=20. Margin-of-victory multiplier, home-ice adjustment.</div></div></div><div class="sh"><span class="p"></span> WEIGHTS</div><div class="card" style="margin-bottom:10px"><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="nla-mc-v">50%</span></div><input type="range" id="nla-w-mc" min="10" max="70" value="50" oninput="document.getElementById('nla-mc-v').textContent=this.value+'%'"><div class="dv"></div><div class="rr"><span class="rrl">BAYESIAN</span><span class="rrv" id="nla-bay-v">20%</span></div><input type="range" id="nla-w-bay" min="5" max="50" value="20" oninput="document.getElementById('nla-bay-v').textContent=this.value+'%'"><div class="dv"></div><div class="rr"><span class="rrl">ELO</span><span class="rrv" id="nla-elo-v">30%</span></div><input type="range" id="nla-w-elo" min="5" max="50" value="30" oninput="document.getElementById('nla-elo-v').textContent=this.value+'%'"><button class="btn btn-p btn-sm" style="margin-top:7px" onclick="applyHockeyWeights('nla')">APPLY</button></div><div id="nla-model-weights"></div></div>
-      <div id="nla-tab-config" class="tab"><div class="sh"><span class="i"></span> NLA ENGINE CONFIG</div><div class="sg"><div class="sgt">// MODEL WEIGHTS</div><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="nla-cw-mc-v">50%</span></div><input type="range" id="nla-cw-mc" min="10" max="70" value="50" oninput="document.getElementById('nla-cw-mc-v').textContent=this.value+'%';applyHockeyWeights('nla')"><div class="dv"></div><div class="rr"><span class="rrl">BAYESIAN</span><span class="rrv" id="nla-cw-bay-v">20%</span></div><input type="range" id="nla-cw-bay" min="5" max="50" value="20" oninput="document.getElementById('nla-cw-bay-v').textContent=this.value+'%';applyHockeyWeights('nla')"><div class="dv"></div><div class="rr"><span class="rrl">ELO</span><span class="rrv" id="nla-cw-elo-v">30%</span></div><input type="range" id="nla-cw-elo" min="5" max="50" value="30" oninput="document.getElementById('nla-cw-elo-v').textContent=this.value+'%';applyHockeyWeights('nla')"><button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applyHockeyWeights('nla')">SAVE</button></div></div>
+      <div id="nla-tab-model" class="tab"><div class="sh"><span class="p"></span> MODEL ARCHITECTURE</div><div class="g3" style="margin-bottom:12px"><div class="card ci"><div class="ct">POISSON GOAL MODEL</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Exact goal grid, no sampling. Goals for and against blend last season into this one (this season takes over 10/30/60/80/100% at 2/5/10/15/20 games), each team's rate is averaged with the opponent's allowed rate, home ice adds 5.5%. Gives win, total and puck-line odds.</div></div><div class="card cp"><div class="ct">TEAM RECORD (LOG5)</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Each team's win rate, regulation plus overtime and shootout wins, against a weak 1-1 prior, combined head to head with log5. No Elo, no series history.</div></div><div class="card cn"><div class="ct">MARKET BLEND</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">With a posted price the probability is blended with the no-vig market in logit space (market weight 75% moneyline, 65% totals, 70% puck line). SHL and Extraliga totals also lean under (a fitted bias; 0 for Liiga and NLA).</div></div></div><div class="sh"><span class="p"></span> WEIGHTS</div><div class="card" style="margin-bottom:10px"><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="nla-mc-v">70%</span></div><input type="range" id="nla-w-mc" min="10" max="90" value="70" oninput="document.getElementById('nla-mc-v').textContent=this.value+'%';document.getElementById('nla-rec-v').textContent=(100-this.value)+'%'"><div class="dv"></div><div class="rr"><span class="rrl">TEAM RECORD (LOG5)</span><span class="rrv" id="nla-rec-v">30%</span></div><button class="btn btn-p btn-sm" style="margin-top:7px" onclick="applyHockeyWeights('nla','w')">APPLY</button></div><div id="nla-model-weights"></div></div>
+      <div id="nla-tab-config" class="tab"><div class="sh"><span class="i"></span> NLA ENGINE CONFIG</div><div class="sg"><div class="sgt">// MODEL WEIGHTS</div><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="nla-cw-mc-v">70%</span></div><input type="range" id="nla-cw-mc" min="10" max="90" value="70" oninput="document.getElementById('nla-cw-mc-v').textContent=this.value+'%';document.getElementById('nla-cw-rec-v').textContent=(100-this.value)+'%';applyHockeyWeights('nla','cw')"><div class="dv"></div><div class="rr"><span class="rrl">TEAM RECORD (LOG5)</span><span class="rrv" id="nla-cw-rec-v">30%</span></div><button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applyHockeyWeights('nla','cw')">SAVE</button></div></div>
     </div>
   </div>
   <div id="hk-extraliga" class="subp">
@@ -1793,8 +1791,8 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
         </div>
         <div id="extraliga-matches-list"><div class="loading"><span class="spi"></span></div></div>
       </div>
-      <div id="extraliga-tab-model" class="tab"><div class="sh"><span class="p"></span> MODEL ARCHITECTURE</div><div class="g3" style="margin-bottom:12px"><div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Poisson 5K sims once team-level scoring data connects for this league.</div></div><div class="card cp"><div class="ct">BAYESIAN</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Beta-binomial posterior, updated per result.</div></div><div class="card cn"><div class="ct">ELO + MOV</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">K=20. Margin-of-victory multiplier, home-ice adjustment.</div></div></div><div class="sh"><span class="p"></span> WEIGHTS</div><div class="card" style="margin-bottom:10px"><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="extraliga-mc-v">50%</span></div><input type="range" id="extraliga-w-mc" min="10" max="70" value="50" oninput="document.getElementById('extraliga-mc-v').textContent=this.value+'%'"><div class="dv"></div><div class="rr"><span class="rrl">BAYESIAN</span><span class="rrv" id="extraliga-bay-v">20%</span></div><input type="range" id="extraliga-w-bay" min="5" max="50" value="20" oninput="document.getElementById('extraliga-bay-v').textContent=this.value+'%'"><div class="dv"></div><div class="rr"><span class="rrl">ELO</span><span class="rrv" id="extraliga-elo-v">30%</span></div><input type="range" id="extraliga-w-elo" min="5" max="50" value="30" oninput="document.getElementById('extraliga-elo-v').textContent=this.value+'%'"><button class="btn btn-p btn-sm" style="margin-top:7px" onclick="applyHockeyWeights('extraliga')">APPLY</button></div><div id="extraliga-model-weights"></div></div>
-      <div id="extraliga-tab-config" class="tab"><div class="sh"><span class="i"></span> EXTRALIGA ENGINE CONFIG</div><div class="sg"><div class="sgt">// MODEL WEIGHTS</div><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="extraliga-cw-mc-v">50%</span></div><input type="range" id="extraliga-cw-mc" min="10" max="70" value="50" oninput="document.getElementById('extraliga-cw-mc-v').textContent=this.value+'%';applyHockeyWeights('extraliga')"><div class="dv"></div><div class="rr"><span class="rrl">BAYESIAN</span><span class="rrv" id="extraliga-cw-bay-v">20%</span></div><input type="range" id="extraliga-cw-bay" min="5" max="50" value="20" oninput="document.getElementById('extraliga-cw-bay-v').textContent=this.value+'%';applyHockeyWeights('extraliga')"><div class="dv"></div><div class="rr"><span class="rrl">ELO</span><span class="rrv" id="extraliga-cw-elo-v">30%</span></div><input type="range" id="extraliga-cw-elo" min="5" max="50" value="30" oninput="document.getElementById('extraliga-cw-elo-v').textContent=this.value+'%';applyHockeyWeights('extraliga')"><button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applyHockeyWeights('extraliga')">SAVE</button></div></div>
+      <div id="extraliga-tab-model" class="tab"><div class="sh"><span class="p"></span> MODEL ARCHITECTURE</div><div class="g3" style="margin-bottom:12px"><div class="card ci"><div class="ct">POISSON GOAL MODEL</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Exact goal grid, no sampling. Goals for and against blend last season into this one (this season takes over 10/30/60/80/100% at 2/5/10/15/20 games), each team's rate is averaged with the opponent's allowed rate, home ice adds 5.5%. Gives win, total and puck-line odds.</div></div><div class="card cp"><div class="ct">TEAM RECORD (LOG5)</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Each team's win rate, regulation plus overtime and shootout wins, against a weak 1-1 prior, combined head to head with log5. No Elo, no series history.</div></div><div class="card cn"><div class="ct">MARKET BLEND</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">With a posted price the probability is blended with the no-vig market in logit space (market weight 75% moneyline, 65% totals, 70% puck line). SHL and Extraliga totals also lean under (a fitted bias; 0 for Liiga and NLA).</div></div></div><div class="sh"><span class="p"></span> WEIGHTS</div><div class="card" style="margin-bottom:10px"><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="extraliga-mc-v">70%</span></div><input type="range" id="extraliga-w-mc" min="10" max="90" value="70" oninput="document.getElementById('extraliga-mc-v').textContent=this.value+'%';document.getElementById('extraliga-rec-v').textContent=(100-this.value)+'%'"><div class="dv"></div><div class="rr"><span class="rrl">TEAM RECORD (LOG5)</span><span class="rrv" id="extraliga-rec-v">30%</span></div><button class="btn btn-p btn-sm" style="margin-top:7px" onclick="applyHockeyWeights('extraliga','w')">APPLY</button></div><div id="extraliga-model-weights"></div></div>
+      <div id="extraliga-tab-config" class="tab"><div class="sh"><span class="i"></span> EXTRALIGA ENGINE CONFIG</div><div class="sg"><div class="sgt">// MODEL WEIGHTS</div><div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="extraliga-cw-mc-v">70%</span></div><input type="range" id="extraliga-cw-mc" min="10" max="90" value="70" oninput="document.getElementById('extraliga-cw-mc-v').textContent=this.value+'%';document.getElementById('extraliga-cw-rec-v').textContent=(100-this.value)+'%';applyHockeyWeights('extraliga','cw')"><div class="dv"></div><div class="rr"><span class="rrl">TEAM RECORD (LOG5)</span><span class="rrv" id="extraliga-cw-rec-v">30%</span></div><button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applyHockeyWeights('extraliga','cw')">SAVE</button></div></div>
     </div>
   </div>
 </div>
@@ -2923,110 +2921,157 @@ window.CFB_ENS={mc:.70,bay:.18,elo:.12};
 // Elo is the most fundamental long-run signal (real per-surface ratings
 // already in ATP_DB/WTA_DB), so it's the anchor component adaptiveTick()
 // nudges based on measured tennis accuracy.
-// ── Sport calibration constants (Platt-scaling, logit-space bias) ──────────
-// Original derivation, 155-bet sample: MLB 44 bets 70.5% actual vs 59.5%
-// model avg; NHL 46 bets 82.6% vs 58.4%; NBA 45 bets 86.7% vs 62.0%; TEN
-// 20 bets 100% vs 74.0%. Correction applied at 40% of logit gap
-// (conservative anti-overfitting).
-//
-// MLB recomputed 2026-09-02 (live MLB-accuracy audit) against the real,
-// current, full settled ledger -- 1348 bets, not 44. The old B=0.19 was
-// a FLAT confidence BOOST applied to every single MLB prediction,
-// appropriate back when the tiny 44-bet sample looked underconfident
-// (actual 70.5% > model avg 59.5%). The current full sample tells a
-// very different story: MLB is now close to correctly calibrated in
-// aggregate (actual 67.4% vs model avg 65.6%, an 8.4pp logit gap vs the
-// original derivation's much larger one) -- meaning B=0.19 had become a
-// ~5.7x overcorrection, uniformly over-boosting confidence on every
-// MLB pick regardless of which probability band it actually fell in.
-// Recomputed with the exact same 40%-of-logit-gap methodology this
-// file already documents: B=0.033.
-//
-// This does NOT fully fix MLB's real remaining problem -- the
-// aggregate numbers hide a severe BAND-level miscalibration this same
-// audit found (50-60% band: actual exceeds predicted by 11-14pp,
-// genuinely underconfident; 75%+ band: predicted 86.5% but actual only
-// 68.2%, badly overconfident) that a single flat constant structurally
-// can't correct in both directions at once -- that's a real, separate,
-// larger architecture question (the app's other calibration layer,
-// window._calAdjProb, already does per-BAND correction but blends all
-// sports into one shared band pool, so MLB's own severe 75%+-band
-// overconfidence gets diluted by whichever other sports' picks land in
-// that same band) left for a future, explicitly-scoped fix rather than
-// bundled into this one. This change only removes the actively-wrong,
-// stale-sample uniform boost -- a clear, low-risk correction on its
-// own regardless of that larger question.
-//
-// NHL and TEN recomputed 2026-09-02 too (explicit follow-up request to
-// go deeper on MLB/tennis/NHL), same live-ledger methodology as MLB
-// above. NHL: 121 settled bets, actual 79.3% vs model avg 57.8% (was
-// 46-bet-derived, actual 82.6% vs 58.4%) -- still a real underconfidence
-// gap, just a smaller one than the original tiny sample suggested, so
-// B drops from 0.49 to 0.41, a modest reduction not a reversal. TEN
-// (ATP+WTA combined): 260 settled bets, actual 86.5% vs model avg 69.4%
-// (was 20-bet-derived, actual 100% vs 74.0% -- a 20-bet 100% actual is
-// itself a sign the original sample was too small to trust at all). B
-// drops from 0.76 to 0.42, a larger correction since the original
-// 100%-actual data point was the least statistically reliable of the
-// four sports' original derivations.
-//
-// NBA's constant (0.55) was ALSO checked and is similarly stale
-// (recomputes to 0.29 against 154 current bets) but NBA wasn't part of
-// this round's explicit scope (MLB/tennis/NHL) -- left untouched,
-// flagged the same way MLB's own note above already flagged the other
-// three before this update.
-// The 6 club-league sport tags a locked soccer pick's p.sport can actually
-// carry (see lockPick's _lockType map in _renderSocMatchCard) -- 'BL' kept
-// as a legacy alias for picks locked before the BL->BUND rename, matching
-// the same convention _leagueBtns/_SOCCER already use elsewhere. World Cup
+// ═══ ONE CALIBRATION LAYER (2026-12-02, owner: "run thorough audit and fix all issues") ═══════════════════════════════════════════════════════
+// BEFORE: sportCalibrate() added a static Platt shift to the HOME probability only (NHL +0.41 logit, soccer +0.37) and then a per-sport band table (_calAdjProb), learned from the PICKED side of
+//   24-300 settled picks, shifted p only when p >= .5.  The result was stepwise and non-monotone (NBA raw .7499 -> .8155 but .7500 -> .702), asymmetric (the same matchup priced differently at home
+//   and away, a neutral CFB game changing with the home label), applied a SECOND time inside tier(), and was defined three times (a headless-lock copy, a renderOverall copy and a boot copy) so the
+//   lock engine and the card could differ by 16 points.  On every unselected game the audit could replay it made the model WORSE (NHL Brier .2278 -> .2527 vs a .2496 base rate; NFL .1783 -> .1857;
+//   CFB .1577 -> .1622; NBA .189 -> .194).
+// NOW (one function, one code path, used by the lock page and the browser alike):
+//   * calCurve(p, knots) is SYMMETRIC (f(1-p) = 1 - f(p): the other side of a market is the exact mirror, no home/away or neutral-site dependence) and NON-DECREASING (knots are made monotone
+//     by pool-adjacent-violators).  The curve is piecewise linear through (.5,.5), one knot per band centre and (1,1).
+//   * EVIDENCE GATE: a sport's curve is applied ONLY when docs/adaptive_weights.json (cal_v2, written by the nightly recalibration) says so: >= 100 clean settled moneyline picks locked after
+//     CAL_GATE.epochMs (older stated probabilities already contain the old layer) AND a walk-forward Brier improvement over "no correction" with z >= 1.  Otherwise f is the IDENTITY, exactly:
+//     sportCalibrate(p, sport) === p.  Today that is every sport (NHL, NBA, NFL, CFB, the four European hockey leagues, soccer bands).  The mechanism and every constant stay so a sport can switch on later.
+//   * The learned table is read ONLY from adaptive_weights.json, never from this browser's localStorage, so the page and the headless lock run always agree.
+//   * tier() no longer applies a calibration of its own: the probability a card shows is the probability that decides tier, EV and the lock.
+//   Python reference + evidence tool: scripts/calibration_gate.py (scripts/test_calibration_layer.py fails if the two ever disagree).
+// SOCCER: the 3-way home/draw/away market keeps its explicit per-OUTCOME logit lift (SPORT_CAL.SOC.live); it is not a two-sided probability so symmetry does not apply to it (the soccer
+//   engine owns that, see _socCal).  Its band curve goes through the same gated, symmetric path as every other sport.
+// RETIRED (kept as data, never applied): SPORT_CAL.NHL.B = 0.41 (fit on 121 September picks; mean model p(home) .671 vs .520 actual over 435 finished NHL games) and SPORT_CAL.NBA.B = 0.
+// The 6 club-league sport tags a locked soccer pick's p.sport can actually carry (see lockPick's _lockType map in _renderSocMatchCard) -- 'BL' kept
+// as a legacy alias for picks locked before the BL->BUND rename, matching the same convention _leagueBtns/_SOCCER already use elsewhere. World Cup
 // ('SOC'/'WC') is intentionally excluded: different model, different context.
 const _SOC_LEAGUE_TAGS=new Set(['PL','LIGA','BUND','BL','CL','SERIEA','MLS']);
 const SPORT_CAL={
-  // MLB and WNBA constants removed 2026-09-08 -- both sports retired from
-  // the engine entirely, and nothing calls sportCalibrate(p,'MLB'|'WNBA')
-  // anymore (grep-confirmed zero remaining callers).
-  NHL:{B:0.41},  // avg model 57.8% → calibrated ~66.8% (actual 79.3%, 121-bet sample)
-  // NBA: 0.55 -> 0 (2026-10-05, owner approved). The old +0.55 logit shift came from a 44-bet sample that was mostly Finals PROPS (actual 86.7%), not game moneylines; applied to the HOME win
-  // probability of every game it pushed the average home team to ~70% across all 870 team pairings (the real NBA home win rate is ~58-60%) -- 10-21 points above the market on real preseason lines,
-  // i.e. fake PREMIUM home moneylines. scripts/test_nba_model.py now pins the league-wide average. Re-fit from settled NBA game bets (not props) once there are ~100.
-  NBA:{B:0},
-  // Soccer's 3-way (home/draw/away) market never ran through calibration
-  // at all -- the biggest remaining coverage gap the adaptive-learning
-  // audit found. Unlike a single win-prob sport, there's no one number to
-  // calibrate; applied independently to whichever side (home/draw/away) a
-  // given leg actually prices, same as how tennis's O/U sets/games markets
-  // already coexist with TEN's single ML calibration without needing to
-  // jointly reconcile to 1 -- each market is graded against its own price
-  // independently throughout this app, not as a coherent joint
-  // distribution. Real settled-bet sample, ML legs only (O/U intentionally
-  // excluded -- matches the existing app-wide convention that O/U/spread/
-  // prop markets for every sport rely on tier()'s downstream global-band
-  // correction only, never a dedicated Platt constant; MLB/NBA/NHL O/U
-  // never ran through sportCalibrate() either): 100-bet sample, avg model
-  // 58.6% vs actual 78.0%, same underconfidence direction as every other
-  // sport calibrated this session.
-  SOC:{B:0.3666}, // avg model 58.6% → calibrated ~68.7% (actual 78.0%, 100-bet ML sample, all 6 leagues combined).  2026-12-01: applied per outcome by _socCal, then _socCal3 makes home / draw / away sum to 100% (the old comment above says "not jointly renormalized" -- that is no longer true)
+  NHL:{B:0.41,live:false},
+  NBA:{B:0,live:false},
+  SOC:{B:0.3666,live:true}, // avg model 58.6% -> ~68.7% (actual 78.0%, 100-bet ML sample, 6 leagues); per-outcome lift, owned by the soccer engine (_socCal, then _socCal3 makes home / draw / away sum to 100%)
 };
+const CAL_BANDS=[[.50,.55],[.55,.60],[.60,.65],[.65,.70],[.70,.75],[.75,1.0]];
+const CAL_SPORTS=['NHL','NBA','NFL','CFB','SHL','LIIGA','NLA','EXTRALIGA','SOC'];
+// epochMs = 2026-12-04 00:00 MT, the planned merge date -- bump it to the real merge time if that slips.  bandMinN/bandGap/bandCap are the old per-band rule, unchanged.
+const CAL_GATE={minN:100,minZ:1,warm:20,bandMinN:5,bandGap:.04,bandCap:.12,epochMs:1796367600000};
+function _calBandExp(i){return(CAL_BANDS[i][0]+Math.min(CAL_BANDS[i][1],.98))/2;}
+// rows = [{x: stated probability of the picked side, y: 1 win / 0 loss}] -> [{shift, n}] per band.  A band is trusted at n >= 5, moves 40% (n >= 10) / 20% of the way to the observed win rate,
+// only when the gap is >= 4 points, capped at +-12 points.  No decay memory: the table is a pure function of the rows.
+function calBandShifts(rows){
+  const cnt=CAL_BANDS.map(()=>[0,0]);
+  for(const r of rows){for(let i=0;i<CAL_BANDS.length;i++){if(r.x>=CAL_BANDS[i][0]&&r.x<CAL_BANDS[i][1]){cnt[i][0]++;cnt[i][1]+=r.y;break;}}}
+  return cnt.map((c,i)=>{
+    let s=0;
+    if(c[0]>=CAL_GATE.bandMinN){const gap=c[1]/c[0]-_calBandExp(i);if(Math.abs(gap)>=CAL_GATE.bandGap)s=Math.max(-CAL_GATE.bandCap,Math.min(CAL_GATE.bandCap,gap*(c[0]>=10?.40:.20)));}
+    return{shift:s,n:c[0]};
+  });
+}
+// [[q, g(q)]] at q = .5, the centre of every trusted band (n >= 5), 1: values non-decreasing (weighted pool-adjacent-violators), both ends pinned.
+function calKnots(shifts){
+  const qs=[.5],vals=[.5],wts=[1e9];
+  shifts.forEach((s,i)=>{if(s.n<CAL_GATE.bandMinN)return;const c=_calBandExp(i);qs.push(c);vals.push(Math.min(.97,Math.max(.5,c+s.shift)));wts.push(s.n);});   // an untrusted band has no knot: the curve interpolates across it
+  qs.push(1);vals.push(1);wts.push(1e9);
+  const bl=[];
+  for(let i=0;i<vals.length;i++){
+    bl.push([vals[i],wts[i],1]);
+    while(bl.length>1&&bl[bl.length-2][0]>bl[bl.length-1][0]){
+      const b2=bl.pop(),b1=bl.pop();
+      bl.push([(b1[0]*b1[1]+b2[0]*b2[1])/(b1[1]+b2[1]),b1[1]+b2[1],b1[2]+b2[2]]);
+    }
+  }
+  const out=[];let k=0;
+  for(const b of bl){for(let j=0;j<b[2];j++){out.push([qs[k],b[0]]);k++;}}
+  return out;
+}
+// f(p): g on the favourite side q = max(p, 1-p), mirrored below .5.
+function calCurve(p,kn){
+  const q=p>=.5?p:1-p;let g=q;
+  for(let i=0;i<kn.length-1;i++){if(q<=kn[i+1][0]){g=kn[i][1]+(kn[i+1][1]-kn[i][1])*(q-kn[i][0])/(kn[i+1][0]-kn[i][0]);break;}}
+  return p>=.5?g:1-g;
+}
+// Walk-forward gate for ONE sport.  rows = [{x,y}] in lock order.  Every pick after the first CAL_GATE.warm is scored with a table fitted on the picks BEFORE it only.
+function calFitSport(rows){
+  const n=rows.length,res={n,m:0,brierId:null,brierCal:null,gain:null,z:null,on:false,bands:null,knots:null};
+  const diffs=[];
+  for(let i=CAL_GATE.warm;i<n;i++){
+    const kn=calKnots(calBandShifts(rows.slice(0,i)));const r=rows[i];
+    diffs.push((r.x-r.y)*(r.x-r.y)-(calCurve(r.x,kn)-r.y)*(calCurve(r.x,kn)-r.y));
+  }
+  const m=diffs.length;res.m=m;
+  if(m>=2){
+    const mean=diffs.reduce((a,d)=>a+d,0)/m;
+    const vr=diffs.reduce((a,d)=>a+(d-mean)*(d-mean),0)/(m-1);
+    const se=vr>0?Math.sqrt(vr/m):0;
+    res.gain=mean;res.z=se>0?mean/se:(mean===0?0:99);
+    res.brierId=rows.slice(CAL_GATE.warm).reduce((a,r)=>a+(r.x-r.y)*(r.x-r.y),0)/m;res.brierCal=res.brierId-mean;
+    res.on=!!(n>=CAL_GATE.minN&&mean>0&&res.z>=CAL_GATE.minZ);
+  }
+  const sh=calBandShifts(rows);
+  res.bands={};sh.forEach((s,i)=>{if(s.shift!==0)res.bands[String(CAL_BANDS[i][0])]=+s.shift.toFixed(4);});
+  res.knots=calKnots(sh).map(k=>[+k[0].toFixed(5),+k[1].toFixed(5)]);
+  return res;
+}
+// The picks a sport's table is fitted on: settled, in scope, not a late lock, MONEYLINE only (sportCalibrate calibrates moneylines), not an alt-line row, locked on/after the epoch.
+// x = the model probability when the pick stored one (hockey rows blended with the market), else the stated probability.  Returns {SPORT: [{t,x,y}]} sorted by lock time.
+function calGatherRows(preds){
+  const by={};CAL_SPORTS.forEach(s=>{by[s]=[];});
+  (preds||getP()).forEach(p=>{
+    if(p.outcome!=='win'&&p.outcome!=='loss')return;
+    if(String(p.betType||'').toUpperCase()!=='ML'||p.altLine)return;
+    if(!_cvScoped(p)||!_calEligible(p))return;
+    const t=Number(p.lockedAt);if(!(t>=CAL_GATE.epochMs))return;
+    const u=window._normSport(p),sp=_SOC_LEAGUE_TAGS.has(u)?'SOC':u;
+    if(!by[sp])return;
+    const x=Number(p.modelProb!=null?p.modelProb:p.winProb);if(!(x>0&&x<1))return;
+    by[sp].push({t,x,y:p.outcome==='win'?1:0});
+  });
+  CAL_SPORTS.forEach(s=>by[s].sort((a,b)=>a.t-b.t));
+  return by;
+}
+// The next table (what the nightly recalibration writes to adaptive_weights.json as cal_v2).  A table that is already ON is frozen: only picks locked up to its fitThrough are used, because every
+// later pick was produced by the table itself.
+function calLearnV2(rowsBySport,prev){
+  const sports={};
+  CAL_SPORTS.forEach(s=>{
+    const pv=prev&&prev[s];let rows=rowsBySport[s]||[];
+    if(pv&&pv.on&&pv.fitThrough)rows=rows.filter(r=>r.t<=pv.fitThrough);
+    const f=calFitSport(rows.map(r=>({x:r.x,y:r.y})));
+    if(f.on)f.fitThrough=(pv&&pv.on&&pv.fitThrough)?pv.fitThrough:(rows.length?rows[rows.length-1].t:0);
+    else{f.knots=null;}
+    sports[s]=f;
+  });
+  return{version:2,epochMs:CAL_GATE.epochMs,gate:{minN:CAL_GATE.minN,minZ:CAL_GATE.minZ,warm:CAL_GATE.warm},sports};
+}
+function calRefreshV2(){
+  const next=calLearnV2(calGatherRows(),(window.__CV_CAL_V2&&window.__CV_CAL_V2.sports)||{});
+  window.__CV_CAL_V2_NEXT=next;
+  return next;
+}
+function _calTable(sport){
+  const t=window.__CV_CAL_V2&&window.__CV_CAL_V2.sports&&window.__CV_CAL_V2.sports[sport];
+  return(t&&t.on&&Array.isArray(t.knots)&&t.knots.length>=2)?t:null;
+}
+// THE calibration of a two-sided probability (sport = a CAL_SPORTS tag).  Identity unless that sport's table is ON.
+function _calAdjProb(p,sport){
+  if(!(p>0&&p<1))return p;
+  const t=_calTable(sport);
+  return t?calCurve(p,t.knots):p;
+}
+// Same, for a market type: a spread / O-U / prop probability moves only a fixed share of the moneyline correction (unchanged shares).  Still symmetric and monotone.
+function _calAdjProbByType(p,mktType,sport){
+  if(!(p>0&&p<1))return p;
+  const adjP=_calAdjProb(p,sport);
+  if(!mktType||mktType==='ML')return adjP;
+  const k=mktType==='OU'?.60:mktType==='SPREAD'?.75:mktType==='PROP'?.30:1;
+  return p+(adjP-p)*k;
+}
+window._calAdjProb=_calAdjProb;window._calAdjProbByType=_calAdjProbByType;
 function sportCalibrate(p,sport){
   const cal=SPORT_CAL[sport];
   let out=p;
-  if(cal){
+  if(cal&&cal.live){
     const lo=Math.log(Math.max(0.001,out)/Math.max(0.001,1-out));
     out=Math.min(0.94,Math.max(0.06,sigmoid(lo+cal.B)));
   }
-  // Auto-apply the adaptive probability-band correction (_calAdjProb —
-  // computed from real settled-bet accuracy vs. predicted probability
-  // in renderOverall's calibration report, and reloaded from
-  // localStorage on every boot) directly into the live probability
-  // every caller of sportCalibrate() uses downstream (MC sims, EV,
-  // display, grading) — not just the tier()-only re-pricing this used
-  // to be limited to. A detected miscalibration now actually feeds
-  // back into future predictions automatically instead of sitting in
-  // a report someone has to notice and act on by hand.
-  if(typeof window._calAdjProb==='function'){
-    const adjP=window._calAdjProb(out,sport);
-    if(adjP>0&&adjP<1)out=Math.min(0.94,Math.max(0.06,adjP));
-  }
+  if(_calTable(sport)){const adj=_calAdjProb(out,sport);if(adj>0&&adj<1)out=Math.min(0.94,Math.max(0.06,adj));}   // only a sport whose table is ON is touched (and clamped); the identity returns p itself
   return out;
 }
 let LOCKED_PROPS=(()=>{try{return JSON.parse(localStorage.getItem('locked_props')||'[]');}catch{return[];}})();
@@ -3720,7 +3765,7 @@ function _tbIn(p){
 // Analytics data source: getP() unless an Analytics renderer is running with a timing filter active.
 function _aP(){return(window._TB==='all'||!window._aCtx)?getP():getP().filter(_tbIn);}
 // ── Learning inputs exclude late locks (Part 3, 2026-10-02) ──────────────────────────────────────────────────────────
-// The adaptive calibration (renderOverall's per-band / per-sport loop -> window.__CV_CAL_ADJ_BY_SPORT ->
+// The adaptive calibration (calGatherRows / calLearnV2 -> window.__CV_CAL_V2_NEXT ->
 // docs/adaptive_weights.json) and adaptiveTick()'s ensemble-weight learning must only learn from honest predictions.
 // A pick locked after the game started (or ended) -- a late manual lock -- wins ~93% of the time in the European hockey
 // ledger because its result was largely known, so learning from it teaches the model it is under-confident. Eligible = NOT known-late. Unknown timing is kept, EXCEPT for
@@ -3898,12 +3943,10 @@ function _hkSrcTag(leg){
 // No market / stale / invalid -> null -> the caller keeps the pure model probability exactly as before (fail-open).
 //
 // WHERE IT SITS IN THE PIPELINE (documented so nothing is double-corrected):
-//   raw Poisson/MC  ->  ensemble blend  ->  sportCalibrate() [static Platt + adaptive per-sport bands]  ->  (euro puck line:
-//   10% margin-of-victory blend + per-sport SPREAD calibration)  ->  *** MARKET BLEND (here) ***  ->  [tier()'s own
-//   generic _calAdjProbByType() band re-pricing, applied later to every probability exactly as before].
+//   raw Poisson/MC  ->  ensemble blend  ->  sportCalibrate() [symmetric, monotone, evidence-gated: identity until a sport passes the gate]  ->  (euro puck line:
+//   10% margin-of-victory blend + per-sport SPREAD calibration)  ->  *** MARKET BLEND (here) ***.  tier() no longer re-applies any band lift (2026-12-02).
 //   sportCalibrate/_calAdj* correct the MODEL's own known bias against settled results, so they must run first (the market
-//   needs no such correction); the blend then shrinks the corrected model toward the market. tier()'s generic band
-//   re-pricing is untouched. The blended value is what the ens functions return as p / favCoverP / ouP, so the displayed
+//   needs no such correction); the blend then shrinks the corrected model toward the market. The blended value is what the ens functions return as p / favCoverP / ouP, so the displayed
 //   %, EV, _evalMkts tiers, _attachReasoning text and the locked winProb all see the same number.
 //
 // ALPHA IS A BACKTEST RESULT, NOT A GUESS (scripts/backtest_hockey_models.py blend): 2,292 NHL games with real closing
@@ -3986,7 +4029,10 @@ function _hkBlendML(pModel,g,minGp){
 // _hkUnderBiasP, owner request 2026-10-26: the MC / model picks must lean under too), so a market-blended total moves by the full figure and a model-only total (no market price) also by the full figure. Only card lines of 5.5-6.5
 // (lower and higher rungs showed no gap). 0 disables a league.
 // Python has no copy: the lock engine reads the probability this produces. Revisit at ~100 games per league.
-const HOCKEY_OU_UNDER_SHIFT={SHL:0.50,EXTRALIGA:0.40,NLA:0.30,LIIGA:0.25};
+// RE-CHECK 2026-12-01 (hockey audit B4) on 11 weeks of closing ladders in docs/{league}_schedule.json (no-vig P(over) at 5.5 and 6.5 vs the result, shootout goal excluded, logit shift MLE +- se; 'both' = the two lines pooled):
+//   SHL +0.70 +-.16 (n=218 game-lines, over rate .243 vs .391 priced), Extraliga +0.45 +-.16 (n=203), NLA +0.10 +-.14 (n=207; 5.5 alone -0.12, 6.5 alone +0.34 +-.21), Liiga -0.10 +-.14 (n=220; over rate .405 vs .380 priced).
+//   SHL and Extraliga keep their shift (the data supports it, if anything a little more); NLA and Liiga show no gap, so their shift is 0 (the 10-26 fit window had them at +.30 / +.25, and the out-of-sample weeks reversed).
+const HOCKEY_OU_UNDER_SHIFT={SHL:0.50,EXTRALIGA:0.40,NLA:0,LIIGA:0};
 // OVERTIME GOAL IN THE TOTAL (audit 2026-10-29).  Books grade a total on regulation + overtime goals (the shootout-winning goal is not counted), but the sims / exact Poisson below count regulation goals only.
 // A game tied after 60 minutes whose regulation total sits just under the line (3-3 at 6.5, 2-2 at 4.5, 4-4 at 8.5: an EVEN total equal to floor(line)) goes OVER when someone scores in overtime, so P(over) was
 // understated by ~3 points at the 4.5 / 6.5 lines (0 at 5.5 / 7.5, where a tie can never sit at floor(line)) in all five leagues.  HOCKEY_OT_GOAL_SHARE = the share of tied games decided by an OT goal rather than a shootout:
@@ -4415,22 +4461,10 @@ function _capMktP(p,mktT,league,side){
 }
 function ev(p,d){return+(p*d-1).toFixed(4)}
 function tier(p,e,mktType,marketAnchored,floors,capC){
-  // Apply calibration adjustment if available (computed by renderOverall or loaded from localStorage)
-  // marketAnchored (2026-10-03): the probability was already pulled toward the no-vig market by the hockey market blend
-  // (HOCKEY_MKT_BLEND_ALPHA). These bands correct the MODEL's historical bias (they were learned on model-only pick
-  // probabilities and are +5-11 points at 50-65%), and the model side was ALREADY corrected by sportCalibrate()/the per-
-  // sport SPREAD calibration BEFORE blending -- re-applying them to a market-anchored probability would double-correct
-  // the model share and wrongly "correct" the market share (measured on the 2026-10-02 slate: it turned six NHL ML legs
-  // at -4% EV vs the real price into OPTIMAL/PREMIUM). Tier thresholds below are unchanged.
-  if(!marketAnchored&&window._calAdjProbByType&&p>0&&p<1){
-    const adjP=window._calAdjProbByType(p,mktType||'ML');
-    if(adjP!==p&&adjP>0&&adjP<1){
-      // Scale EV proportionally: adjE = adjP * (e+1)/p - 1
-      // This preserves the odds (dec = (e+1)/p) while re-pricing at the corrected probability
-      e=+(adjP*(e+1)/p-1).toFixed(4);
-      p=adjP;
-    }
-  }
+  // tier() grades the probability it is GIVEN (2026-12-02): it used to apply the pooled all-sport band lift (_calAdjProbByType) a SECOND time on top of sportCalibrate(), so the probability a
+  // card displayed (and its EV) differed from the one that decided the grade, the lock and the unit size (NY ML shown "PREMIUM 70.6%, EV -7.6%").  Any calibration is now applied ONCE, at the
+  // probability's source (sportCalibrate / _calAdjProbByType in the card builders; identity unless the evidence gate has switched a sport on), so p and e here ARE the displayed numbers.
+  // mktType / marketAnchored are kept so every caller keeps its signature.
   // capC (non-moneyline confidence ceiling, MARKET_P_CEILING): the band re-pricing above is learned mostly from moneylines and pushes mid-band spread / O-U probabilities UP by 4-7 points,
   // so it must not carry a leg back over its ceiling -- clamp AFTER it (same odds: e' = p'(e+1)/p - 1). Passed only by _evalMkts, only for non-ML, non-market-anchored rows.
   if(capC!=null&&p>capC&&p>0){e=+(capC*(e+1)/p-1).toFixed(4);p=capC;}
@@ -8212,7 +8246,17 @@ async function renderGoaliesFromBackend(){
 // goaltending nudges below -- centering points only, not claimed as
 // precise constants, same role _CFB_MEDIAN_CAPACITY plays for CFB.
 // league-total normaliser for nhlMC's lambdas (the zone/speed/special-teams/shot-quality/goalie multipliers net slightly >1 across a full league round-robin): fitted so the all-pairs mean projected total = the real ~6.1 goals/game (.92 on 2026-10-13; .97 on 2026-10-17 once the high-danger share stopped reading as 1200% and pinning every team at the +5% shot-quality cap; .977 on 2026-10-18 after MoneyPuck xGF/60 became a real per-60 rate and the derived-rating coefficient was halved to .055 / cap 8%, which brought the spread of projected totals from sd .82 to .76)
-const _NHL_LAM_NORM=.977;
+const _NHL_LAM_NORM=.96;
+// 2026-12-01 HOCKEY AUDIT (A2): NHL expected goals no longer STACK correlated multipliers.  Evidence: 435 finished 2026-27 games, scripts/backtest_nhl_lambda.py (Brier of the Poisson win probability, goals log-likelihood,
+// slope of actual total on projected total; in-sample = inputs as of today, point-in-time = gf60/ga60 rebuilt from the games played before each game, >= 10 prior games each, n=266, goal rates fully out of sample):
+//  * `fin` (all-situation goals/game minus 5v5 xGF/60 = mostly power-play scoring) was applied on top of gf60 AND of PP/PK -> removed (Brier -.0022 in-sample, -.0067 [-.0099,-.0033] point-in-time).
+//  * a team's goals per game over ~27 games is mostly noise: the prior-games-only coefficient on log(gf60) is .22-.37 (+-.15) and on the opponent's ga60 ratio .25-.6, not 1.0 -> both are shrunk toward the league mean
+//    (NHL_GF_EXP / NHL_GA_EXP).  Total slope .61 -> .97 in-sample and .13 -> .50 point-in-time; Brier vs before -.0024 in-sample [-.0095,+.0043], -.0155 point-in-time [-.0248,-.0055]; goals log-likelihood +6.5 / +34.0.
+//  * the dead multipliers (skating speed, the 4-team frozen MP_DATA xG% table) are gone; xG already enters through hv.off / hv.def (MoneyPuck xGF/60, xGA/60), and live xG% added as a third copy had no marginal value (+1.4 logL).
+//  * the league-total normaliser is re-fitted so the BOOK-basis projected total (regulation + OT goal) equals the real mean total less the shootout-winner goal.  gf60 / ga60 are built from final scores, which already
+//    contain the OT and shootout goals, so the old .977 left the projection ~.3 goals above the real 6.2 (audit: totals bias -.31 +-.22; now +.08 against a total that still contains the shootout goal).
+//  * NOT changed (no out-of-sample test can separate them): the goalie composite, special teams, zone and shot-quality terms.  Revisit the exponents (reliability grows with games played: ~.4 now, ~.6 at 60 GP) after ~60 GP.
+const NHL_GF_EXP=.4,NHL_GA_EXP=.6;
 const _NHL_LG_PP=.205,_NHL_LG_PK=.795,_NHL_LG_GA60=3.0,_NHL_LG_GF60=3.0;
 // ── NHL recent-form term (added 2026-10-03, explicit request) ──────────────────────
 // A team's OWN scoring over its last NHL_FORM_N completed games vs its season-rate input (h.gf60), applied as a
@@ -8375,13 +8419,12 @@ function nhlMC(hA,awA,n=25000,marketOU){
   const cs=t=>t._syntheticEntry?Math.max(0,Math.min(1,1-(t.priorW||0))):1;
   const hCs=cs(h),aCs=cs(aw);
   const hvTerm=(o,d)=>Math.max(-.08,Math.min(.08,(o-d)*.055));
-  const hOff=h.gf60*(1+hvTerm(h.hv.off*hCs,aw.hv.def*aCs))*(1+h.hv.fin*hCs*.04);
-  const aOff=aw.gf60*(1+hvTerm(aw.hv.off*aCs,h.hv.def*hCs))*(1+aw.hv.fin*aCs*.04);
+  // Own scoring rate shrunk toward the league mean (NHL_GF_EXP, see the 2026-12-01 note above _NHL_LAM_NORM); the old `fin` multiplier (goals minus 5v5 xGF, mostly PP scoring) is gone: gf60 already is goals.
+  const _gfT=t=>_NHL_LG_GF60*Math.pow(Math.max(.5,t.gf60??_NHL_LG_GF60)/_NHL_LG_GF60,NHL_GF_EXP);
+  const hOff=_gfT(h)*(1+hvTerm(h.hv.off*hCs,aw.hv.def*aCs));
+  const aOff=_gfT(aw)*(1+hvTerm(aw.hv.off*aCs,h.hv.def*hCs));
   const hZone=h.edge?.zone_off||h.edge?.zoneOff||50,aZone=aw.edge?.zone_off||aw.edge?.zoneOff||50;
   const hZadj=1+(hZone-50)*.006,aZadj=1+(aZone-50)*.006;
-  const hSpd=h.edge?.avg_spd||h.edge?.spd||20.5,aSpd=aw.edge?.avg_spd||aw.edge?.spd||20.5;
-  const hSadj=1+(hSpd-20.5)*.01,aSadj=1+(aSpd-20.5)*.01;
-  const hMP=h.mp?.xgf_pct||50,aMP=aw.mp?.xgf_pct||50,mpAdj=(hMP-aMP)*.003;
   // Special teams (pp%/pk%) and shot-quality (Corsi 5v5%/high-danger
   // chances-for%) were real fields on the NHL team object that nothing
   // in the sim actually read -- both folded in here as small, capped
@@ -8427,13 +8470,13 @@ function nhlMC(hA,awA,n=25000,marketOU){
   // 2026-10-13 SCALE FIX: lambda is now the team's goals-per-game rate (gf60, ~3.0) times the OPPONENT's goals-against rate relative to league (ga60/LG, +-15%), so a
   // league-average pair projects ~6.0 total like the real ~6.1 (89 games played). It was gf60*.55 with ga60 worth +-3%: every projection ran ~3.0-4.5, which made nearly every
   // UNDER 6.5 read 85-97% and every +1.5 cover read 80%+ (the whole 10-13 slate flagged as 'best market UNDER'). Recent form + the 70/30 fade of last season's rates are in gf60/ga60 already.
-  const gaAdj=v=>Math.max(.9,Math.min(1.1,Math.sqrt(v)));   // sqrt: ga60 already contains the goalie's results (goalieComposite below) and is a few-games rate early on -- half the raw ratio, +-10%
+  const gaAdj=v=>Math.pow(Math.max(.9,Math.min(1.1,Math.sqrt(v))),NHL_GA_EXP);   // sqrt: ga60 already contains the goalie's results (goalieComposite below) and is a few-games rate early on -- half the raw ratio, +-10%; then shrunk again (NHL_GA_EXP, 2026-12-01 audit)
   const hGaAdj=gaAdj((aw.ga60??_NHL_LG_GA60)/_NHL_LG_GA60);
   const aGaAdj=gaAdj((h.ga60??_NHL_LG_GA60)/_NHL_LG_GA60);
   // Recent own-scoring form (see NHL_FORM_* above) -- each team's OWN lambda only. Exactly 1.0 today (NHL_FORM_K=0).
   const hForm=_nhlFormFactor(hA,h.gf60),aForm=_nhlFormFactor(awA,aw.gf60);
-  const hLam=Math.max(.4,hOff*_NHL_LAM_NORM*hGlv*(1+hfa)*hZadj*hSadj*(1+mpAdj)*hStAdj*hSqAdj*hGaAdj*hForm.mult*(1-injH.frac));
-  const aLam=Math.max(.4,aOff*_NHL_LAM_NORM*aGlv*(1-hfa*.5)*aZadj*aSadj*(1-mpAdj)*aStAdj*aSqAdj*aGaAdj*aForm.mult*(1-injA.frac));
+  const hLam=Math.max(.4,hOff*_NHL_LAM_NORM*hGlv*(1+hfa)*hZadj*hStAdj*hSqAdj*hGaAdj*hForm.mult*(1-injH.frac));
+  const aLam=Math.max(.4,aOff*_NHL_LAM_NORM*aGlv*(1-hfa*.5)*aZadj*aStAdj*aSqAdj*aGaAdj*aForm.mult*(1-injA.frac));
   // Real bug fixed 2026-09-29: this used to ONLY check the hardcoded
   // TONIGHT array (a single stale entry from last season's Cup Final),
   // so for every real 2026-27 matchup ouLine silently fell back to a
@@ -8500,33 +8543,17 @@ function nhlEns(hA,awA,marketOU,mkt){
   // null). Neutral fallback (50/50 share, 0 edge) when either team is
   // missing the data, matching every other term in this same blend
   // (hv/sw/mp already degrade to a neutral value instead of NaN) --
-  // real MoneyPuck xG signal for these teams still reaches the ensemble
-  // separately via mpBoost below, so this isn't losing real signal, just
+  // real MoneyPuck xG signal for these teams reaches the ensemble through
+  // the xG-share `bay` input below, so this isn't losing real signal, just
   // no longer crashing on its absence.
-  const xgf=(h.xgf5!=null&&aw.xgf5!=null&&(h.xgf5+aw.xgf5)>0)?h.xgf5/(h.xgf5+aw.xgf5):.5;
+  // 2026-12-01 audit (A6): the `bay` slot read xgf5, a hand-typed field no team has any more (all 32 teams are synthetic entries), so it was a constant .5 for every NHL game.  It is now the
+  // matchup's live 5v5 expected-goals share (MoneyPuck xGF/60 vs xGA/60, all 32 teams) -- one xG signal in the ensemble (the separate mpBoost nudge below is gone, so xG is not counted twice).
+  const _xgSh=t=>{const m=MONEYPUCK.teams&&MONEYPUCK.teams[t]&&MONEYPUCK.teams[t]['5on5'];if(!m)return null;if(m.xgf60>0&&m.xga60>0)return m.xgf60/(m.xgf60+m.xga60);const v=m.xgfPct;return v==null?null:(v<=1?v:v/100);};
+  const _xgH=_xgSh(hA),_xgA=_xgSh(awA);
+  const xgf=(_xgH!=null&&_xgA!=null)?.5+(_xgH-_xgA)/2:.5;
   const gE=(h.gsax!=null&&aw.gsax!=null)?(h.gsax*(1-(mc.injAdj?mc.injAdj.h.goalie.mp:0))-aw.gsax*(1-(mc.injAdj?mc.injAdj.a.goalie.mp:0)))/100:0; // injury: a primary goalie who is Out/IR is not credited his gsax (same rule as nhlMC's goalieComposite)
-  const hvM=((h.hv.off-aw.hv.def)+(h.hv.fin-aw.hv.fin)*.5)*.04;
-  const sm=((h.sw||0)-(aw.sw||0))*.015;
-  // Prefer the real, live-fetched MoneyPuck team data (MONEYPUCK.teams,
-  // populated by patchMoneyPuck() from docs/data.json's mp field — the
-  // actual fetch_moneypuck() backend call) over h.mp/aw.mp, which only
-  // ever came from the static 4-team MP_DATA table (MTL/VGK/COL/CAR,
-  // frozen from a past playoff matchup) — meaning 28 of 32 teams never
-  // got a MoneyPuck signal at all, and the 4 that did were stale. MoneyPuck's
-  // CSV situation convention is "5on5" for standard 5v5 play; xgfPct is
-  // their team-strength field name (not xgf_pct, which only ever existed
-  // in the static fallback table).
-  const mpH=(MONEYPUCK.teams&&MONEYPUCK.teams[hA]&&MONEYPUCK.teams[hA]['5on5'])||h.mp;
-  const mpA=(MONEYPUCK.teams&&MONEYPUCK.teams[awA]&&MONEYPUCK.teams[awA]['5on5'])||aw.mp;
-  // Normalize to a 0-100 scale regardless of source: MoneyPuck's raw CSV
-  // xGoalsPercentage is fractional (0-1), while the static MP_DATA fallback
-  // table used 0-100 — mixing live data for one side with the static
-  // fallback for the other (a real possibility if only one team has live
-  // MoneyPuck coverage) would otherwise silently compute a nonsense diff.
-  const _mpNorm=v=>v==null?null:(v<=1?v*100:v);
-  const mpHv=_mpNorm(mpH?.xgfPct??mpH?.xgf_pct),mpAv=_mpNorm(mpA?.xgfPct??mpA?.xgf_pct);
-  const mpBoost=(mpHv!=null&&mpAv!=null)?(mpHv-mpAv)*.004:0;
-  const edgeBoost=(h.edge?.avg_spd||20.5)-(aw.edge?.avg_spd||20.5);
+  // `fin` (goals minus 5v5 xGF, mostly power-play scoring) was a second finishing nudge on top of the one already inside gf60: removed (point-in-time Brier +.0012..+.0023 WITH it; in-sample it only looked useful because gf60 contains the game).
+  const hvM=(h.hv.off-aw.hv.def)*.04;
   // Real bug, found auditing the Adaptive tab: this blend was fully
   // hardcoded and never read NHL_ENS, so adaptiveTick()'s "NHL weight
   // nudged UP/DOWN" findings never touched a single real NHL prediction.
@@ -8535,8 +8562,7 @@ function nhlEns(hA,awA,marketOU,mkt){
   // this codebase (confirmed: no NHL_ELO exists, unlike NBA_ELO/
   // _CFB_DATA.elo) -- it's really MC (mc.hwP) + an xG-share rate stat
   // (xgf) + a handful of small situational edges (goalie quality/gE,
-  // special teams/sm, home-value/hvM, MoneyPuck/mpBoost, skating speed/
-  // edgeBoost) added at fixed magnitudes, plus a flat +.04 home-ice
+  // home-value/hvM) added at fixed magnitudes, plus a flat +.04 home-ice
   // constant (kept outside the weighted mix below, same role as NBA's
   // own separate hfa constant). To let NHL_ENS.mc/.bay/.elo genuinely
   // drive this without redesigning the model or shifting today's live
@@ -8550,7 +8576,7 @@ function nhlEns(hA,awA,marketOU,mkt){
   // formula EXACTLY (.64/.26/1.0 respectively -- .45+.19 both being
   // mc.hwP-linear terms in the old formula) -- a true no-op today, that
   // only diverges as adaptiveTick() actually nudges NHL_ENS from default.
-  const edgeRaw=gE*.19+sm*0.625+hvM*0.625+mpBoost+edgeBoost*.005;
+  const edgeRaw=gE*.19+hvM*0.625;
   const _nhlW=NHL_ENS||{mc:.50,bay:.20,elo:.30};
   const blended=mc.hwP*(.64/.50)*_nhlW.mc+xgf*(.26/.20)*_nhlW.bay+edgeRaw*(1/.30)*_nhlW.elo+.04;
   let p=sportCalibrate(Math.min(.92,Math.max(.08,blended)),'NHL');
@@ -8597,7 +8623,7 @@ function nhlEns(hA,awA,marketOU,mkt){
   // same way mc/bay already read as roughly-0-1 confidence numbers, so
   // it displays as "slightly above/below neutral" rather than a raw
   // small delta.
-  return{p,pModel,mc:mc.hwP,bay:xgf,elo:Math.min(1,Math.max(0,.5+edgeRaw)),xgf,gE,hvM,sm,mcD:mc,injH,injA,ouP:_mbOU?_mbOU.p:mc.overP,favCoverP:_mbPL?_mbPL.p:_favCover,mkt:{ml:_mbML,ou:_mbOU,pl:_mbPL}};
+  return{p,pModel,mc:mc.hwP,bay:xgf,elo:Math.min(1,Math.max(0,.5+edgeRaw)),xgf,gE,hvM,sm:0,mcD:mc,injH,injA,ouP:_mbOU?_mbOU.p:mc.overP,favCoverP:_mbPL?_mbPL.p:_favCover,mkt:{ml:_mbML,ou:_mbOU,pl:_mbPL}};
 }
 function renderBracket(){
   const el=document.getElementById('bracket');if(!el)return;
@@ -8669,7 +8695,7 @@ function renderNHLTonight(){
       const plDogP=Math.max(0.25,1-plP);
       const favGsax=hP>=.5?(h.gsax||0):(aw.gsax||0),dogGsax=hP>=.5?(aw.gsax||0):(h.gsax||0);
       const _gsaxStr=`GSAx: ${favGsax>=0?'+':''}${favGsax.toFixed(1)} vs ${dogGsax>=0?'+':''}${dogGsax.toFixed(1)}`+_nhlInjNote(mc);
-      const _ensStr1=`MC ${(ens.mc*100).toFixed(0)}% / xGF ${(ens.xgf*100).toFixed(0)}% / ELO ${(ens.elo*100).toFixed(0)}%`;
+      const _ensStr1=`MC ${(ens.mc*100).toFixed(0)}% / xGF ${(ens.xgf*100).toFixed(0)}% / EDGE ${(ens.elo*100).toFixed(0)}%`;
       const _fav1Home=hP>=aP;
       const _nm1=_evalMkts([
         _hkMkt(`${favTeam} ML`,favP,'mlFav',_fav1Home?hAsmD1:aAsmD1,_fav1Home?_px1.ml.home:_px1.ml.away,_fav1Home?_tnML:_hkBlComp(_tnML)),
@@ -8701,11 +8727,9 @@ function renderNHLTonight(){
       const _hXGF=_hLiveXgf!=null?(_hLiveXgf*100).toFixed(1):'--',_aXGF=_aLiveXgf!=null?(_aLiveXgf*100).toFixed(1):'--';
       const _hGF60=h.gf60?.toFixed(2)||'--',_aGF60=aw.gf60?.toFixed(2)||'--';
       const _hZone=(h.edge?.zone_off||h.edge?.zoneOff||50).toFixed(1),_aZone=(aw.edge?.zone_off||aw.edge?.zoneOff||50).toFixed(1);
-      const _hSpd=(h.edge?.avg_spd||20.5).toFixed(1),_aSpd=(aw.edge?.avg_spd||20.5).toFixed(1);
       const _favXGF=hP>=.5?_hXGF:_aXGF,_dogXGF=hP>=.5?_aXGF:_hXGF;
       const _favGF60=hP>=.5?_hGF60:_aGF60,_dogGF60=hP>=.5?_aGF60:_hGF60;
       const _favZone=hP>=.5?_hZone:_aZone,_dogZone=hP>=.5?_aZone:_hZone;
-      const _favSpd=hP>=.5?_hSpd:_aSpd,_dogSpd=hP>=.5?_aSpd:_hSpd;
       const _gaxDiff=(favGsax-dogGsax).toFixed(1);
       const _projH1=(_mc1?.avgH||2.6).toFixed(2),_projA1=(_mc1?.avgA||2.4).toFixed(2);
       const _otPct1=(_mc1?.otP*100||18).toFixed(0);
@@ -8715,18 +8739,17 @@ function renderNHLTonight(){
       const _nhl1Kelly=(_kelly(_bm1.prob,_bm1.dec||1.91)*100).toFixed(1);
       const _favGoalie=hP>=.5?(h.g1||'—'):(aw.g1||'—');
       const _dogGoalie=hP>=.5?(aw.g1||'—'):(h.g1||'—');
-      const _favSW=(hP>=.5?h.sw||0:aw.sw||0);const _dogSW=(hP>=.5?aw.sw||0:h.sw||0);
       let explanation='';
       if(topTier===0){explanation=`No qualifying edge (best ML ${(favP*100).toFixed(1)}% vs implied ${(1/(_bm1.dec||1.91)*100).toFixed(1)}%). xGF: ${_favXGF}% vs ${_dogXGF}%. ${_gsaxStr}. Projected ${_projH1}–${_projA1}. Skip or monitor for line movement before ${gh.time}.`;}
       else{
-        const _nhlCtx=`xGF: ${_favXGF}% vs ${_dogXGF}% | GF/60: ${_favGF60} vs ${_dogGF60} | Zone%: ${_favZone} vs ${_dogZone} | Spd: ${_favSpd} vs ${_dogSpd} mph | ${_gsaxStr} | GSAx gap: ${_gaxDiff}`;
+        const _nhlCtx=`xGF: ${_favXGF}% vs ${_dogXGF}% | GF/60: ${_favGF60} vs ${_dogGF60} | Zone%: ${_favZone} vs ${_dogZone} | ${_gsaxStr} | GSAx gap: ${_gaxDiff}`;
         const _nhlProj=`Projected: ${_projH1}–${_projA1} (O/U ${gh.ou}: ${(_mc1?.overP*100||50).toFixed(0)}% over, OT ${_otPct1}%)`;
         const _nhlEns=`${_ensStr1} (${_sigStr1})`;
         if(_bm1.side==='mlFav')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${favTeam} ML</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Goalies: ${_favGoalie} GSAx +${favGsax.toFixed(1)} vs ${_dogGoalie} GSAx ${dogGsax>=0?'+':''}${dogGsax.toFixed(1)} — ${parseFloat(_gaxDiff)>3?'decisive':'meaningful'} advantage. ${_nhlCtx}. ${_nhlProj}. ${_nhlEns}. Kelly ${_nhl1Kelly}%. ${_nm1.size}-unit play${_nm1.secStr}.`;
         else if(_bm1.side==='mlDog')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${dogTeam} ML</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Underdog value: ${_dogGoalie} GSAx ${dogGsax>=0?'+':''}${dogGsax.toFixed(1)} capable of stealing game despite xGF deficit. Dog xGF ${_dogXGF}% / Zone ${_dogZone}% signal competitive game. ${_nhlCtx}. ${_nhlProj}. ${_nhlEns}. Kelly ${_nhl1Kelly}%. ${_nm1.size}-unit play${_nm1.secStr}.`;
         else if(_bm1.side==='plFav'){const _pl1FavMC=plP,_pl1DogMC=1-plP;explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${favTeam} -1.5</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Fav covers -1.5 in ${(_pl1FavMC*100).toFixed(1)}% of 10k sims (proj ${(mc?.avgH||0).toFixed(1)}–${(mc?.avgA||0).toFixed(1)}). MC cover rate: ${(_pl1FavMC*100).toFixed(1)}% fav / ${(_pl1DogMC*100).toFixed(1)}% dog (10k sims). xGF ${_favXGF}% vs ${_dogXGF}% + GF/60 ${_favGF60}. ${_favGoalie} GSAx +${favGsax.toFixed(1)}. ${_nhlCtx}. ${_nhlEns}. Kelly ${_nhl1Kelly}%. ${_nm1.size}-unit play${_nm1.secStr}.`;}
         else if(_bm1.side==='plDog'){const _pl1DogMC=1-plP,_pl1FavMC=plP;explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${dogTeam} +1.5</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Dog covers +1.5 in ${(_pl1DogMC*100).toFixed(1)}% of 10k sims (proj ${(mc?.avgH||0).toFixed(1)}–${(mc?.avgA||0).toFixed(1)}). MC cover rate: ${(_pl1FavMC*100).toFixed(1)}% fav / ${(_pl1DogMC*100).toFixed(1)}% dog (10k sims). ${_dogGoalie} GSAx ${dogGsax>=0?'+':''}${dogGsax.toFixed(1)} limits damage. Dog Zone% ${_dogZone} / GF60 ${_dogGF60}. ${_nhlCtx}. ${_nhlEns}. Kelly ${_nhl1Kelly}%. ${_nm1.size}-unit play${_nm1.secStr}.`;}
-        else if(_bm1.side==='over')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">OVER ${gh.ou}</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Totals play: combined GF/60 ${(parseFloat(_favGF60)+parseFloat(_dogGF60)).toFixed(2)} projects ${(parseFloat(_projH1)+parseFloat(_projA1)).toFixed(1)} goals vs ${gh.ou} line. Pace/speed: ${_favSpd} vs ${_dogSpd} mph (open game). ${_nhlCtx}. ${_nhlProj}. ${_nhlEns}. Kelly ${_nhl1Kelly}%. ${_nm1.size}-unit play${_nm1.secStr}.`;
+        else if(_bm1.side==='over')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">OVER ${gh.ou}</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Totals play: combined GF/60 ${(parseFloat(_favGF60)+parseFloat(_dogGF60)).toFixed(2)} projects ${(parseFloat(_projH1)+parseFloat(_projA1)).toFixed(1)} goals vs ${gh.ou} line. ${_nhlCtx}. ${_nhlProj}. ${_nhlEns}. Kelly ${_nhl1Kelly}%. ${_nm1.size}-unit play${_nm1.secStr}.`;
         else explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">UNDER ${gh.ou}</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Low-scoring game: combined ERA ${_gsaxStr} + tight zone entry data projects under the number. GF/60: ${_favGF60} vs ${_dogGF60} — both rotations defensively sound. ${_nhlCtx}. ${_nhlProj}. ${_nhlEns}. Kelly ${_nhl1Kelly}%. ${_nm1.size}-unit play${_nm1.secStr}.`;
       }
       // "Why this pick" capture -- see _nhlGameCard's identical comment.
@@ -8739,7 +8762,7 @@ function renderNHLTonight(){
       if(topTier>0)_attachReasoning(_nm1,side=>_mcLineScore(mc,side,gh.ou,{n:25000}),{[_bm1.side]:explanation});
       else _attachReasoning(_nm1,side=>_mcLineScore(mc,side,gh.ou,{n:25000}));
       _autoLockCapture('NHL',gh.h,gh.a,_nm1,mc?`MC PROJ: ${gh.a} ${mc.avgA.toFixed(1)} – ${gh.h} ${mc.avgH.toFixed(1)} (Total ${mc.avgT.toFixed(1)})`:null,undefined,lg.date);
-      html+=`<div class="gc" style="border-left:2px solid rgba(255,204,0,.5)"><div class="gch"><div><div style="display:flex;align-items:center;gap:6px">${_teamLogoHTML('nhl',gh.a,'a',44)}<span class="gtm" style="color:var(--t)">${gh.a}</span><span style="color:var(--t3);font-size:15px;font-family:var(--mono)">at</span>${_teamLogoHTML('nhl',gh.h,'h',44)}<span class="gtm" style="color:var(--t)">${gh.h}</span></div>${_nhlGoalieRowHTML(gh.h,gh.a,lg.date,null,true)||`<div class="gsp">PRIMARY GOALIES: ${aw.g1} vs ${h.g1}</div>`}<div class="gsp">${gh.ctx?'G'+gh.gn+' · '+gh.ctx+' · ':''}<span style="color:var(--vc)">O/U ${gh.ou}</span></div></div><div style="text-align:right"><div class="np mono" style="font-size:19px">${statusDot}${statusTxt}</div></div></div><div class="brow"><div class="${hCS.c} chip" style="flex:1" onclick="lockH('${gh.h}','${gh.a}','ML','${gh.h}',${hP.toFixed(3)},'${hML}',${hD.toFixed(3)},${_hkExtraMeta(_px1.ml.home,_tnML)})"><div class="cht">ML ${gh.h}</div><div class="cho">${_mlFmt(hML)}</div><div style="font-family:var(--mono);font-size:10px;letter-spacing:.3px">${_hkSrcTag(_px1.ml.home)}</div>${_hkBlendTag(_tnML)}<div class="chp">${(hP*100).toFixed(1)}%</div><div class="cgrade"><span class="pill ${hCS.pl}">${hCS.lb}</span></div></div><div class="${aCS.c} chip" style="flex:1" onclick="lockH('${gh.h}','${gh.a}','ML','${gh.a}',${aP.toFixed(3)},'${aML}',${aD.toFixed(3)},${_hkExtraMeta(_px1.ml.away,_hkBlComp(_tnML))})"><div class="cht">ML ${gh.a}</div><div class="cho">${_mlFmt(aML)}</div><div style="font-family:var(--mono);font-size:10px;letter-spacing:.3px">${_hkSrcTag(_px1.ml.away)}</div>${_hkBlendTag(_hkBlComp(_tnML))}<div class="chp">${(aP*100).toFixed(1)}%</div><div class="cgrade"><span class="pill ${aCS.pl}">${aCS.lb}</span></div></div><div class="gbox" style="flex:2;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.16);border-radius:3px;padding:4px 5px;display:flex;flex-direction:column;align-items:center;gap:2px"><div style="font-family:var(--mono);font-size:13px;color:var(--t3);letter-spacing:1px">PUCK LINE</div><div style="display:flex;align-items:center;gap:2px"><button onclick="event.stopPropagation();_adjV('sprd_nhl1_${gh.h}_${gh.a}',-0.5)" style="font-family:var(--mono);font-size:16px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:rgba(220,190,255,.7);border-radius:2px;cursor:pointer;flex-shrink:0">−</button><input type="number" step="0.5" value="-1.5" id="sprd_nhl1_${gh.h}_${gh.a}" style="width:44px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);color:var(--t);font-family:var(--mono);font-size:16px;padding:2px 4px;border-radius:2px;text-align:center" oninput="_syncSprdLabels(this.id);_hkPxRefresh(this.id)"><button onclick="event.stopPropagation();_adjV('sprd_nhl1_${gh.h}_${gh.a}',0.5)" style="font-family:var(--mono);font-size:16px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:rgba(220,190,255,.7);border-radius:2px;cursor:pointer;flex-shrink:0">+</button></div><div style="display:flex;gap:2px;width:100%"><button onclick="event.stopPropagation();_spreadLockDir('${hP>=.5?gh.h:gh.a}','${hP>=.5?gh.a:gh.h}','${gh.h}','${gh.a}',null,${plP.toFixed(3)},'-1.5','sprd_nhl1_${gh.h}_${gh.a}','FAV','NHL')" style="flex:1;font-size:13px;padding:2px 3px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:var(--t);border-radius:2px;cursor:pointer;text-align:center"><div>${hP>=.5?gh.h:gh.a}</div><div id="fav_sprd_nhl1_${gh.h}_${gh.a}" style="font-size:11px;opacity:.85">-1.5</div></button><button onclick="event.stopPropagation();_spreadLockDir('${hP>=.5?gh.h:gh.a}','${hP>=.5?gh.a:gh.h}','${gh.h}','${gh.a}',null,${plP.toFixed(3)},'-1.5','sprd_nhl1_${gh.h}_${gh.a}','DOG','NHL')" style="flex:1;font-size:13px;padding:2px 3px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:var(--t);border-radius:2px;cursor:pointer;text-align:center"><div>${hP>=.5?gh.a:gh.h}</div><div id="dog_sprd_nhl1_${gh.h}_${gh.a}" style="font-size:11px;opacity:.85">+1.5</div></button></div>${_hkPxLabelHTML('sprd_nhl1_'+gh.h+'_'+gh.a,{kind:'pl',g:_pg1,favIsHome:hP>=aP,nhl:true})}${_hkBlendLabelHTML('sprd_nhl1_'+gh.h+'_'+gh.a,_tnPL,-1.5)}${typeof _nm1!=='undefined'?_boxGradeHTML(_nm1,['plFav','sprdFav','ahFav'],['plDog','sprdDog','ahDog']):''}</div><div class="gbox gbox2" style="flex:2;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.16);border-radius:3px;padding:5px 6px;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="font-family:var(--mono);font-size:13px;color:var(--t3);letter-spacing:1px">O/U LINE</div><div style="display:flex;align-items:center;gap:2px"><button onclick="event.stopPropagation();_adjV('ouinp_nhl1_${gh.h}_${gh.a}',-0.5)" style="font-family:var(--mono);font-size:16px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:rgba(220,190,255,.7);border-radius:2px;cursor:pointer;flex-shrink:0">−</button><input type="number" step="0.5" value="${gh.ou}" id="ouinp_nhl1_${gh.h}_${gh.a}" style="width:44px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);color:var(--t);font-family:var(--mono);font-size:16px;padding:2px 4px;border-radius:2px;text-align:center"><button onclick="event.stopPropagation();_adjV('ouinp_nhl1_${gh.h}_${gh.a}',0.5)" style="font-family:var(--mono);font-size:16px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:rgba(220,190,255,.7);border-radius:2px;cursor:pointer;flex-shrink:0">+</button></div><div style="display:flex;gap:3px"><button onclick="event.stopPropagation();_ouLockDir('${gh.h}','${gh.a}',null,${ouP.toFixed(3)},'${gh.ou}','ouinp_nhl1_${gh.h}_${gh.a}','OVER')" style="font-size:13px;padding:2px 6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:var(--t);border-radius:2px;cursor:pointer">▲ OVER</button><button onclick="event.stopPropagation();_ouLockDir('${gh.h}','${gh.a}',null,${ouP.toFixed(3)},'${gh.ou}','ouinp_nhl1_${gh.h}_${gh.a}','UNDER')" style="font-size:13px;padding:2px 6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:var(--t);border-radius:2px;cursor:pointer">▼ UNDER</button></div>${_hkPxLabelHTML('ouinp_nhl1_'+gh.h+'_'+gh.a,{kind:'ou',g:_pg1,line:gh.ou,nhl:true})}${_hkBlendLabelHTML('ouinp_nhl1_'+gh.h+'_'+gh.a,_tnOU,gh.ou)}${typeof _nm1!=='undefined'?_boxGradeHTML(_nm1,['over'],['under']):''}</div></div><div style="padding:8px 10px;background:rgba(4,0,12,.5);border-top:1px solid rgba(255,255,255,.05);margin-top:2px"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><span style="font-family:var(--mono);font-size:14px;color:var(--t3)">ENGINE REASONING</span></div>${_mcProjBarHTML(mc,gh.ou||5.5,gh.h,gh.a,{dec:2})}${_bestMarketBoxHTML(_nm1.tierN,_nm1.col,_nm1.lbl,_nm1.best.label,_nm1.best.prob,_nm1.best.evVal)}${_mvmBarHTML(_nm1.best)}${_altRowFor('NHL',gh.h,gh.a,lg.date,_nm1)}<div style="font-family:var(--mono);font-size:16px;color:var(--t2);line-height:1.7">${explanation}</div><div style="margin-top:6px;font-family:var(--mono);font-size:13px;color:var(--t3);letter-spacing:.5px;border-top:1px solid rgba(255,255,255,.05);padding-top:5px">MARKET SCAN: ${_nm1.mkts.map(_hkScanTxt).join(' · ')}</div></div><div style="display:flex;gap:5px;margin-top:6px;align-items:center;flex-wrap:wrap;padding:0 4px 4px"><span class="mono" style="font-size:16px;color:var(--t3)">MC:${(ens.mc*100).toFixed(0)}% xGF:${(ens.xgf*100).toFixed(0)}% ELO:${(ens.elo*100).toFixed(0)}% · PROJ ${mc?mc.avgH.toFixed(1)+'-'+mc.avgA.toFixed(1):'—'} · OT ${mc?(mc.otP*100).toFixed(0):0}%</span></div></div>`;
+      html+=`<div class="gc" style="border-left:2px solid rgba(255,204,0,.5)"><div class="gch"><div><div style="display:flex;align-items:center;gap:6px">${_teamLogoHTML('nhl',gh.a,'a',44)}<span class="gtm" style="color:var(--t)">${gh.a}</span><span style="color:var(--t3);font-size:15px;font-family:var(--mono)">at</span>${_teamLogoHTML('nhl',gh.h,'h',44)}<span class="gtm" style="color:var(--t)">${gh.h}</span></div>${_nhlGoalieRowHTML(gh.h,gh.a,lg.date,null,true)||`<div class="gsp">PRIMARY GOALIES: ${aw.g1} vs ${h.g1}</div>`}<div class="gsp">${gh.ctx?'G'+gh.gn+' · '+gh.ctx+' · ':''}<span style="color:var(--vc)">O/U ${gh.ou}</span></div></div><div style="text-align:right"><div class="np mono" style="font-size:19px">${statusDot}${statusTxt}</div></div></div><div class="brow"><div class="${hCS.c} chip" style="flex:1" onclick="lockH('${gh.h}','${gh.a}','ML','${gh.h}',${hP.toFixed(3)},'${hML}',${hD.toFixed(3)},${_hkExtraMeta(_px1.ml.home,_tnML)})"><div class="cht">ML ${gh.h}</div><div class="cho">${_mlFmt(hML)}</div><div style="font-family:var(--mono);font-size:10px;letter-spacing:.3px">${_hkSrcTag(_px1.ml.home)}</div>${_hkBlendTag(_tnML)}<div class="chp">${(hP*100).toFixed(1)}%</div><div class="cgrade"><span class="pill ${hCS.pl}">${hCS.lb}</span></div></div><div class="${aCS.c} chip" style="flex:1" onclick="lockH('${gh.h}','${gh.a}','ML','${gh.a}',${aP.toFixed(3)},'${aML}',${aD.toFixed(3)},${_hkExtraMeta(_px1.ml.away,_hkBlComp(_tnML))})"><div class="cht">ML ${gh.a}</div><div class="cho">${_mlFmt(aML)}</div><div style="font-family:var(--mono);font-size:10px;letter-spacing:.3px">${_hkSrcTag(_px1.ml.away)}</div>${_hkBlendTag(_hkBlComp(_tnML))}<div class="chp">${(aP*100).toFixed(1)}%</div><div class="cgrade"><span class="pill ${aCS.pl}">${aCS.lb}</span></div></div><div class="gbox" style="flex:2;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.16);border-radius:3px;padding:4px 5px;display:flex;flex-direction:column;align-items:center;gap:2px"><div style="font-family:var(--mono);font-size:13px;color:var(--t3);letter-spacing:1px">PUCK LINE</div><div style="display:flex;align-items:center;gap:2px"><button onclick="event.stopPropagation();_adjV('sprd_nhl1_${gh.h}_${gh.a}',-0.5)" style="font-family:var(--mono);font-size:16px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:rgba(220,190,255,.7);border-radius:2px;cursor:pointer;flex-shrink:0">−</button><input type="number" step="0.5" value="-1.5" id="sprd_nhl1_${gh.h}_${gh.a}" style="width:44px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);color:var(--t);font-family:var(--mono);font-size:16px;padding:2px 4px;border-radius:2px;text-align:center" oninput="_syncSprdLabels(this.id);_hkPxRefresh(this.id)"><button onclick="event.stopPropagation();_adjV('sprd_nhl1_${gh.h}_${gh.a}',0.5)" style="font-family:var(--mono);font-size:16px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:rgba(220,190,255,.7);border-radius:2px;cursor:pointer;flex-shrink:0">+</button></div><div style="display:flex;gap:2px;width:100%"><button onclick="event.stopPropagation();_spreadLockDir('${hP>=.5?gh.h:gh.a}','${hP>=.5?gh.a:gh.h}','${gh.h}','${gh.a}',null,${plP.toFixed(3)},'-1.5','sprd_nhl1_${gh.h}_${gh.a}','FAV','NHL')" style="flex:1;font-size:13px;padding:2px 3px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:var(--t);border-radius:2px;cursor:pointer;text-align:center"><div>${hP>=.5?gh.h:gh.a}</div><div id="fav_sprd_nhl1_${gh.h}_${gh.a}" style="font-size:11px;opacity:.85">-1.5</div></button><button onclick="event.stopPropagation();_spreadLockDir('${hP>=.5?gh.h:gh.a}','${hP>=.5?gh.a:gh.h}','${gh.h}','${gh.a}',null,${plP.toFixed(3)},'-1.5','sprd_nhl1_${gh.h}_${gh.a}','DOG','NHL')" style="flex:1;font-size:13px;padding:2px 3px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:var(--t);border-radius:2px;cursor:pointer;text-align:center"><div>${hP>=.5?gh.a:gh.h}</div><div id="dog_sprd_nhl1_${gh.h}_${gh.a}" style="font-size:11px;opacity:.85">+1.5</div></button></div>${_hkPxLabelHTML('sprd_nhl1_'+gh.h+'_'+gh.a,{kind:'pl',g:_pg1,favIsHome:hP>=aP,nhl:true})}${_hkBlendLabelHTML('sprd_nhl1_'+gh.h+'_'+gh.a,_tnPL,-1.5)}${typeof _nm1!=='undefined'?_boxGradeHTML(_nm1,['plFav','sprdFav','ahFav'],['plDog','sprdDog','ahDog']):''}</div><div class="gbox gbox2" style="flex:2;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.16);border-radius:3px;padding:5px 6px;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="font-family:var(--mono);font-size:13px;color:var(--t3);letter-spacing:1px">O/U LINE</div><div style="display:flex;align-items:center;gap:2px"><button onclick="event.stopPropagation();_adjV('ouinp_nhl1_${gh.h}_${gh.a}',-0.5)" style="font-family:var(--mono);font-size:16px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:rgba(220,190,255,.7);border-radius:2px;cursor:pointer;flex-shrink:0">−</button><input type="number" step="0.5" value="${gh.ou}" id="ouinp_nhl1_${gh.h}_${gh.a}" style="width:44px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);color:var(--t);font-family:var(--mono);font-size:16px;padding:2px 4px;border-radius:2px;text-align:center"><button onclick="event.stopPropagation();_adjV('ouinp_nhl1_${gh.h}_${gh.a}',0.5)" style="font-family:var(--mono);font-size:16px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:rgba(220,190,255,.7);border-radius:2px;cursor:pointer;flex-shrink:0">+</button></div><div style="display:flex;gap:3px"><button onclick="event.stopPropagation();_ouLockDir('${gh.h}','${gh.a}',null,${ouP.toFixed(3)},'${gh.ou}','ouinp_nhl1_${gh.h}_${gh.a}','OVER')" style="font-size:13px;padding:2px 6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:var(--t);border-radius:2px;cursor:pointer">▲ OVER</button><button onclick="event.stopPropagation();_ouLockDir('${gh.h}','${gh.a}',null,${ouP.toFixed(3)},'${gh.ou}','ouinp_nhl1_${gh.h}_${gh.a}','UNDER')" style="font-size:13px;padding:2px 6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:var(--t);border-radius:2px;cursor:pointer">▼ UNDER</button></div>${_hkPxLabelHTML('ouinp_nhl1_'+gh.h+'_'+gh.a,{kind:'ou',g:_pg1,line:gh.ou,nhl:true})}${_hkBlendLabelHTML('ouinp_nhl1_'+gh.h+'_'+gh.a,_tnOU,gh.ou)}${typeof _nm1!=='undefined'?_boxGradeHTML(_nm1,['over'],['under']):''}</div></div><div style="padding:8px 10px;background:rgba(4,0,12,.5);border-top:1px solid rgba(255,255,255,.05);margin-top:2px"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><span style="font-family:var(--mono);font-size:14px;color:var(--t3)">ENGINE REASONING</span></div>${_mcProjBarHTML(mc,gh.ou||5.5,gh.h,gh.a,{dec:2})}${_bestMarketBoxHTML(_nm1.tierN,_nm1.col,_nm1.lbl,_nm1.best.label,_nm1.best.prob,_nm1.best.evVal)}${_mvmBarHTML(_nm1.best)}${_altRowFor('NHL',gh.h,gh.a,lg.date,_nm1)}<div style="font-family:var(--mono);font-size:16px;color:var(--t2);line-height:1.7">${explanation}</div><div style="margin-top:6px;font-family:var(--mono);font-size:13px;color:var(--t3);letter-spacing:.5px;border-top:1px solid rgba(255,255,255,.05);padding-top:5px">MARKET SCAN: ${_nm1.mkts.map(_hkScanTxt).join(' · ')}</div></div><div style="display:flex;gap:5px;margin-top:6px;align-items:center;flex-wrap:wrap;padding:0 4px 4px"><span class="mono" style="font-size:16px;color:var(--t3)">MC:${(ens.mc*100).toFixed(0)}% xGF:${(ens.xgf*100).toFixed(0)}% EDGE:${(ens.elo*100).toFixed(0)}% · PROJ ${mc?mc.avgH.toFixed(1)+'-'+mc.avgA.toFixed(1):'—'} · OT ${mc?(mc.otP*100).toFixed(0):0}%</span></div></div>`;
     }
     el.innerHTML=html||'<div class="empty">NO NHL GAMES TONIGHT</div>';
     return;
@@ -8781,7 +8804,7 @@ function renderNHLTonight(){
     const plDogP2=Math.max(0.25,1-plP);
     const hGsax=h.gsax||0,aGsax=aw.gsax||0,favGsax=hP>=.5?hGsax:aGsax,dogGsax=hP>=.5?aGsax:hGsax;
     const _g2gsax=`GSAx: ${favGsax>=0?'+':''}${favGsax.toFixed(1)} vs ${dogGsax>=0?'+':''}${dogGsax.toFixed(1)}`+_nhlInjNote(mc);
-    const _ensStr2=`MC ${(ens.mc*100).toFixed(0)}% / xGF ${(ens.xgf*100).toFixed(0)}% / ELO ${(ens.elo*100).toFixed(0)}%`;
+    const _ensStr2=`MC ${(ens.mc*100).toFixed(0)}% / xGF ${(ens.xgf*100).toFixed(0)}% / EDGE ${(ens.elo*100).toFixed(0)}%`;
     const _nm2=_evalMkts([
       {label:`${favTeam} ML`,prob:favP,evVal:favEV2,side:'mlFav'},
       {label:`${dogTeam} ML`,prob:dogP,evVal:dogEV2,side:'mlDog'},
@@ -8837,7 +8860,7 @@ function renderNHLTonight(){
     <div style="margin-top:6px;font-family:var(--mono);font-size:13px;color:var(--t3);letter-spacing:.5px;border-top:1px solid rgba(255,255,255,.05);padding-top:5px">MARKET SCAN: ${_nm2.mkts.map(m=>m.label+':'+_gradeName(m)).join(' · ')}</div>
   </div>
   <div style="display:flex;gap:5px;margin-top:6px;align-items:center;flex-wrap:wrap;padding:0 4px 4px">
-    <span class="mono" style="font-size:16px;color:var(--t3)">MC:${(ens.mc*100).toFixed(0)}% xGF:${(ens.xgf*100).toFixed(0)}% ELO:${(ens.elo*100).toFixed(0)}% · PROJ ${mc?mc.avgH.toFixed(1)+'-'+mc.avgA.toFixed(1):'—'} · OT ${mc?(mc.otP*100).toFixed(0):0}%</span>
+    <span class="mono" style="font-size:16px;color:var(--t3)">MC:${(ens.mc*100).toFixed(0)}% xGF:${(ens.xgf*100).toFixed(0)}% EDGE:${(ens.elo*100).toFixed(0)}% · PROJ ${mc?mc.avgH.toFixed(1)+'-'+mc.avgA.toFixed(1):'—'} · OT ${mc?(mc.otP*100).toFixed(0):0}%</span>
     
   </div>
 </div>`;
@@ -8907,12 +8930,10 @@ function loadCFBData(){
   ]).then(([teams,power,stats,schedule,stats2025])=>{
     const conferences=teams?.conferences||{};
     const teamConf={};
-    const venueCapacity={},venueName={},venueIndoorByAbbr={};
+    // (venueCapacity / venueName / venueIndoor were read here until 2026-12-01: ESPN's team record has carried no venue for any team in any commit, so they were null for all 138 teams and the capacity
+    // home-field prior built on them never fired. Removed with the per-team HFA -- see _CFB_HFA_DEFAULT.)
     Object.entries(conferences).forEach(([conf,list])=>{(list||[]).forEach(t=>{
       teamConf[t.abbr]=conf;
-      if(t.venueCapacity!=null)venueCapacity[t.abbr]=t.venueCapacity;
-      if(t.venueName)venueName[t.abbr]=t.venueName;
-      if(t.venueIndoor!=null)venueIndoorByAbbr[t.abbr]=t.venueIndoor;
     });});
     const fpiByAbbr={};
     (power?.power?.fpi?.rows||[]).forEach(r=>{fpiByAbbr[r.abbr]=r.stats;});
@@ -8924,7 +8945,7 @@ function loadCFBData(){
     (power?.rankings||[]).forEach(r=>{rankByAbbr[r.abbr]=r;});
     const weeks=schedule?.weeks||{};
     _CFB_DATA={
-      conferences, teamConf, venueCapacity, venueName, venueIndoorByAbbr,
+      conferences, teamConf,
       fpi:fpiByAbbr, resume:resumeByAbbr, efficiency:efficiencyByAbbr,
       rankings:power?.rankings||[], rankByAbbr, rankingsPoll:power?.rankingsPoll||'AP',
       stats:stats?.teams||{},
@@ -8947,19 +8968,21 @@ function loadCFBData(){
 // for everyone and is honestly a no-op; it differentiates as real results
 // come in, which is disclosed in the reasoning text rather than presented
 // as if it already reflects a full season of form.
+const _CFB_ELO_HFA=65; // Elo points a home team gets in the rating update AND in cfbEns's Elo win probability (~65 Elo = a 59% home win rate at equal ratings; the 2026 FBS home win rate is 59.4%)
 function _cfbBuildElo(weeks){
-  const elo={},gamesPlayed={},records={},homeAway={};
+  const elo={},gamesPlayed={},records={};
   const rating=abbr=>elo[abbr]??(elo[abbr]=1500);
   const rec=abbr=>records[abbr]??(records[abbr]={w:0,l:0});
-  const ha=abbr=>homeAway[abbr]??(homeAway[abbr]={homeMarginSum:0,homeN:0,awayMarginSum:0,awayN:0});
   const games=[];
+  // FINAL games only (2026-12-01 audit): the schedule file carries 0-0 placeholders for games not yet played (and partial scores for games in progress); counting them was 59 phantom ties that moved Elo,
+  // games played and the win-loss records for 22 teams.
   Object.values(weeks||{}).forEach(list=>(list||[]).forEach(g=>{
-    if(g.homeScore!=null&&g.awayScore!=null&&g.date)games.push(g);
+    if(g.state==='post'&&g.homeScore!=null&&g.awayScore!=null&&isFinite(g.homeScore)&&isFinite(g.awayScore)&&g.date)games.push(g);
   }));
   games.sort((a,b)=>new Date(a.date)-new Date(b.date));
   games.forEach(g=>{
     const hR=rating(g.home),aR=rating(g.away);
-    const hfaElo=g.neutralSite?0:65; // ~65 Elo pts ≈ this model's HFA at K=20/MOV=1
+    const hfaElo=g.neutralSite?0:_CFB_ELO_HFA;
     const hExp=1/(1+Math.pow(10,(aR-(hR+hfaElo))/400));
     const margin=g.homeScore-g.awayScore;
     const hWon=margin>0?1:margin<0?0:.5;
@@ -8974,61 +8997,14 @@ function _cfbBuildElo(weeks){
     gamesPlayed[g.away]=(gamesPlayed[g.away]||0)+1;
     if(margin>0){rec(g.home).w++;rec(g.away).l++;}
     else if(margin<0){rec(g.away).w++;rec(g.home).l++;}
-    // Track each team's actual home-margin vs away-margin split (neutral
-    // site games don't count toward either side — they're not "home"
-    // for anyone). This is the real signal team-specific HFA is derived
-    // from: not every stadium provides the same edge, so a team that
-    // consistently blows opponents out at home but plays close on the
-    // road has a real, measurable home-field effect beyond the model's
-    // flat default — and a team with no real split shouldn't get one
-    // manufactured for it.
-    if(!g.neutralSite){
-      const hh=ha(g.home);hh.homeMarginSum+=margin;hh.homeN++;
-      const aa=ha(g.away);aa.awayMarginSum+=(-margin);aa.awayN++;
-    }
   });
-  return{ratings:elo,gamesPlayed,records,homeAway};
+  return{ratings:elo,gamesPlayed,records};
 }
 function cfbEloWP(eA,eB){return 1/(1+Math.pow(10,(eB-eA)/400));}
-// Team-specific home-field advantage: starts at the MODEL tab's
-// configured base HFA for every team (honest default, no data yet), then
-// nudges toward that specific team's own observed home-margin-minus-
-// away-margin split as real results accumulate -- capped so one wild
-// early-season blowout can't swing it to an implausible extreme, and
-// requiring games on BOTH sides (home and away) before nudging at all,
-// since a team with only home games played has no away baseline to
-// compare against yet.
-// FBS median capacity is roughly 50,000 seats — used only as the
-// centering point for the capacity nudge below, not claimed as a
-// precise league constant.
-const _CFB_MEDIAN_CAPACITY=50000;
-function _cfbTeamHFA(abbr){
-  const D=_CFB_DATA;
-  const base=_cfbHFA();
-  // Capacity-based prior: real, scraped stadium capacity (ESPN's venue
-  // data), not fabricated. A bigger stadium plausibly means a louder
-  // crowd and more road-team disruption, but seat count is a coarse
-  // proxy for that, not measured crowd noise or actual attendance (a
-  // 100k-capacity stadium that's half-empty isn't louder than a sold-out
-  // 40k one) -- so this stays a small, capped nudge on top of the base,
-  // available immediately (even preseason, unlike the observed-split
-  // signal below which needs real games played).
-  const cap=D?.venueCapacity?.[abbr];
-  const capAdj=cap!=null?Math.max(-1.5,Math.min(1.5,(cap-_CFB_MEDIAN_CAPACITY)/1000*0.02)):0;
-  const prior=base+capAdj;
-  const ha=D?.elo?.homeAway?.[abbr];
-  if(!ha||ha.homeN<1||ha.awayN<1)return+prior.toFixed(2);
-  const observedEdge=(ha.homeMarginSum/ha.homeN)-(ha.awayMarginSum/ha.awayN);
-  const clampedEdge=Math.max(-2,Math.min(9,observedEdge));
-  // Ramps from 0 (1 home + 1 away game, bare minimum sample) toward a cap
-  // of 70% weight on the team's own observed split by ~4 games each way
-  // -- never fully replaces the capacity-adjusted prior, since even a
-  // several-game sample is noisy relative to a season-long true talent
-  // gap. Once real results exist, they take priority over the capacity
-  // proxy, which is exactly backwards from guessing off seat count alone.
-  const ramp=Math.min(.7,Math.min(ha.homeN,ha.awayN)/4*.7);
-  return+(prior*(1-ramp)+clampedEdge*ramp).toFixed(2);
-}
+// Home-field advantage (2026-12-01 audit): ONE flat league figure, _cfbHFA() -- see _CFB_HFA_DEFAULT below for the evidence.  The per-team figure this function used to compute (the MODEL tab base nudged by stadium
+// capacity and then by each team's own home-minus-away margin split) is gone: the capacity prior never fired (no venue data for any team), and the observed split was a margin DIFFERENCE (= 2 x HFA) blended in as if it
+// were HFA, inflated by FCS blowouts at home (league mean "edge" +14.5 against +5.1 +-0.7 in FBS-v-FBS games) -- 99 of 138 teams sat on the +6.96 clamp.  Kept as a function (abbr ignored) so every caller still goes through one entry point.
+function _cfbTeamHFA(abbr){return _cfbHFA();}
 // Beta-binomial posterior on this season's actual W-L record, same family
 // as MLB's getBayes/NBA's nbaGetBayes — Beta(1,1) uniform prior so a
 // winless/lossless team (preseason, 0 games) sits exactly at .5 rather
@@ -9045,19 +9021,24 @@ loadCFBData();
 // allowed-points figure isn't available yet (e.g. a team with no 2025
 // data). ~52 matches real FBS-wide scoring averages.
 const _CFB_LG_TOTAL=52;
-const _CFB_HFA_DEFAULT=2.2; // typical college home-field edge, in points — default/fallback
+// The league home-field edge in points of FINAL margin (added after the blend, so it is the real applied figure -- before 2026-12-01 it was added to the FPI half only and then scaled by the 55% / 97% / 85% blend
+// weights, so the "base 2.2" shown here was an applied ~1.1 on top of the per-team figures that averaged 6.0).  3.5 is the as-of fit: on the 750 finished FBS-v-FBS home games of 2026, with the FPI snapshot that existed
+// before each kickoff (git history of docs/cfb_power.json), actual margin = 0.97 x FPI-gap + 3.47 (se 0.57) at home; flat 3.5 gives the lowest as-of RMSE of the flat values tried (3.0 / 3.5 / 4.0: 15.41 / 15.41 / 15.42).
+const _CFB_HFA_DEFAULT=3.5;
 // User-adjustable via the MODEL tab's HOME FIELD ADV slider (a point
 // value, not a percentage weight like MC/BAY/ELO — home-field advantage
 // is a margin adjustment, not a blend-share). Persisted the same way as
-// CFB_ENS. _cfbHFA() is the live getter every margin calc should call
+// CFB_ENS (key cfb_hfa_v2: the old cfb_hfa key held values chosen against the retired per-team scheme).
+// _cfbHFA() is the live getter every margin calc should call
 // instead of reading a bare constant, so an in-session slider change
 // takes effect on the next render without a page reload.
-window.CFB_HFA_PTS=window.CFB_HFA_PTS??(typeof S!=='undefined'?S.g('cfb_hfa'):null)??_CFB_HFA_DEFAULT;
+window.CFB_HFA_PTS=window.CFB_HFA_PTS??(typeof S!=='undefined'?S.g('cfb_hfa_v2'):null)??_CFB_HFA_DEFAULT;
 function _cfbHFA(){return window.CFB_HFA_PTS;}
 // LIGHT MARKET ANCHOR ON THE CFB TOTAL (owner 2026-10-29): with a posted total, the model keeps CFB_MKT_ANCHOR.total.keep (70%) of its disagreement with it and gives up 30% -- the projection, the over/under probability and
 // the projected scores all use the anchored mean.  NFL anchors far harder (it keeps at most 10%, scaled by games played, NFL_MKT_ANCHOR); CFB is light on purpose: the corrected two-sided total is unbiased (+0.6 on 448
 // finished games) but its error is 13.9 points, and finished CFB games do not keep their posted totals, so the weight cannot be fitted yet.  Revisit once logged lines exist.  No posted total -> no anchor (the card then has nothing to grade against).
 const CFB_MKT_ANCHOR={on:true,total:{keep:.70}};
+const CFB_BOX_WEIGHT=0,CFB_HIST_WEIGHT=0.15,CFB_HIST_FADE_GAMES=8,_CFB_PACE_GAMES=10; // share of the margin blend on the box-score estimate; last-season history weight and the games over which it fades to 0; game pace season totals are scaled to
 const _CFB_SIGMA_MARGIN=16.5,_CFB_SIGMA_TOTAL=14.0; // CFB's real game-to-game variance is high (total sigma 13 -> 14 with the two-sided total, 2026-10-29: its error on the 448 finished games is 13.9 in-sample, a little more out of it)
 function _boxMullerZ(){
   const u1=Math.random()||1e-10,u2=Math.random();
@@ -9070,6 +9051,7 @@ function _boxMullerZ(){
 // uses both teams' own points-allowed (proxy for what a similarly-rated
 // opponent tends to score against them), which is independent of FPI on
 // purpose — it's a real, separate signal from actual defensive output.
+// `n` is IGNORED (the engine is exact, nothing is sampled; it is zeroed and echoed back as n:0).  Kept in the signature so every existing caller and test that passes a sample count keeps working.
 function cfbMC(hA,awA,n,ouLine,g){
   const D=_CFB_DATA;if(!D)return null;
   const fpiH=parseFloat(D.fpi[hA]?.fpi),fpiA=parseFloat(D.fpi[awA]?.fpi);
@@ -9106,15 +9088,10 @@ function cfbMC(hA,awA,n,ouLine,g){
   const hOff=D.stats[hA]?.offense||{},aOff=D.stats[awA]?.offense||{};
   const hDefAllowed=D.stats[hA]?.defenseAllowed||{},aDefAllowed=D.stats[awA]?.defenseAllowed||{};
 
-  // ARCHITECTURE (per explicit direction: FPI should carry real weight but
-  // not dominate outright): the margin is now a weighted BLEND of two
-  // independent estimates -- FPI (ESPN's opponent-adjusted composite) at
-  // 55%, and a from-scratch "box score margin" built directly from real
-  // season stats at 45% -- rather than the old "FPI + small capped
-  // nudges" shape. Special teams and 2025 history are each blended in on
-  // top at their own fixed weights (3% and 15% respectively); ranking
-  // stays a small flat nudge. When there's no FPI, market margin fills
-  // the same 55% slot instead.
+  // ARCHITECTURE: the margin is a weighted BLEND of two estimates -- FPI (ESPN's opponent-adjusted composite) and a from-scratch "box score margin" built directly from real season stats at CFB_BOX_WEIGHT.
+  // That weight started at 45% (per explicit direction that FPI should not dominate outright); the 2026-12-01 as-of backtest (see the fit note further down) found the box score margin adds noise to FPI
+  // at any weight, so it is now 0 and the margin is the FPI gap.  Special teams (3%) and 2025 history (15%, fading to 0 over the first 8 games) are blended in on top; ranking stays a small flat nudge.
+  // When there's no FPI, the market margin (home-field removed) fills the FPI slot instead.
   //
   // Box score margin covers every category below -- passing, rushing,
   // receiving, miscellaneous, scoring, defense passing, defense rushing.
@@ -9128,29 +9105,36 @@ function cfbMC(hA,awA,n,ouLine,g){
   // completions, two category labels) -- only yards/reception (a
   // genuinely distinct explosiveness signal) is unique to receiving.
   const hDefAllowedYds=_n(hDefAllowed.yardsPerGame),aDefAllowedYds=_n(aDefAllowed.yardsPerGame);
+  // SEASON TOTALS vs PER-GAME (2026-12-01 audit): ESPN reports yardage as per-game figures but touchdowns, interceptions, first downs, possession seconds, turnover differential, kicking points and punts inside
+  // the 20 as SEASON TOTALS, so the old sums grew about 12x from week 1 to week 12 (and a team with a bye or an extra game looked better).  Every season total below goes through _pace(): scaled to a
+  // _CFB_PACE_GAMES-game pace by that team's own games played (rushing yards / rushing yards per game).  Same coefficients as before, so a 10-game team reads exactly as it used to.
+  const _gpOf=o=>{const a=_n(o.rushingYards),b=_n(o.rushingYardsPerGame);if(a!=null&&b>0)return Math.round(a/b);const c=_n(o.passingYards),d=_n(o.passingYardsPerGame);return(c!=null&&d>0)?Math.round(c/d):null;};
+  const hGp=_gpOf(hOff),aGp=_gpOf(aOff);
+  const _pace=(v,gp)=>{const x=_n(v);return(x!=null&&gp>0)?x*_CFB_PACE_GAMES/gp:null;};
+  const _tot=(ho,ao,k)=>{const a=_pace(ho[k],hGp),b=_pace(ao[k],aGp);return(a!=null&&b!=null)?a-b:null;}; // home minus away, season-total stat on a common game pace
 
   let passingMargin=0;
   if(_n(hOff.completionPct)!=null&&_n(aOff.completionPct)!=null)passingMargin+=(_n(hOff.completionPct)-_n(aOff.completionPct))*0.08;
   if(_n(hOff.passingYardsPerGame)!=null&&_n(aOff.passingYardsPerGame)!=null)passingMargin+=(_n(hOff.passingYardsPerGame)-_n(aOff.passingYardsPerGame))/16;
-  if(_n(hOff.passingTouchdowns)!=null&&_n(aOff.passingTouchdowns)!=null)passingMargin+=(_n(hOff.passingTouchdowns)-_n(aOff.passingTouchdowns))*0.3;
-  if(_n(hOff.interceptions)!=null&&_n(aOff.interceptions)!=null)passingMargin+=(_n(aOff.interceptions)-_n(hOff.interceptions))*0.3; // fewer INTs = advantage
+  if(_tot(hOff,aOff,'passingTouchdowns')!=null)passingMargin+=_tot(hOff,aOff,'passingTouchdowns')*0.3;
+  if(_tot(hOff,aOff,'interceptions')!=null)passingMargin+=-_tot(hOff,aOff,'interceptions')*0.3; // fewer INTs = advantage
   if(_n(hOff.QBRating)!=null&&_n(aOff.QBRating)!=null)passingMargin+=(_n(hOff.QBRating)-_n(aOff.QBRating))*0.02;
 
   let rushingMargin=0;
   if(_n(hOff.rushingYardsPerGame)!=null&&_n(aOff.rushingYardsPerGame)!=null)rushingMargin+=(_n(hOff.rushingYardsPerGame)-_n(aOff.rushingYardsPerGame))/16;
   if(_n(hOff.yardsPerRushAttempt)!=null&&_n(aOff.yardsPerRushAttempt)!=null)rushingMargin+=(_n(hOff.yardsPerRushAttempt)-_n(aOff.yardsPerRushAttempt))*0.5;
-  if(_n(hOff.rushingTouchdowns)!=null&&_n(aOff.rushingTouchdowns)!=null)rushingMargin+=(_n(hOff.rushingTouchdowns)-_n(aOff.rushingTouchdowns))*0.3;
-  if(_n(hOff.rushingFirstDowns)!=null&&_n(aOff.rushingFirstDowns)!=null)rushingMargin+=(_n(hOff.rushingFirstDowns)-_n(aOff.rushingFirstDowns))*0.05;
+  if(_tot(hOff,aOff,'rushingTouchdowns')!=null)rushingMargin+=_tot(hOff,aOff,'rushingTouchdowns')*0.3;
+  if(_tot(hOff,aOff,'rushingFirstDowns')!=null)rushingMargin+=_tot(hOff,aOff,'rushingFirstDowns')*0.05;
 
   let receivingMargin=0;
   if(_n(hOff.yardsPerReception)!=null&&_n(aOff.yardsPerReception)!=null)receivingMargin+=(_n(hOff.yardsPerReception)-_n(aOff.yardsPerReception))*0.15;
 
   let miscMargin=0;
-  if(_n(hOff.firstDowns)!=null&&_n(aOff.firstDowns)!=null)miscMargin+=(_n(hOff.firstDowns)-_n(aOff.firstDowns))*0.05;
+  if(_tot(hOff,aOff,'firstDowns')!=null)miscMargin+=_tot(hOff,aOff,'firstDowns')*0.05;
   if(_n(hOff.thirdDownConvPct)!=null&&_n(aOff.thirdDownConvPct)!=null)miscMargin+=(_n(hOff.thirdDownConvPct)-_n(aOff.thirdDownConvPct))*0.06;
   if(_n(hOff.fourthDownConvPct)!=null&&_n(aOff.fourthDownConvPct)!=null)miscMargin+=(_n(hOff.fourthDownConvPct)-_n(aOff.fourthDownConvPct))*0.02;
-  if(_n(hOff.possessionTimeSeconds)!=null&&_n(aOff.possessionTimeSeconds)!=null)miscMargin+=((_n(hOff.possessionTimeSeconds)-_n(aOff.possessionTimeSeconds))/60)*0.05;
-  if(_n(hOff.turnOverDifferential)!=null&&_n(aOff.turnOverDifferential)!=null)miscMargin+=(_n(hOff.turnOverDifferential)-_n(aOff.turnOverDifferential))*0.15;
+  if(_tot(hOff,aOff,'possessionTimeSeconds')!=null)miscMargin+=(_tot(hOff,aOff,'possessionTimeSeconds')/60)*0.05;
+  if(_tot(hOff,aOff,'turnOverDifferential')!=null)miscMargin+=_tot(hOff,aOff,'turnOverDifferential')*0.15;
 
   // Scoring + defense points-allowed together form a real points-for-
   // minus-points-against margin, same shape as hist2025Margin below, just
@@ -9166,18 +9150,15 @@ function cfbMC(hA,awA,n,ouLine,g){
   let defPassMargin=0;
   if(hDefAllowedYds!=null&&aDefAllowedYds!=null)defPassMargin+=-(hDefAllowedYds-aDefAllowedYds)/16;
   if(_n(hDefAllowed.passingYardsPerGame)!=null&&_n(aDefAllowed.passingYardsPerGame)!=null)defPassMargin+=-(_n(hDefAllowed.passingYardsPerGame)-_n(aDefAllowed.passingYardsPerGame))/20;
-  if(_n(hDefAllowed.passingTouchdowns)!=null&&_n(aDefAllowed.passingTouchdowns)!=null)defPassMargin+=-(_n(hDefAllowed.passingTouchdowns)-_n(aDefAllowed.passingTouchdowns))*0.2;
+  if(_tot(hDefAllowed,aDefAllowed,'passingTouchdowns')!=null)defPassMargin+=-_tot(hDefAllowed,aDefAllowed,'passingTouchdowns')*0.2;
 
   let defRushMargin=0;
   if(_n(hDefAllowed.rushingYardsPerGame)!=null&&_n(aDefAllowed.rushingYardsPerGame)!=null)defRushMargin+=-(_n(hDefAllowed.rushingYardsPerGame)-_n(aDefAllowed.rushingYardsPerGame))/20;
   if(_n(hDefAllowed.yardsPerRushAttempt)!=null&&_n(aDefAllowed.yardsPerRushAttempt)!=null)defRushMargin+=-(_n(hDefAllowed.yardsPerRushAttempt)-_n(aDefAllowed.yardsPerRushAttempt))*0.4;
-  if(_n(hDefAllowed.rushingTouchdowns)!=null&&_n(aDefAllowed.rushingTouchdowns)!=null)defRushMargin+=-(_n(hDefAllowed.rushingTouchdowns)-_n(aDefAllowed.rushingTouchdowns))*0.2;
+  if(_tot(hDefAllowed,aDefAllowed,'rushingTouchdowns')!=null)defRushMargin+=-_tot(hDefAllowed,aDefAllowed,'rushingTouchdowns')*0.2;
 
-  // Sanity-bounded to a realistic FPI-like range (+/-30) so the 45%
-  // weight below is meaningful rather than either side accidentally
-  // dwarfing the other numerically -- this is a real margin estimate now,
-  // not a small nudge, so it needs its own realistic ceiling the way FPI
-  // itself naturally has one.
+  // Sanity-bounded to a realistic FPI-like range (+/-30), so a blown-out box score margin cannot dwarf
+  // the FPI half whatever weight CFB_BOX_WEIGHT carries (still sits on the clamp for ~39% of games, one more reason it carries no weight).
   const boxScoreMarginRaw=passingMargin+rushingMargin+receivingMargin+miscMargin+scoringMargin+defPassMargin+defRushMargin;
   const hasBoxScore=(hPtsFor!=null&&aPtsFor!=null); // scoring is the one component every real game has; treat as the completeness gate
   const boxScoreMargin=hasBoxScore?Math.max(-30,Math.min(30,boxScoreMarginRaw)):null;
@@ -9197,10 +9178,8 @@ function cfbMC(hA,awA,n,ouLine,g){
   if(hPunt!=null&&aPunt!=null){stMarginRaw+=(hPunt-aPunt)*0.06;hasST=true;}
   const hXP=_n(hST.extraPointPct),aXP=_n(aST.extraPointPct);
   if(hXP!=null&&aXP!=null)stMarginRaw+=(hXP-aXP)*0.02;
-  const hKP=_n(hST.totalKickingPoints),aKP=_n(aST.totalKickingPoints);
-  if(hKP!=null&&aKP!=null)stMarginRaw+=(hKP-aKP)*0.016;
-  const hP20=_n(hST.puntsInside20),aP20=_n(aST.puntsInside20);
-  if(hP20!=null&&aP20!=null)stMarginRaw+=(hP20-aP20)*0.08;
+  if(_tot(hST,aST,'totalKickingPoints')!=null)stMarginRaw+=_tot(hST,aST,'totalKickingPoints')*0.016;
+  if(_tot(hST,aST,'puntsInside20')!=null)stMarginRaw+=_tot(hST,aST,'puntsInside20')*0.08;
   const stMargin=hasST?Math.max(-10,Math.min(10,stMarginRaw)):null; // loosely bounded, not tightly capped -- the 3% blend weight is what keeps this small, not a point cap
 
   // Top 25 ranking (College Football Playoff committee rankings since 2026-11-21, AP Poll only until the committee's first release / in the offseason -- D.rankingsPoll
@@ -9244,22 +9223,23 @@ function cfbMC(hA,awA,n,ouLine,g){
     }
   }
 
-  // FPI is explicitly "vs an average opponent on a neutral field" (ESPN's
-  // own definition), so home-field still needs to be added on top of an
-  // FPI-based margin. A market spread, by contrast, is a sportsbook's
-  // final number and already has HFA priced into it — adding it again on
-  // top would double-count it. Neutral-site games get no HFA either way.
+  // FPI is explicitly "vs an average opponent on a neutral field" (ESPN's own definition), so home-field is added ONCE, to the finished blend, as the real league figure (_cfbHFA(); neutral site: 0).  A market spread,
+  // by contrast, is a sportsbook's final number and already has HFA priced into it: it is converted to its neutral-field equivalent (market - HFA) so it fills the FPI slot of the blend, and the same single HFA goes
+  // back on at the end -- the posted margin is therefore never given home-field twice (2026-12-01 audit: it used to be marketMargin + HFA).  The blend's box-score half and the history half are neutral-field figures too.
   const hfaApplied=g?.neutralSite?0:_cfbTeamHFA(hA);
-  // Primary quality estimate (FPI or market) at 55%, box score margin at
-  // 45% -- falls back to the primary estimate alone only when box score
-  // data isn't available for this matchup (e.g. an FCS opponent with no
-  // stats pipeline coverage), same "never block the card" philosophy as
-  // the FPI/market fallback above.
-  const primaryMargin=hasFpi?((fpiH-fpiA)+hfaApplied):(marketMargin+hfaApplied);
-  const coreMargin=(boxScoreMargin!=null)?(primaryMargin*0.55+boxScoreMargin*0.45):primaryMargin;
-  const mainMargin=coreMargin+rankAdjPts;
-  const currentMargin=(stMargin!=null)?(mainMargin*0.97+stMargin*0.03):mainMargin;
-  const margin0=hist2025Margin!=null?(currentMargin*0.85+hist2025Margin*0.15):currentMargin;
+  const primaryNeutral=hasFpi?(fpiH-fpiA):(marketMargin-hfaApplied);
+  const primaryMargin=primaryNeutral+hfaApplied; // FPI + HFA, or the posted margin as posted
+  // Quality estimate (FPI or market) with the box score margin at CFB_BOX_WEIGHT (0%; was 45%: 15% in the tested range cost +0.28 RMSE (95% CI 0.11-0.43), 5% cost +0.06) -- falls back to the primary estimate alone only when box score data isn't available for this matchup (e.g. an FCS
+  // opponent with no stats pipeline coverage), same "never block the card" philosophy as the FPI/market fallback above.  2026-12-01 as-of fit, 759 finished FBS-v-FBS games scored with the FPI / stats snapshot that
+  // existed before each kickoff: FPI gap coefficient 0.97 (se 0.04), box score margin -0.04 (se 0.04), 2025 history 0.00 (se 0.05) -- FPI carries all of the signal.
+  const coreNeutral=(boxScoreMargin!=null)?(primaryNeutral*(1-CFB_BOX_WEIGHT)+boxScoreMargin*CFB_BOX_WEIGHT):primaryNeutral;
+  const coreMargin=coreNeutral+hfaApplied;
+  const mainNeutral=coreNeutral+rankAdjPts;
+  const currentNeutral=(stMargin!=null)?(mainNeutral*0.97+stMargin*0.03):mainNeutral;
+  // Last season's margin is a pre-season prior: full weight (CFB_HIST_WEIGHT) with no games played, fading to zero over CFB_HIST_FADE_GAMES games of the LESSER team (by then this season's FPI and results say it all).
+  const _gpMin=Math.min(D.elo?.gamesPlayed?.[hA]||0,D.elo?.gamesPlayed?.[awA]||0);
+  const histW=hist2025Margin!=null?CFB_HIST_WEIGHT*Math.max(0,1-_gpMin/CFB_HIST_FADE_GAMES):0;
+  const margin0=(histW>0?(currentNeutral*(1-histW)+hist2025Margin*histW):currentNeutral)+hfaApplied;
   const hAllowed=_n(hDefAllowed.totalPointsPerGame);
   const aAllowed=_n(aDefAllowed.totalPointsPerGame);
   // FCS opponents have no defenseAllowed entry (FBS-only stats pipeline) —
@@ -9300,7 +9280,7 @@ function cfbMC(hA,awA,n,ouLine,g){
     n,exact:true,dist:'normal', // n = 0: no sampling any more; exact/dist label the model for the UI
     baseTotal:+baseTotal.toFixed(2),anchor:{totalA:+totalA.toFixed(2),keep:CFB_MKT_ANCHOR.total.keep,total:anchoredT}, // the raw model total and the anchored one the projection / probabilities use
     wx,wxImpact,hasFpi,marketMargin,
-    rankAdjPts,hist2025Margin,boxScoreMargin,stMargin,primaryMargin,coreMargin,
+    rankAdjPts,hist2025Margin,histW,boxScoreMargin,stMargin,primaryMargin,coreMargin,hfa:hfaApplied,
     passingMargin,rushingMargin,receivingMargin,miscMargin,scoringMargin,defPassMargin,defRushMargin, // exposed for debugging/transparency, same convention as the other adjustment terms above
   };
 }
@@ -9325,9 +9305,10 @@ function cfbEns(hA,awA,ouLine,g){
   const D=_CFB_DATA;
   const eloR=D?.elo?.ratings||{},gp=D?.elo?.gamesPlayed||{};
   const hElo=eloR[hA]??1500,aElo=eloR[awA]??1500;
-  const eloP=cfbEloWP(hElo,aElo);
+  const neutral=!!(g&&g.neutralSite); // neutral site: no home-field edge anywhere in the blend (2026-12-01 audit: Elo had none even at home; the Bayesian nudge was applied at neutral sites too)
+  const eloP=cfbEloWP(hElo+(neutral?0:_CFB_ELO_HFA),aElo); // the same home edge the Elo builder uses when it updates ratings
   const hBay=_cfbBayes(hA),aBay=_cfbBayes(awA);
-  const bayP=Math.min(.92,Math.max(.08,hBay.m/(hBay.m+aBay.m)+.02)); // +2pp home-field nudge, same shape as MLB's getBayes hfa bump
+  const bayP=Math.min(.92,Math.max(.08,hBay.m/(hBay.m+aBay.m)+(neutral?0:.02))); // +2pp home-field nudge, same shape as MLB's getBayes hfa bump
   const W=window.CFB_ENS||{mc:.70,bay:.18,elo:.12};
   // Elo's configured weight still ramps in with how many real games have
   // actually fed it -- 0 games played means Elo sits flat at 1500 for
@@ -9749,12 +9730,6 @@ function _cfbAnalysisFacts(g,mc,ens){
 
   facts.neutralSite=!!g.neutralSite;
   facts.hfa=_cfbTeamHFA(h);
-  facts.hfaBase=_cfbHFA();
-  facts.hfaIsTeamSpecific=facts.hfa!==facts.hfaBase;
-  facts.hfaCapacity=D.venueCapacity?.[h]??null;
-  facts.hfaVenueName=D.venueName?.[h]??null;
-  const _hHa=D.elo?.homeAway?.[h];
-  facts.hfaHasObservedSplit=!!(_hHa&&_hHa.homeN>=1&&_hHa.awayN>=1);
 
   const _eloR=D.elo?.ratings||{},_eloGp=D.elo?.gamesPlayed||{};
   facts.hElo=Math.round(_eloR[h]??1500);facts.aElo=Math.round(_eloR[a]??1500);
@@ -9817,13 +9792,7 @@ function _cfbPickReasoning(g,mc,f,focus){
     if(f.neutralSite){
       sents.push(`Neutral site (${g.venue||'no home team'}) — no home-field adjustment applied, so this is closer to a pure power-rating matchup than a typical campus game.`);
     }else{
-      if(f.hfaHasObservedSplit){
-        sents.push(`${h} is home — this model uses a team-specific ${f.hfa}-point home-field edge here (vs the ${f.hfaBase}-pt default), derived from ${h}'s own actual home-vs-away scoring margin split this season, not a flat league-wide assumption.`);
-      }else if(f.hfaIsTeamSpecific&&f.hfaCapacity!=null){
-        sents.push(`${h} is home — no home-vs-away results yet to derive a real split, so this uses a capacity-adjusted ${f.hfa}-point edge (vs the ${f.hfaBase}-pt default) based on ${f.hfaVenueName||"its stadium"}'s real ${f.hfaCapacity.toLocaleString()}-seat capacity. A bigger venue is a coarse proxy for crowd impact, not measured noise or actual attendance, so this stays a small nudge — it'll be replaced by ${h}'s own observed split once real home/away results exist.`);
-      }else{
-        sents.push(`${h} is home, so the model applies its ${f.hfa}-point default home-field adjustment — no stadium capacity data or home/away split available yet for ${h}, so this stays the flat default rather than guessing.`);
-      }
+      sents.push(`${h} is home, so the model adds its flat ${f.hfa}-point home-field edge (one league-wide figure fitted on this season's FBS-v-FBS results, not a per-stadium number).`);
     }
     if(f.hSosRank!=null&&f.aSosRank!=null){
       sents.push(`Strength of schedule: ${h} ranks #${f.hSosRank} nationally, ${a} #${f.aSosRank} — ${Math.abs(f.hSosRank-f.aSosRank)<=15?'comparable schedule difficulty so far':(f.hSosRank<f.aSosRank?h+' has faced the tougher slate':a+' has faced the tougher slate')}.`);
@@ -9874,7 +9843,7 @@ function _cfbPickReasoning(g,mc,f,focus){
       sents.push(`No forecast loaded yet for this matchup's venue (either too far out for a 16-day forecast window, or the game's location hasn't resolved) — total is weather-neutral for now.`);
     }
     if(mc.anchor&&mc.anchor.total&&Math.abs(mc.baseTotal-mc.ouLine)>=0.5)sents.push(`Light market anchor: the raw model total was ${mc.baseTotal} against the posted ${mc.ouLine}; ${Math.round(mc.anchor.keep*100)}% of that gap is kept.`);
-    sents.push(`The model projects ${mc.avgTotal} combined points (an exact normal distribution, not a simulation), built from each team's points scored against the other's points allowed plus the capped yardage/turnover/weather adjustments above — independent of the FPI-based margin used for the moneyline/spread side.`);
+    sents.push(`The model projects ${mc.avgTotal} combined points (an exact normal distribution, not a simulation), built from each team's points scored against the other's points allowed plus the real weather adjustment above — independent of the FPI-based margin used for the moneyline/spread side.`);
   }
 
   return sents.filter(Boolean).join(' ');
@@ -9945,7 +9914,7 @@ function _cfbRadarAxisValues(abbr,f,side){
     stScore,
     clamp(toDiff,-12,12),
     sosRank!=null?100-clamp(sosRank,1,134):50,
-    clamp(_cfbTeamHFA(abbr),0,7),   // the model's team home-field points run up to ~7 (most large-stadium teams sit at the cap)
+    clamp(_cfbTeamHFA(abbr),0,7),   // the flat league home-field figure (same for every team since 2026-12-01, as the NFL radar's axis already is)
   ];
 }
 // Finer-grained breakdown than the combined matchup radar's single
@@ -10351,14 +10320,14 @@ function renderCFBModelWeights(){
 function applyCFBHFA(){
   const v=parseFloat(document.getElementById('cfb-w-hfa')?.value);
   window.CFB_HFA_PTS=isNaN(v)?_CFB_HFA_DEFAULT:v;
-  if(typeof S!=='undefined')S.s('cfb_hfa',window.CFB_HFA_PTS);
+  if(typeof S!=='undefined')S.s('cfb_hfa_v2',window.CFB_HFA_PTS);
   toast('// CFB HFA APPLIED');
   renderCFBModelHFA();
   if(window._cfbActiveTab==='games')renderCFBGames();
 }
 function renderCFBModelHFA(){
   const el=document.getElementById('cfb-model-hfa');if(!el)return;
-  el.innerHTML=`<div style="font-family:var(--mono);font-size:15px;color:var(--t3);margin-top:8px">ACTIVE BASE HFA — ${_cfbHFA()} pts (per-team figure shown on each game card's SPREAD reasoning may differ — nudged by real stadium capacity and, once games are played, that team's own observed home-vs-away split)</div>`;
+  el.innerHTML=`<div style="font-family:var(--mono);font-size:15px;color:var(--t3);margin-top:8px">ACTIVE HFA — ${_cfbHFA()} pts for every home team (default ${_CFB_HFA_DEFAULT}); neutral-site games get 0</div>`;
 }
 function renderCFBModel(){
   const el=document.getElementById('cfb-model-content');if(!el)return;
@@ -10401,9 +10370,9 @@ function renderCFBConfig(){
   <div style="font-family:var(--mono);font-size:14px;color:var(--t3);line-height:1.8">
     Refresh cadence: rankings/FPI weekly (Mon/Tue/Wed) · team stats Sunday evening + Monday morning · schedule/lines daily.<br><br>
     Win probability: MC/Bayesian/Elo blend, currently weighted MC ${Math.round(W.mc*100)}% / BAY ${Math.round(W.bay*100)}% / ELO ${Math.round(W.elo*100)}% (adjustable on the MODEL tab). Elo's actual weight ramps in with real games played per matchup rather than applying the full slider value before there's any signal.<br><br>
-    MC sim margin: FPI-driven (ESPN's expected-margin-vs-average-opponent-on-a-neutral-field rating) plus capped matchup-specific yardage, turnover, and real per-venue weather adjustments. When a team has no FPI (an FCS "buy game" opponent), the model falls back to the market's own spread instead of guessing.<br><br>
-    Home-field advantage is team-specific, not one flat number for every stadium: base ${_cfbHFA()} pts (MODEL tab), nudged by that team's real scraped stadium capacity (bigger venue = small capped bump, a coarse crowd-impact proxy, not measured noise), and once real games are played, replaced by that team's own observed home-vs-away scoring margin split.<br><br>
-    Totals: each team's own points-allowed average, independent of the FPI-based margin, then adjusted for the real forecast at the actual game venue (wind, rain, snow, cold — snow capped at -6.5 pts, the largest single weather effect modeled).<br><br>
+    MC sim margin: ESPN's FPI gap (expected margin vs an average opponent on a neutral field) is the margin. Added on top: a small Top-25 ranking nudge (up to +-5), special teams at 3%, last season's points margin as a pre-season prior (15% with no games played, fading to 0 over the first ${CFB_HIST_FADE_GAMES} games), and the flat home-field figure. A box-score margin built from season stats is computed but carries ${Math.round(CFB_BOX_WEIGHT*100)}% weight (as-of backtest: it added noise). When a team has no FPI (an FCS "buy game" opponent), the model starts from the market's own spread (home-field removed, then added back once) instead of guessing.<br><br>
+    Home-field advantage is one flat league figure, ${_cfbHFA()} pts (MODEL tab) for every home team, 0 at neutral sites. Per-team figures were retired on 2026-12-01: there was no stadium data behind them and the observed home/away split was inflated by FCS blowouts.<br><br>
+    Totals: each team's scoring against the other's defense, (own points for + opponent points allowed) averaged both ways, independent of the FPI-based margin, then adjusted for the real forecast at the actual game venue (wind, rain, snow, cold — snow capped at -6.5 pts, the largest single weather effect modeled) and lightly anchored to the posted total (70% model).<br><br>
     Model-recommended spread/O-U lines (shown on each game card) are the sim's own numbers, forced to a half-point — they intentionally may differ from the market line, since books sometimes shade a posted number for liability/juice reasons rather than pure model agreement.
   </div>`;
 }
@@ -10835,7 +10804,7 @@ function _nflHFA(){return window.NFL_HFA_PTS;}
 // O/U sigma (13.0, scripts/auto_lock_settle.py), so every O/U probability the card printed was too confident. 13.0 = that same empirical figure. Margin sigma 13.5 is inside its interval: unchanged.
 const _NFL_SIGMA_MARGIN=13.5,_NFL_SIGMA_TOTAL=13.0;
 // ── NFL MARKET ANCHOR (2026-10-11, NFL ENGINE AUDIT; Python mirror + backtest: scripts/nfl_engine.py, scripts/backtest_nfl_engine.py, parity: scripts/test_nfl_engine_anchor.py) ──────────────
-// The model margin is each team's season point differential per game (raw, no shrinkage) + HFA + capped yardage/turnover/injury terms; the model total is the mean of the two teams' average game totals.
+// The model margin is each team's season point differential per game (raw, no shrinkage) + HFA + a capped takeaway term and the injury terms (a yards term was deleted 2026-12-01); the model total is the mean of the two teams' average game totals.
 // Against the 49 completed games that had a rating (weeks 2-5, as-of point differentials, closing spread/total from the committed schedule snapshots):
 //   * the model's margin disagreed with the posted spread by sd 15.6 pts (week 2: 22.8, week 4: 7.9) and its error vs the final margin was sd 20.7 against the market's 11.9;
 //   * regression of (final margin - spread) on (model margin - spread): slope -0.10, bootstrap 95% CI [-0.31, +0.11] -- the disagreement carries no usable information beyond the line;
@@ -10859,8 +10828,8 @@ function _nflAnchorW(kind,nGames){
 window.NFL_ENS=window.NFL_ENS||(typeof S!=='undefined'?S.g('nfl_ens'):null)||{mc:.75,bay:.25};
 // NFL margin driver: each team's own point-differential-per-game (a real,
 // honest power-rating proxy -- not FPI, but not a guess either), plus
-// capped matchup-specific yardage/turnover adjustments (same technique
-// CFB's cfbMC uses), plus a real per-venue weather adjustment via CFB's
+// a capped takeaway adjustment (the old capped yardage term was deleted
+// 2026-12-01), plus a real per-venue weather adjustment via CFB's
 // shared weather functions. Falls back to the market spread when a
 // team has no standings entry yet (very early season / bye-week gaps),
 // same "never block the card, use real market data instead" principle
@@ -10916,6 +10885,7 @@ function _nflInjNote(mc,g){
       :`Injury note: ${parts} -- margin NOT adjusted (this projection is anchored to the market spread, which already prices it); total ${a.total.toFixed(1)}. `;
   }catch(e){return'';}
 }
+// `n` is IGNORED (exact engine, nothing is sampled); kept in the signature for existing callers (scripts/test_injury_wiring.py extracts this declaration verbatim).
 function nflMC(hA,awA,n,ouLine,g){
   const D=_NFL_DATA;if(!D)return null;
   const hS=D.standings[hA],aS=D.standings[awA];
@@ -10929,15 +10899,9 @@ function nflMC(hA,awA,n,ouLine,g){
   if(!hasDiff&&marketMargin==null)return null;
   const hOff=D.stats[hA]?.offense||{},aOff=D.stats[awA]?.offense||{};
   const hDefAllowed=D.stats[hA]?.defenseAllowed||{},aDefAllowed=D.stats[awA]?.defenseAllowed||{};
-  let yardsAdjPts=0;
-  const hOffYds=(_n(hOff.netPassingYardsPerGame)??0)+(_n(hOff.rushingYardsPerGame)??0);
-  const aDefYdsAllowed=(_n(aDefAllowed.yardsPerGame)??0);
-  const aOffYds=(_n(aOff.netPassingYardsPerGame)??0)+(_n(aOff.rushingYardsPerGame)??0);
-  const hDefYdsAllowed=(_n(hDefAllowed.yardsPerGame)??0);
-  if(hOffYds&&aDefYdsAllowed&&aOffYds&&hDefYdsAllowed){
-    const hEdgeYds=hOffYds-aDefYdsAllowed,aEdgeYds=aOffYds-hDefYdsAllowed;
-    yardsAdjPts=Math.max(-3,Math.min(3,(hEdgeYds-aEdgeYds)/16));
-  }
+  // (A yards-per-game "edge" term of (home offense - away defence allowed - away offense + home defence allowed) / 16, capped +-3, used to sit here.  2026-12-01 audit: it carried the wrong sign on the defence half --
+  // (hOff - aOff + hDef - aDef) rewards the team whose defence allows MORE -- and corrected it is redundant with the point-differential margin anyway: in-sample RMSE over 179 finished games, no term 10.82,
+  // shipped 11.31, sign-corrected 11.46, takeaways alone 10.76.  Deleted rather than repaired.)
   let toAdjPts=0;
   const hTO=_n(hDefAllowed.totalTakeaways),aTO=_n(aDefAllowed.totalTakeaways);
   if(hTO!=null&&aTO!=null)toAdjPts=Math.max(-1.5,Math.min(1.5,(hTO-aTO)*0.15));
@@ -10945,7 +10909,7 @@ function nflMC(hA,awA,n,ouLine,g){
   // Injuries (see the NFL injury adjustment block above): home-perspective margin shift, model-derived margin ONLY (see its note).
   const injH=_nflInjAdj(hA,g),injA=_nflInjAdj(awA,g);
   const injMargin=hasDiff?(injA.pts-injH.pts):0;
-  const margin0=hasDiff?((hDiffPg-aDiffPg)+hfaApplied+yardsAdjPts+toAdjPts+injMargin):(marketMargin+yardsAdjPts+toAdjPts);
+  const margin0=hasDiff?((hDiffPg-aDiffPg)+hfaApplied+toAdjPts+injMargin):(marketMargin+toAdjPts);
   // Real bug, found auditing why every single player prop across a real
   // slate came back UNDER (30 of 31 rows on one real game): this summed
   // BOTH teams' own points-ALLOWED (defense) and called that the game's
@@ -11021,7 +10985,7 @@ function nflEns(hA,awA,ouLine,g){
   // at 25k in a live browser -- a full NFL Sunday slate is well under 150ms.
   const mc=nflMC(hA,awA,25000,ouLine,g);if(!mc)return{p:.5,mc:.5,bay:.5,mcD:null};
   const hBay=_nflBayes(hA),aBay=_nflBayes(awA);
-  const bayP=Math.min(.92,Math.max(.08,hBay.m/(hBay.m+aBay.m)+.015));
+  const bayP=Math.min(.92,Math.max(.08,hBay.m/(hBay.m+aBay.m)+(g&&g.neutralSite?0:.015))); // no home nudge at a neutral site (London games, the Super Bowl)
   const W=window.NFL_ENS||{mc:.75,bay:.25};
   let p=mc.hwP*W.mc+bayP*W.bay;
   p=Math.min(.92,Math.max(.08,p));
@@ -11387,7 +11351,7 @@ function renderNFLConfig2(){
   <div style="font-family:var(--mono);font-size:14px;color:var(--t3);margin-top:12px;line-height:1.8">
     Refresh cadence: team stats + standings every Tuesday (right after Monday Night Football closes the week) · schedule/lines daily · injuries/transactions daily · roster/divisions weekly.<br><br>
     Win probability: MC/Bayesian blend, weighted MC ${Math.round(W.mc*100)}% / BAY ${Math.round(W.bay*100)}% (adjustable on the MODEL tab).<br><br>
-    MC sim margin: each team's own point-differential-per-game (PF-PA from real standings) -- NFL has no ESPN-published power index the way CFB has FPI, so this is the honest substitute, not a downgrade dressed up as equivalent -- plus capped matchup-specific yardage/turnover and real per-venue weather adjustments. Falls back to the market spread when a team has no standings entry yet.<br><br>
+    MC sim margin: each team's own point-differential-per-game (PF-PA from real standings) -- NFL has no ESPN-published power index the way CFB has FPI, so this is the honest substitute, not a downgrade dressed up as equivalent -- plus a capped takeaway adjustment, injuries and real per-venue weather adjustments. Falls back to the market spread when a team has no standings entry yet.<br><br>
     Totals: each team's own points-allowed average, adjusted for the real forecast at the actual game venue.<br><br>
     Player props: the PROPS tab has two sections -- live Linemate-sourced sportsbook lines, and a separate MODEL PROPS section that generates its own passing/rushing/receiving/TD lines from real season-to-date player stats adjusted for the specific opponent's defense. The model section doesn't yet factor in head-to-head or division-rival history (needs a per-player game-log scrape not built yet) -- it says so on the panel rather than pretending otherwise.
   </div>`;
@@ -11979,7 +11943,7 @@ function _nhlGameCard(espnEv){
       const _nhlFavEV3=hP>=aP?hEV:aEV,_nhlDogEV3=hP>=aP?aEV:hEV;
       const _fav3Home=hP>=aP;
       const _plDog3=Math.max(0.25,1-plP);
-      const _ensStr3=`MC ${(ens.mc*100).toFixed(0)}% / xGF ${(ens.xgf*100).toFixed(0)}% / ELO ${(ens.elo*100).toFixed(0)}%`;
+      const _ensStr3=`MC ${(ens.mc*100).toFixed(0)}% / xGF ${(ens.xgf*100).toFixed(0)}% / EDGE ${(ens.elo*100).toFixed(0)}%`;
       const _nhlEmailMc=_nhlMcD?`MC PROJ: ${an} ${_nhlMcD.avgA.toFixed(1)} – ${hn} ${_nhlMcD.avgH.toFixed(1)} (Total ${_nhlMcD.avgT.toFixed(1)}, exact)`:null;
       const _nm3=_evalMkts([
         _hkMkt(`${_nhlFav3} ML`,_nhlFavP3,'mlFav',_fav3Home?hAsmD3:aAsmD3,_fav3Home?_px.ml.home:_px.ml.away,_fav3Home?_gcML:_hkBlComp(_gcML)),
@@ -12076,7 +12040,7 @@ function _nhlGameCard(espnEv){
     <div style="margin-top:6px;font-family:var(--mono);font-size:13px;color:var(--t3);letter-spacing:.5px;border-top:1px solid rgba(255,255,255,.05);padding-top:5px">MARKET SCAN: ${_nm3.mkts.map(_hkScanTxt).join(' · ')}</div>
   </div>
   <div style="display:flex;gap:5px;margin-top:6px;align-items:center;flex-wrap:wrap;padding:0 4px 4px">
-    <span class="mono" style="font-size:16px;color:var(--t3)">MC:${(ens.mc*100).toFixed(0)}% xGF:${(ens.xgf*100).toFixed(0)}% ELO:${(ens.elo*100).toFixed(0)}%</span>
+    <span class="mono" style="font-size:16px;color:var(--t3)">MC:${(ens.mc*100).toFixed(0)}% xGF:${(ens.xgf*100).toFixed(0)}% EDGE:${(ens.elo*100).toFixed(0)}%</span>
   </div>
 </div>`;
 }
@@ -12164,7 +12128,7 @@ function renderNHLGamesOffline(){
     const _plDogOff=Math.max(0.25,1-plP);
     const favGsax=hP>=.5?(h.gsax||0):(aw.gsax||0),dogGsax=hP>=.5?(aw.gsax||0):(h.gsax||0);
     const _g3gsax=`GSAx: ${favGsax>=0?'+':''}${favGsax.toFixed(1)} vs ${dogGsax>=0?'+':''}${dogGsax.toFixed(1)}`+_nhlInjNote(mc);
-    const _ensStrOff=`MC ${(ens.mc*100).toFixed(0)}% / xGF ${(ens.xgf*100).toFixed(0)}% / ELO ${(ens.elo*100).toFixed(0)}%`;
+    const _ensStrOff=`MC ${(ens.mc*100).toFixed(0)}% / xGF ${(ens.xgf*100).toFixed(0)}% / EDGE ${(ens.elo*100).toFixed(0)}%`;
     const _ouLOff=g.ou||5.5;
     const _nmOff=_evalMkts([
       {label:`${_nhlFavOff} ML`,prob:_nhlFavPOff,evVal:_nhlFavEVOff,side:'mlFav'},
@@ -12224,7 +12188,7 @@ function renderNHLGamesOffline(){
     <div style="margin-top:6px;font-family:var(--mono);font-size:13px;color:var(--t3);letter-spacing:.5px;border-top:1px solid rgba(255,255,255,.05);padding-top:5px">MARKET SCAN: ${_nmOff.mkts.map(m=>m.label+':'+_gradeName(m)).join(' · ')}</div>
   </div>
   <div style="display:flex;gap:5px;margin-top:6px;align-items:center;flex-wrap:wrap;padding:0 4px 4px">
-    <span class="mono" style="font-size:16px;color:var(--t3)">MC:${(ens.mc*100).toFixed(0)}% xGF:${(ens.xgf*100).toFixed(0)}% ELO:${(ens.elo*100).toFixed(0)}% · PROJ ${mc?mc.avgH.toFixed(1)+'-'+mc.avgA.toFixed(1):'—'}</span>
+    <span class="mono" style="font-size:16px;color:var(--t3)">MC:${(ens.mc*100).toFixed(0)}% xGF:${(ens.xgf*100).toFixed(0)}% EDGE:${(ens.elo*100).toFixed(0)}% · PROJ ${mc?mc.avgH.toFixed(1)+'-'+mc.avgA.toFixed(1):'—'}</span>
     
   </div>
 </div>`;
@@ -12994,25 +12958,46 @@ function _hkPerfCrossTabHTML(sportTag){
     </table>
   </div>`;
 }
+// WEIGHTS OF THE FOUR EUROPEAN ENGINES (2026-12-01 audit A6).  The engines compute  p = mc.hwP * w.mc + log5 * (w.bay + w.elo)  (there is no separate Elo signal, so the Elo share has always been folded into the record term):
+// two numbers, "Monte Carlo" and "team record".  They are HOCKEY_ENS_DEFAULT = 70 / 30 unless the owner moves the slider.  Before this the CONFIG tab showed 50/20/30 while the engines ran 70/20/10, a saved choice
+// (localStorage hk_ens_<league>) was never read back, and the model-tab slider silently overrode the config-tab one.  Now one accessor feeds the engines AND both tabs, and a saved choice is reloaded at boot.
+const HOCKEY_ENS_DEFAULT={mc:.7,bay:.3};
+function _hkEnsW(league){const e=HOCKEY_ENS[league];return(e&&e.mc>=.05&&e.mc<=.95)?e:HOCKEY_ENS_DEFAULT;}
+function _hkLoadSavedEns(){
+  ['shl','liiga','nla','extraliga'].forEach(lg=>{
+    try{
+      const v=S.g('hk_ens_'+lg);
+      if(!v||!(v.mc>=.1&&v.mc<=.9))return;
+      // the old CONFIG tab displayed 50/20/30 whatever the engine ran, so an untouched SAVE wrote exactly that: not a choice, ignore it
+      if(Math.abs(v.mc-.5)<.005&&Math.abs((v.bay||0)-.2)<.005&&Math.abs((v.elo||0)-.3)<.005)return;
+      HOCKEY_ENS[lg]={mc:v.mc,bay:1-v.mc};
+    }catch(e){}
+  });
+}
 function renderHockeyLeagueModel(league){
-  var ens=HOCKEY_ENS[league]||S.g('hk_ens_'+league)||{mc:.5,bay:.2,elo:.3};
+  const ens=_hkEnsW(league);
   var el=document.getElementById(league+'-model-weights');
-  if(el)el.innerHTML=`<div style="font-family:var(--mono);font-size:15px;color:var(--t3);margin-top:8px">ACTIVE WEIGHTS — MC:${Math.round(ens.mc*100)}% · BAYESIAN:${Math.round(ens.bay*100)}% · ELO:${Math.round(ens.elo*100)}%</div>${_hkPerfCrossTabHTML(league.toUpperCase())}`;
+  if(el)el.innerHTML=`<div style="font-family:var(--mono);font-size:15px;color:var(--t3);margin-top:8px">ACTIVE WEIGHTS — MONTE CARLO:${Math.round(ens.mc*100)}% · TEAM RECORD (LOG5):${Math.round((1-ens.mc)*100)}%</div>${_hkPerfCrossTabHTML(league.toUpperCase())}`;
+  renderHockeyLeagueConfig(league);
 }
 function renderHockeyLeagueConfig(league){
-  var ens=HOCKEY_ENS[league]||S.g('hk_ens_'+league)||{mc:.5,bay:.2,elo:.3};
-  var mcEl=document.getElementById(league+'-cw-mc'),bayEl=document.getElementById(league+'-cw-bay'),eloEl=document.getElementById(league+'-cw-elo');
-  if(mcEl){mcEl.value=Math.round(ens.mc*100);document.getElementById(league+'-cw-mc-v').textContent=mcEl.value+'%';}
-  if(bayEl){bayEl.value=Math.round(ens.bay*100);document.getElementById(league+'-cw-bay-v').textContent=bayEl.value+'%';}
-  if(eloEl){eloEl.value=Math.round(ens.elo*100);document.getElementById(league+'-cw-elo-v').textContent=eloEl.value+'%';}
+  const ens=_hkEnsW(league),mc=Math.round(ens.mc*100);
+  ['w','cw'].forEach(k=>{
+    const mcEl=document.getElementById(league+'-'+k+'-mc');
+    if(mcEl)mcEl.value=mc;
+    const v=document.getElementById(league+'-'+(k==='w'?'mc':'cw-mc')+'-v');if(v)v.textContent=mc+'%';
+    const r=document.getElementById(league+'-'+(k==='w'?'rec':'cw-rec')+'-v');if(r)r.textContent=(100-mc)+'%';
+  });
 }
-function applyHockeyWeights(league){
-  const mc=+document.getElementById(league+'-w-mc')?.value||+document.getElementById(league+'-cw-mc')?.value||50;
-  const bay=+document.getElementById(league+'-w-bay')?.value||+document.getElementById(league+'-cw-bay')?.value||20;
-  const elo=+document.getElementById(league+'-w-elo')?.value||+document.getElementById(league+'-cw-elo')?.value||30;
-  const s=mc+bay+elo||100;
-  HOCKEY_ENS[league]={mc:mc/s,bay:bay/s,elo:elo/s};
+// src = 'w' (MODEL tab slider) or 'cw' (CONFIG tab slider): the slider the user just moved decides, then both tabs are re-synced.
+function applyHockeyWeights(league,src){
+  const el=document.getElementById(league+'-'+(src||'cw')+'-mc')||document.getElementById(league+'-w-mc');
+  const mc=Math.min(90,Math.max(10,+(el&&el.value)||70));
+  HOCKEY_ENS[league]={mc:mc/100,bay:1-mc/100};
   S.s('hk_ens_'+league,HOCKEY_ENS[league]);
+  renderHockeyLeagueConfig(league);
+  const wEl=document.getElementById(league+'-model-weights');
+  if(wEl)renderHockeyLeagueModel(league);
   toast(`// ${league.toUpperCase()} WEIGHTS SAVED`);
 }
 window.WNBA_ENS={mc:0.50,bay:0.20,elo:0.30};
@@ -13065,6 +13050,10 @@ function _hkQHBlend(t){
   const cur={pp:t.ppPct,pk:t.pkPct,sv:t.svPct},prev=p?{pp:p.ppPct,pk:p.pkPct,sv:p.svPct}:null;
   return{pp:mix(cur.pp,prev?prev.pp:null),pk:mix(cur.pk,prev?prev.pk:null),sv:mix(cur.sv,prev?prev.sv:null),w,cur,prev,gp:t.gp||0,prevGp:p?p.gp:null};
 }
+// Every win a team has: regulation (`w`, 3 points) + overtime/shootout (`wo`, 2 points).  Standings carry pts = 3w + 2wo + lo, verified for all 59 teams on 2026-12-01.  The log5 term of the four European
+// engines counted `w` only, so an OT/SO win read as a loss; the walk-forward Brier with all wins is better in all four leagues (-.0003 Liiga, -.0022 SHL, -.0026 NLA, -.0046 Extraliga) and the
+// favourite hit rate 1-3 points higher.
+function _hkAllWins(team){return(team&&team.w||0)+(team&&team.wo||0);}
 function _liigaBlendedRates(team){
   if(!team)return{gf:2.8,ga:2.8,gm:5.5,gp:0};
   const CAP=20; // full current-season weight once a team has 20 real games
@@ -13141,13 +13130,13 @@ function liigaEns(homeId,awayId,marketOU,mktGame){
   // Elo ratings store (which this v1 doesn't build).
   const bayP=team=>{
     if(!team)return .5;
-    const gp=team.gp||0,w=team.w||0;
+    const gp=team.gp||0,w=_hkAllWins(team);   // regulation + overtime/shootout wins (2026-12-01 audit A4: it used team.w alone, so an OT win counted as a loss: Plzen .31 vs its true .67)
     return(w+1)/(gp+2); // Beta(1,1) posterior mean
   };
   const hBay=bayP(h),aBay=bayP(aw);
   const denom=hBay*(1-aBay)+aBay*(1-hBay);
   const log5=denom?(hBay*(1-aBay))/denom:.5;
-  const w=HOCKEY_ENS.liiga||{mc:.7,bay:.2,elo:.1};
+  const w=_hkEnsW('liiga');
   // No independent Elo signal yet -- would need a persistent,
   // incrementally-updated ratings store this v1 doesn't build. Whatever
   // share the CONFIG tab's Elo slider is set to folds into the Bayesian
@@ -13295,13 +13284,13 @@ function nlaEns(homeId,awayId,marketOU,mktGame){
   const h=D.teams[homeId],aw=D.teams[awayId];
   const bayP=team=>{
     if(!team)return .5;
-    const gp=team.gp||0,w=team.w||0;
+    const gp=team.gp||0,w=_hkAllWins(team);   // regulation + overtime/shootout wins (2026-12-01 audit A4: it used team.w alone, so an OT win counted as a loss: Plzen .31 vs its true .67)
     return(w+1)/(gp+2);
   };
   const hBay=bayP(h),aBay=bayP(aw);
   const denom=hBay*(1-aBay)+aBay*(1-hBay);
   const log5=denom?(hBay*(1-aBay))/denom:.5;
-  const w=HOCKEY_ENS.nla||{mc:.7,bay:.2,elo:.1};
+  const w=_hkEnsW('nla');
   const bayShare=(w.bay||0)+(w.elo||0);
   // Same missing-calibration gap as liigaEns (see its own comment, fixed
   // 2026-10-01): never ran through sportCalibrate() before.
@@ -13413,13 +13402,13 @@ function extraligaEns(homeId,awayId,marketOU,mktGame){
   const h=D.teams[homeId],aw=D.teams[awayId];
   const bayP=team=>{
     if(!team)return .5;
-    const gp=team.gp||0,w=team.w||0;
+    const gp=team.gp||0,w=_hkAllWins(team);   // regulation + overtime/shootout wins (2026-12-01 audit A4: it used team.w alone, so an OT win counted as a loss: Plzen .31 vs its true .67)
     return(w+1)/(gp+2);
   };
   const hBay=bayP(h),aBay=bayP(aw);
   const denom=hBay*(1-aBay)+aBay*(1-hBay);
   const log5=denom?(hBay*(1-aBay))/denom:.5;
-  const w=HOCKEY_ENS.extraliga||{mc:.7,bay:.2,elo:.1};
+  const w=_hkEnsW('extraliga');
   const bayShare=(w.bay||0)+(w.elo||0);
   // Same missing-calibration gap as liigaEns (see its own comment, fixed
   // 2026-10-01): never ran through sportCalibrate() before.
@@ -13531,10 +13520,15 @@ function _hkFormFactorRaw(teamId,allGames,seasonRates){
 // team's OWN scoring-rate input only -- never its opponent's allowed-
 // goals side -- matching exactly how _socFormFactor is applied to hxg/
 // axg independently in _socExpectedGoals.
+// 2026-12-01 audit (B8): k = 0 -- the term is wired and tested but a no-op.  Point-in-time over 435 finished Liiga/SHL/NLA/Extraliga games the goals log-likelihood with the form factor (k .05) is 1.7 units
+// WORSE than without it (-.6 / -.6 / -.3 / -.3, the same sign in all four leagues) and the win-probability Brier +.0007 [-.0003,+.0016]; the NHL backtest of the same idea (3 seasons, 6,868 team-games,
+// scripts/backtest_hockey_models.py form) found k <= 0 as well.  Revisit only if a future walk-forward run shows a positive k.
+const HOCKEY_FORM_K=0;
 function _hkFormFactor(teamId,allGames,seasonRates){
+  if(!HOCKEY_FORM_K)return 1;
   const delta=_hkFormFactorRaw(teamId,allGames,seasonRates);
   if(delta==null)return 1;
-  return 1+Math.max(-0.06,Math.min(0.06,delta*0.05));
+  return 1+Math.max(-0.06,Math.min(0.06,delta*HOCKEY_FORM_K));
 }
 // Real empirical margin-of-victory signal for the puck line (-1.5/+1.5),
 // added 2026-09-29 -- each team's own real rate of winning a completed
@@ -14334,13 +14328,13 @@ function shlEns(homeId,awayId,marketOU,mktGame){
   // Elo ratings store (which this v1 doesn't build).
   const bayP=team=>{
     if(!team)return .5;
-    const gp=team.gp||0,w=team.w||0;
+    const gp=team.gp||0,w=_hkAllWins(team);   // regulation + overtime/shootout wins (2026-12-01 audit A4: it used team.w alone, so an OT win counted as a loss: Plzen .31 vs its true .67)
     return(w+1)/(gp+2); // Beta(1,1) posterior mean
   };
   const hBay=bayP(h),aBay=bayP(aw);
   const denom=hBay*(1-aBay)+aBay*(1-hBay);
   const log5=denom?(hBay*(1-aBay))/denom:.5;
-  const w=HOCKEY_ENS.shl||{mc:.7,bay:.2,elo:.1};
+  const w=_hkEnsW('shl');
   // No independent Elo signal yet -- would need a persistent,
   // incrementally-updated ratings store this v1 doesn't build. Whatever
   // share the CONFIG tab's Elo slider is set to folds into the Bayesian
@@ -16914,185 +16908,13 @@ function renderOverall(){
     _logLossScore=lSum/_scoredBets.length;
   }
 
-  // ── Compute & store per-band calibration adjustments ─────────────────────
-  // Each qualifying band gets an adjustment: partial Bayesian update toward actual win rate.
-  // Rate of update: 40% move toward actual when n≥10, 20% when n≥5, skip <5.
-  // Stored in localStorage so they persist across sessions and apply to live grading.
-  const _calAdjKey='cv_cal_adj_v2';
-  const _prevAdj=JSON.parse(S.g(_calAdjKey,'{}')||'{}');
-  const _newAdj={..._prevAdj};
-  const _calLog=[]; // tracks what changed this run
-  for(const b of cal){
-    if(b.act===null||b.n<5)continue;
-    const lrate=b.n>=10?0.40:0.20; // learning rate
-    if(b.off>=0.04){
-      const rawShift=(b.act-b.exp)*lrate; // positive=boost, negative=reduce
-      const prev=_prevAdj[b.min]||0;
-      const next=Math.max(-0.12,Math.min(0.12,rawShift)); // cap at ±12pp
-      _newAdj[b.min]=next;
-      const changed=Math.abs(next-prev)>0.005;
-      _calLog.push({lbl:b.lbl,n:b.n,act:b.act,exp:b.exp,adj:next,prev,changed,dir:b.dir});
-    }else{
-      // Band is calibrated — decay any existing adjustment back toward 0 (10% decay)
-      if(_prevAdj[b.min]&&Math.abs(_prevAdj[b.min])>0.005){
-        _newAdj[b.min]=_prevAdj[b.min]*0.90;
-        _calLog.push({lbl:b.lbl,n:b.n,act:b.act,exp:b.exp,adj:_newAdj[b.min],prev:_prevAdj[b.min],changed:true,dir:'decay'});
-      }else{
-        delete _newAdj[b.min];
-      }
-    }
-  }
-  S.s(_calAdjKey,JSON.stringify(_newAdj));
-  window.__CV_CAL_ADJ=_newAdj;
-  // Helper: apply calibration adjustment to a raw probability
-  window._calAdjProb=(p)=>{
-    for(const b of calBands){
-      if(p>=b.min&&p<b.max){
-        const adj=_newAdj[b.min]||0;
-        return Math.max(0.35,Math.min(0.97,p+adj));
-      }
-    }
-    return p;
-  };
-  // Market-type-aware calibration: O/U and spread have different adjustment profiles
-  window._calAdjProbByType = function(p, mktType) {
-    if (!window._calAdjProb || p <= 0 || p >= 1) return p;
-    // ML: full calibration adjustment
-    if (!mktType || mktType === 'ML') return window._calAdjProb(p);
-    // O/U: reduce adjustment by 40% (historically less underconfident on totals)
-    if (mktType === 'OU') {
-      const adjP = window._calAdjProb(p);
-      return p + (adjP - p) * 0.60;
-    }
-    // Spread: reduce adjustment by 25%
-    if (mktType === 'SPREAD') {
-      const adjP = window._calAdjProb(p);
-      return p + (adjP - p) * 0.75;
-    }
-    // Props: conservative adjustment — props are harder to model, calibration less reliable
-    if (mktType === 'PROP') {
-      const adjP = window._calAdjProb(p);
-      return p + (adjP - p) * 0.30;
-    }
-    return window._calAdjProb(p);
-  };
-  // ── Per-sport calibration (additive -- doesn't remove the global,
-  // all-sports block above, which stays the fallback) ────────────────
-  // Real gap found (2026-09-02 MLB-accuracy audit, explicit per-band-
-  // system follow-up): the block above pools EVERY sport's settled bets
-  // into one shared set of probability bands -- a sport with a real,
-  // distinct miscalibration gets averaged together with whichever other
-  // sports land in the same band, diluting/masking each sport's true,
-  // separate correction. Computed only for the sports sportCalibrate()/
-  // SPORT_CAL still special-case (NHL/NBA/SOC -- MLB, WNBA, and TEN were
-  // all removed 2026-09-08/earlier when their engines were fully retired;
-  // nothing calls sportCalibrate() with any of those three tags anymore)
-  // -- every other sport (CFB, NFL, props, etc.) keeps using the global/
-  // blended adjustment above exactly as before, unchanged. Deliberately
-  // NOT threaded
-  // through tier()'s own separate _calAdjProbByType call (~30 call
-  // sites across every sport's pick-generation code, several of them
-  // dense one-line template literals) -- sportCalibrate() is the
-  // single point every sport's probability already passes through
-  // before MC display/EV/tier() ever see it, so fixing it there reaches
-  // every downstream consumer without that much larger, higher-risk
-  // surface. An omitted/unknown sport here (tier()'s own pass, or any
-  // sport without its own slot) falls back to exactly the global
-  // adjustment below, so nothing calling the old 1-arg shape changes.
-  const _calAdjBySportKey='cv_cal_adj_by_sport_v1';
-  const _prevAdjBySport=JSON.parse(S.g(_calAdjBySportKey,'{}')||'{}');
-  const _newAdjBySport={};
-  // resetStale (European hockey only): a band with fewer than 5 CLEAN (pre-start) picks keeps no old correction -- every
-  // value those leagues carried so far was learned from a pool that included late locks, so with no clean evidence the
-  // honest adjustment is 0, not a stale contaminated number. Only applied once the lock-timing index has loaded (otherwise
-  // every euro pick looks 'unknown' and this would wipe the table for a moment).
-  const _calcBandAdjFor=(bets,prevForSport,resetStale)=>{
-    const out={...prevForSport};
-    for(const b of calBands){
-      const bp=bets.filter(p=>p.winProb>=b.min&&p.winProb<b.max);
-      const n=bp.length;
-      if(n<5){if(resetStale&&window._tbIdx)delete out[b.min];continue;}
-      const bw=bp.filter(p=>p.outcome==='win').length;
-      const act=bw/n;
-      const exp=(b.min+Math.min(b.max,.98))/2;
-      const off=Math.abs(act-exp);
-      const lrate=n>=10?0.40:0.20;
-      if(off>=0.04){
-        const rawShift=(act-exp)*lrate;
-        out[b.min]=Math.max(-0.12,Math.min(0.12,rawShift));
-      }else if(prevForSport[b.min]&&Math.abs(prevForSport[b.min])>0.005){
-        out[b.min]=prevForSport[b.min]*0.90;
-      }else{
-        delete out[b.min];
-      }
-    }
-    return out;
-  };
-  // SHL/LIIGA/NLA/EXTRALIGA added 2026-10-01, explicit accuracy/
-  // reliability audit: these 4 leagues (added 2026-09-22) had real
-  // settled-bet history (22-80 bets each by this point) but were never
-  // added to this loop, AND their own ens() functions never called
-  // sportCalibrate() at all -- so unlike every other sport here, they
-  // got NEITHER the static historical Platt correction NOR this adaptive
-  // per-band one. Confirmed live via a real-ledger audit: SPREAD picks
-  // graded 67%+ (claimed PREMIUM confidence, avg ~75% predicted) actually
-  // hit only 50-65% in 3 of the 4 leagues (NLA the worst: 74% predicted,
-  // 50.0% actual on n=12) -- a real, measurable overconfidence problem,
-  // not a sample-noise artifact, and the exact failure mode this per-
-  // sport loop exists to catch and correct automatically. _spUC matches
-  // these 4 directly (no shared-tag ambiguity like CFB/NFL's 'FOOTBALL').
-  for(const _sp of ['NHL','NBA','SOC','CFB','NFL','SHL','LIIGA','NLA','EXTRALIGA']){
-    // _spUC precomputed once per pick near the top of this function (see
-    // that comment for why mutating these fresh getP() objects is safe)
-    // -- reused here instead of recomputing .toUpperCase() per item per
-    // sport, same fix as bySport/byLeague above and for the identical
-    // reason: measured this block alone adding several real seconds to
-    // renderOverall() before this change (8.25s vs the 0.9-3.7s range
-    // already established), confirming this run into the same redundant-
-    // recompute pattern already fixed elsewhere in this function.
-    // CFB added 2026-09-09 -- was the one sport with real weight excluded
-    // from this loop entirely, running on static hardcoded ensemble/rank
-    // constants that never corrected for actual bet outcomes (62.3% win
-    // rate at an avg -193.7 ML price needs ~66% to break even). CFB is
-    // tagged sport:'FOOTBALL'/league:'CFB' (shared sport tag with NFL, see
-    // lockPickCFB/lockPickNFL2), so unlike NHL/NBA it can't be matched via
-    // _spUC — needs the league field instead, same reason SOC needs
-    // _SOC_LEAGUE_TAGS rather than a plain _spUC equality check.
-    // NFL added same day as a same-session follow-up -- identical gap
-    // (sportCalibrate(p,'NFL') at the NFL pick-generation call site was
-    // already wired to read this table, same as CFB's was, it just never
-    // had an 'NFL' entry to read), same league-field fix needed since NFL
-    // shares the exact 'FOOTBALL' sport tag with CFB.
-    const _spBets=_sp==='SOC'
-      ?_calSrc.filter(p=>_SOC_LEAGUE_TAGS.has(p._spUC))
-      :_sp==='CFB'||_sp==='NFL'
-      ?_calSrc.filter(p=>(p.league||'').toUpperCase()===_sp)
-      :_calSrc.filter(p=>p._spUC===_sp);
-    _newAdjBySport[_sp]=_calcBandAdjFor(_spBets,_prevAdjBySport[_sp]||{},_CAL_EXCL_UNKNOWN.has(_sp));
-  }
-  S.s(_calAdjBySportKey,JSON.stringify(_newAdjBySport));
-  window.__CV_CAL_ADJ_BY_SPORT=_newAdjBySport;
-  window._calAdjProb=(p,sport)=>{
-    const bySport=sport&&_newAdjBySport[sport];
-    for(const b of calBands){
-      if(p>=b.min&&p<b.max){
-        const hasOwn=bySport&&bySport[b.min]!==undefined;
-        const adj=hasOwn?bySport[b.min]:(_newAdj[b.min]||0);
-        return Math.max(0.35,Math.min(0.97,p+adj));
-      }
-    }
-    return p;
-  };
-  window._calAdjProbByType=function(p,mktType,sport){
-    if(!window._calAdjProb||p<=0||p>=1)return p;
-    if(!mktType||mktType==='ML')return window._calAdjProb(p,sport);
-    const adjP=window._calAdjProb(p,sport);
-    if(mktType==='OU')return p+(adjP-p)*0.60;
-    if(mktType==='SPREAD')return p+(adjP-p)*0.75;
-    if(mktType==='PROP')return p+(adjP-p)*0.30;
-    return adjP;
-  };
-  const _calAdjApplied=Object.keys(_newAdj).length>0;
+  // ── Calibration (2026-12-02): REPORT ONLY here.  The probability correction itself is ONE function (sportCalibrate / _calAdjProb near SPORT_CAL), identity unless a sport has passed the
+  // evidence gate, and its table comes only from adaptive_weights.json (cal_v2) -- never from this browser, so the card and the lock engine cannot disagree.  This block just refreshes the
+  // gate evidence (window.__CV_CAL_V2_NEXT) the report below shows and the nightly recalibration persists.
+  const _newAdj={};              // per-band shifts shown in the band rows: none are applied, the layer is the gate table
+  const _calLog=[];              // the old "recalibration log" is gone: nothing is learned per browser any more
+  try{calRefreshV2();}catch(e){console.error('calRefreshV2',e);}
+  const _calAdjApplied=false;
   const _calLastRun=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
 
   // Engine agreement index — how often model consensus matches outcome
@@ -17271,11 +17093,11 @@ function renderOverall(){
     const bar=Math.min(b.act||0,1)*100;
     const expBar=b.exp*100;
     const status=b.off<0.04?'CALIBRATED':b.off<0.08?'SLIGHT DRIFT':'NEEDS RECALIBRATION';
-    const drift=b.act!==null?(b.act>b.exp?'UNDERCONFIDENT — actual win rate exceeds model prediction. Probability boosted to match reality.':'OVERCONFIDENT — actual win rate below model prediction. Probability reduced to prevent grade inflation.'):'';
+    const drift=b.act!==null?(b.act>b.exp?'UNDERCONFIDENT — actual win rate exceeds the stated probability (report only: no correction is applied unless the evidence gate switches the sport on).':'OVERCONFIDENT — actual win rate is below the stated probability (report only: no correction is applied unless the evidence gate switches the sport on).'):'';
     const bandAdj=(_newAdj&&_newAdj[b.min])||0;
     const adjLabel=Math.abs(bandAdj)>0.005?(bandAdj>0?`BOOSTED +${(bandAdj*100).toFixed(1)}pp`:`REDUCED ${(bandAdj*100).toFixed(1)}pp`):'NO ADJ';
     const adjColor=bandAdj>0.005?'#00e644':bandAdj<-0.005?'var(--hc)':'var(--t3)';
-    const action=b.off<0.04?`Picks in this band are hitting at the expected rate. Calibration adjustment decaying toward zero.`:b.off<0.08?`Minor deviation of ${(b.off*100).toFixed(1)}%. Engine has applied a ${Math.abs(bandAdj*100).toFixed(1)}pp probability correction — monitor over next 10+ picks.`:`Deviation of ${(b.off*100).toFixed(1)}% detected. Active recalibration: picks in this band have their probability ${bandAdj>0?'boosted':'reduced'} by ${Math.abs(bandAdj*100).toFixed(1)}pp when graded.`;
+    const action=b.off<0.04?`Picks in this band are hitting at the expected rate.`:`Deviation of ${(b.off*100).toFixed(1)}% from the stated probability across all pick types and sports (a pooled picked-side figure: it is not applied to any probability, see the CALIBRATION LAYER box).`;
     return`<div style="margin-bottom:14px;padding:10px;background:rgba(0,0,0,.25);border-radius:4px;border-left:3px solid ${col}">
       <div style="display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:15px;margin-bottom:6px;flex-wrap:wrap;gap:6px">
         <span style="color:var(--t2);font-weight:700">CONFIDENCE BAND: ${b.lbl}</span>
@@ -17556,33 +17378,11 @@ function renderOverall(){
       </div>
     </div>`:''}
     <div style="background:rgba(0,200,255,.04);border:1px solid rgba(0,200,255,.12);border-radius:4px;padding:8px 10px;margin-bottom:12px;font-family:var(--mono);font-size:14px;color:var(--t3);line-height:1.7">
-      <strong style="color:var(--ic)">HOW TO READ:</strong> CALIBRATED = actual ≈ expected (within 4%). SLIGHT DRIFT = 4–8% gap — minor correction applied. NEEDS RECALIBRATION = 8%+ gap — engine has reduced unit size for this band and is boosting sample weight from recent picks to realign.
+      <strong style="color:var(--ic)">HOW TO READ:</strong> CALIBRATED = actual ≈ expected (within 4%). SLIGHT DRIFT = 4–8% gap. NEEDS RECALIBRATION = 8%+ gap. This is a report on picked sides: it does not change any probability. Corrections are applied per sport only once the CALIBRATION LAYER evidence gate passes.
     </div>
     ${cal.length?cal.map(calRow).join(''):'<div class="empty" style="padding:10px">NEED 3+ BETS PER CONFIDENCE BAND TO CALCULATE</div>'}
 
-    ${_calLog.length?`
-    <div style="margin-top:14px;border-top:1px solid rgba(0,200,255,.15);padding-top:12px">
-      <div style="font-family:var(--mono);font-size:14px;letter-spacing:2px;color:var(--pc);margin-bottom:8px">▸ RECALIBRATION LOG — LAST RUN ${_calLastRun}</div>
-      <div style="font-family:var(--mono);font-size:14px;color:var(--t3);margin-bottom:8px;line-height:1.6">Adjustments are applied to all future pick probabilities in qualifying bands. Each adjustment is a partial Bayesian update (40% rate for n≥10, 20% for n≥5) toward observed win rates. Max cap: ±12 percentage points per band. Adjustments decay 10% per recalibration cycle when a band returns to calibrated.</div>
-      <div style="display:grid;gap:6px">
-        ${_calLog.map(r=>{
-          const adjCol=r.adj>0.02?'#00e644':r.adj<-0.02?'var(--hc)':'var(--t3)';
-          const adjSign=r.adj>=0?'+':'';
-          const dirLabel=r.dir==='decay'?'CALIBRATED → ADJ DECAYING':r.dir==='over'?'UNDERCONFIDENT → PROB BOOSTED':'OVERCONFIDENT → PROB REDUCED';
-          const dirCol=r.dir==='decay'?'var(--t3)':r.dir==='over'?'#00e644':'var(--hc)';
-          return`<div style="background:rgba(0,0,0,.3);border:1px solid rgba(${r.adj>0?'0,200,255':r.dir==='decay'?'255,255,255':'255,32,144'},.15);border-radius:4px;padding:8px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <span style="font-family:var(--mono);font-size:15px;color:var(--t2);font-weight:700;min-width:70px">${r.lbl}</span>
-            <span style="font-family:var(--mono);font-size:14px;color:var(--t3)">N=${r.n} · ACT ${(r.act*100).toFixed(0)}% vs EXP ${(r.exp*100).toFixed(0)}%</span>
-            <span style="font-family:var(--mono);font-size:14px;color:${dirCol};flex:1">${dirLabel}</span>
-            <span style="font-family:var(--mono);font-size:15px;font-weight:700;color:${adjCol}">${adjSign}${(r.adj*100).toFixed(1)}pp ADJ</span>
-            ${r.prev&&Math.abs(r.prev-r.adj)>0.002?`<span style="font-family:var(--mono);font-size:13px;color:var(--t3)">(prev ${r.prev>=0?'+':''}${(r.prev*100).toFixed(1)}pp)</span>`:''}
-          </div>`;
-        }).join('')}
-      </div>
-      <div style="margin-top:8px;font-family:var(--mono);font-size:14px;color:var(--t3);padding:7px 10px;background:rgba(0,200,255,.04);border-radius:4px;line-height:1.6">
-        <strong style="color:var(--nc)">WHAT TO EXPECT GOING FORWARD:</strong> Picks whose raw model probability falls in a boosted band will show a slightly higher adjusted confidence score, making it easier for them to reach PREMIUM or OPTIMAL tier. Picks in reduced bands will need a higher raw probability to qualify. This self-corrects over time — as the engine's actual win rates converge to expected, adjustments decay back to zero. You don't need to change anything; recalibration runs automatically each time you open the Overall tab.
-      </div>
-    </div>`:''}
+    ${_calGateHTML()}
   </div>`;
 
   // Insights
@@ -18612,21 +18412,13 @@ function renderAdaptiveLearning(){
       html+=changes.map(c=>`<div style="font-family:var(--mono);font-size:16px;color:${c.delta>0?'#00e644':'var(--hc)'};margin-bottom:2px">${c.delta>0?'↑':'↓'} ${c.sport} ${c.key}: ${c.delta>0?'+':''}${c.delta.toFixed(1)}%</div>`).join('');
     }
     if(!changes.length&&Math.abs(accDelta)<0.3&&betsDelta===0)html+=`<div style="font-family:var(--mono);font-size:16px;color:var(--t3)">No significant changes — model stable.</div>`;
-    // Probability-band calibration adjustments — the correction layer
-    // sportCalibrate() now applies automatically to every live MLB/NHL/
-    // NBA/TEN prediction (window._calAdjProb, recomputed by the Overall
-    // tab's calibration report and reloaded from localStorage on every
-    // boot). This was previously invisible here even though it's the
-    // actual mechanism feeding detected miscalibration back into future
-    // picks — surfacing it so a cycle's real effect on live probability
-    // is visible, not just weight deltas.
+    // Probability calibration (2026-12-02): one symmetric, monotone layer per sport, identity until a sport passes the evidence gate (see SPORT_CAL).  Shows only the sports whose table is ON.
     try{
-      const _adj=JSON.parse(S.g('cv_cal_adj_v2','{}')||'{}');
-      const _bandLbls={0.50:'50-55%',0.55:'55-60%',0.60:'60-65%',0.65:'65-70%',0.70:'70-75%',0.75:'75%+'};
-      const _adjEntries=Object.entries(_adj).filter(([,v])=>Math.abs(v)>0.005);
-      if(_adjEntries.length){
-        html+=`<div style="font-family:var(--mono);font-size:15px;color:var(--t3);margin:8px 0 3px">LIVE PROBABILITY CORRECTIONS (applied automatically to every new pick):</div>`;
-        html+=_adjEntries.map(([min,v])=>`<div style="font-family:var(--mono);font-size:16px;color:${v>0?'#00e644':'var(--hc)'};margin-bottom:2px">${v>0?'▲':'▼'} ${_bandLbls[min]||min+'%+'} band: ${v>0?'+':''}${(v*100).toFixed(1)}pp</div>`).join('');
+      const _t=(window.__CV_CAL_V2&&window.__CV_CAL_V2.sports)||{};
+      const _on=Object.keys(_t).filter(k=>_t[k]&&_t[k].on);
+      if(_on.length){
+        html+=`<div style="font-family:var(--mono);font-size:15px;color:var(--t3);margin:8px 0 3px">LIVE PROBABILITY CORRECTIONS (applied to every new pick of these sports):</div>`;
+        html+=_on.map(k=>{const bs=_t[k].bands||{};return Object.keys(bs).sort().map(bk=>`<div style="font-family:var(--mono);font-size:16px;color:${bs[bk]>0?'#00e644':'var(--hc)'};margin-bottom:2px">${bs[bk]>0?'▲':'▼'} ${k} ${Math.round(bk*100)}%+ band: ${bs[bk]>0?'+':''}${(bs[bk]*100).toFixed(1)}pp</div>`).join('');}).join('');
       }
     }catch(e){}
     html+=`</div>`;
@@ -18680,10 +18472,9 @@ function renderAdaptiveLearning(){
   // Soccer is deliberately not addable here at all -- it runs a
   // Poisson/xG model, not an MC/BAY/ELO ensemble, so there's no weight
   // triple to show in this card's own format.
-  const _hkEnsDefault={mc:.7,bay:.2,elo:.1};
   const _ensembleCards=[
     ...['NHL','NBA','NFL','CFB'].filter(s=>state.weights?.[s]).map(sport=>({sport,w:state.weights[sport],sp:Object.entries(state.sportPerf||{}).find(([s])=>s===sport)?.[1]})),
-    ...['SHL','LIIGA','NLA','EXTRALIGA'].map(sport=>({sport,w:(window.HOCKEY_ENS&&window.HOCKEY_ENS[sport.toLowerCase()])||_hkEnsDefault,sp:Object.entries(state.sportPerf||{}).find(([s])=>s===sport)?.[1]})),
+    ...['SHL','LIIGA','NLA','EXTRALIGA'].map(sport=>({sport,w:_hkEnsW(sport.toLowerCase()),sp:Object.entries(state.sportPerf||{}).find(([s])=>s===sport)?.[1]})),
   ];
   html+=`<div style="font-family:var(--mono);font-size:15px;letter-spacing:2px;color:var(--pc);margin:12px 0 6px">// AUTO-TUNED ENSEMBLE WEIGHTS</div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-bottom:12px">
@@ -19028,10 +18819,10 @@ function renderEngineOps(){
       {lbl:'NBA',ens:NBA_ENS,col:'var(--pc)'},
       {lbl:'NFL',ens:window.NFL_ENS,col:'var(--hc)'},
       {lbl:'CFB',ens:window.CFB_ENS,col:'var(--gc)'},
-      {lbl:'SHL',ens:HOCKEY_ENS.shl||{mc:.7,bay:.2,elo:.1},col:'var(--ic)'},
-      {lbl:'LIIGA',ens:HOCKEY_ENS.liiga||{mc:.7,bay:.2,elo:.1},col:'var(--ic)'},
-      {lbl:'NLA',ens:HOCKEY_ENS.nla||{mc:.7,bay:.2,elo:.1},col:'var(--ic)'},
-      {lbl:'EXTRALIGA',ens:HOCKEY_ENS.extraliga||{mc:.7,bay:.2,elo:.1},col:'var(--ic)'},
+      {lbl:'SHL',ens:_hkEnsW('shl'),col:'var(--ic)'},
+      {lbl:'LIIGA',ens:_hkEnsW('liiga'),col:'var(--ic)'},
+      {lbl:'NLA',ens:_hkEnsW('nla'),col:'var(--ic)'},
+      {lbl:'EXTRALIGA',ens:_hkEnsW('extraliga'),col:'var(--ic)'},
     ].map(_weightRow).join('')}
     <div style="font-family:var(--mono);font-size:13px;color:var(--t3);letter-spacing:1px;margin:10px 0 4px">SOCCER — POISSON/xG MODEL (not MC/Bayesian/ELO — same model shared across the 4 active leagues; Bundesliga retired 2026-09-23, MLS retired 2026-09-27)</div>
     <div style="font-family:var(--mono);font-size:14px;color:var(--t2);line-height:1.6">
@@ -19510,7 +19301,7 @@ function _scraperHealthHTML(log){
   }).join('');
 }
 
-// ── Calibration drift monitor — current cal_adj_by_sport snapshot ──────
+// ── Calibration drift monitor — current cal_v2 snapshot ──────
 // Goal: surface which sports/confidence-bands the adaptive-learning loop
 // is correcting up vs down, and by how much, so a model quietly
 // degrading shows up here before it's a subscriber-facing problem.
@@ -19522,32 +19313,39 @@ function _scraperHealthHTML(log){
 // table here rather than also building a history mechanism (that would
 // mean touching auto_lock_settle.py's recalibration path, out of scope
 // for this panel's own risk budget -- see this commit's own notes).
-function _calDriftHTML(weights){
-  const bySport=weights&&weights.cal_adj_by_sport;
-  if(!bySport||!Object.keys(bySport).length){
-    return`<div class="empty">NO CALIBRATION DATA YET</div>`;
-  }
-  const genLine=weights.generatedUTC?`<div style="font-family:var(--mono);font-size:14px;color:var(--t3);margin-bottom:8px">SNAPSHOT: ${_ehEsc(weights.generatedUTC)} (current correction only — no history logged yet)</div>`:'';
-  const ci=weights.cal_inputs;
-  const inLine=ci?`<div style="font-family:var(--mono);font-size:14px;color:var(--t3);margin-bottom:8px">LEARNED FROM ${ci.used} OF ${ci.settled} SETTLED PICKS · ${ci.excluded} WITHHELD (LOCKED AFTER GAME START${ci.byLeague&&Object.keys(ci.byLeague).length?': '+Object.keys(ci.byLeague).map(k=>_ehEsc(k)+' '+ci.byLeague[k]).join(', '):''}) · ${Object.keys(ci.unknownKept||{}).length?'UNKNOWN-TIMING KEPT: '+Object.keys(ci.unknownKept).map(k=>_ehEsc(k)+' '+ci.unknownKept[k]).join(', '):'NO UNKNOWN-TIMING PICKS KEPT'}</div>`:'';
-  const rows=Object.keys(bySport).map(sp=>{
-    const bands=bySport[sp]||{};
-    const bandKeys=Object.keys(bands).sort((a,b)=>parseFloat(a)-parseFloat(b));
-    if(!bandKeys.length)return'';
-    const cells=bandKeys.map(bk=>{
-      const v=bands[bk];
-      const color=v>0?'#00e644':v<0?'#ff1a1a':'var(--t3)';
-      const sign=v>0?'+':'';
-      return`<div style="text-align:center;min-width:56px"><div style="font-family:var(--mono);font-size:12px;color:var(--t3)">${(parseFloat(bk)*100).toFixed(0)}%</div><div style="font-family:var(--orb);font-size:15px;font-weight:700;color:${color}">${sign}${(v*100).toFixed(1)}</div></div>`;
-    }).join('');
-    return`<div class="card" style="margin-bottom:6px;padding:8px 10px">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <div style="font-family:var(--mono);font-size:15px;letter-spacing:1px;color:var(--pc);min-width:70px">${_ehEsc(sp)}</div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">${cells}</div>
-      </div>
+function _calGateTable(v2){
+  const sp=v2&&v2.sports;
+  if(!sp)return'';
+  const g=(v2.gate)||{minN:CAL_GATE.minN,minZ:CAL_GATE.minZ};
+  const rows=CAL_SPORTS.map(s=>{
+    const t=sp[s]||{n:0,on:false};
+    const on=!!t.on,col=on?'#00e644':'var(--t3)';
+    const ev=(t.m>=2&&t.brierId!=null)?`walk-forward Brier ${(+t.brierId).toFixed(4)} vs ${(+t.brierCal).toFixed(4)} with the table (z ${(+t.z).toFixed(2)})`:'no walk-forward evidence yet';
+    const bands=on?Object.keys(t.bands||{}).sort().map(k=>`${Math.round(k*100)}%+ ${t.bands[k]>0?'+':''}${(t.bands[k]*100).toFixed(1)}pp`).join(' · '):'';
+    return`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);font-family:var(--mono);font-size:14px">
+      <span style="min-width:84px;color:var(--pc);letter-spacing:1px">${s}</span>
+      <span style="min-width:96px;font-weight:700;color:${col}">${on?'TABLE ON':'IDENTITY'}</span>
+      <span style="color:var(--t3)">${t.n||0} of ${g.minN} clean picks · ${ev}${bands?' · '+bands:''}</span>
     </div>`;
   }).join('');
-  return genLine+inLine+rows;
+  return`<div style="margin-bottom:6px">${rows}</div>`;
+}
+function _calGateHTML(){
+  const v2=window.__CV_CAL_V2_NEXT;
+  return`<div style="margin-top:14px;border-top:1px solid rgba(0,200,255,.15);padding-top:12px">
+    <div style="font-family:var(--mono);font-size:14px;letter-spacing:2px;color:var(--pc);margin-bottom:8px">▸ CALIBRATION LAYER — EVIDENCE GATE</div>
+    <div style="font-family:var(--mono);font-size:14px;color:var(--t3);margin-bottom:8px;line-height:1.6">One symmetric, monotone correction for every sport and for the lock engine alike. A sport's correction stays OFF (stated probability = model probability) until ${CAL_GATE.minN} clean settled moneyline picks locked after ${new Date(CAL_GATE.epochMs).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})} show a walk-forward Brier improvement (z of ${CAL_GATE.minZ} or more). The nightly recalibration writes the table to adaptive_weights.json; this page and the lock engine read only that file.</div>
+    ${_calGateTable(v2)}
+  </div>`;
+}
+// ── Calibration drift monitor (the committed cal_v2 snapshot: which sports are corrected, how) ──
+function _calDriftHTML(weights){
+  const v2=weights&&weights.cal_v2;
+  if(!v2||!v2.sports||!Object.keys(v2.sports).length){
+    return`<div class="empty">NO CALIBRATION DATA YET</div>`;
+  }
+  const genLine=weights.generatedUTC?`<div style="font-family:var(--mono);font-size:14px;color:var(--t3);margin-bottom:8px">SNAPSHOT: ${_ehEsc(weights.generatedUTC)} (a sport shows IDENTITY until it has ${v2.gate?v2.gate.minN:CAL_GATE.minN} clean settled picks and a walk-forward Brier gain)</div>`:'';
+  return genLine+_calGateTable(v2);
 }
 
 // ── Ledger integrity checker — on-demand only, see runLedgerIntegrityCheck ──
@@ -19803,7 +19601,7 @@ async function renderEngineHealth(){
     ${scraperHtml}
     <div style="font-family:var(--mono);font-size:15px;color:var(--pc);letter-spacing:2px;margin:14px 0 8px">// HOCKEY ODDS COVERAGE — GAMES WITH A REAL, FRESH PRICE (REQUIRED TO QUALIFY)</div>
     ${oddsHtml}
-    <div style="font-family:var(--mono);font-size:15px;color:var(--pc);letter-spacing:2px;margin:14px 0 8px">// CALIBRATION DRIFT — cal_adj_by_sport (CURRENT SNAPSHOT)</div>
+    <div style="font-family:var(--mono);font-size:15px;color:var(--pc);letter-spacing:2px;margin:14px 0 8px">// CALIBRATION LAYER — cal_v2 (CURRENT SNAPSHOT)</div>
     ${calHtml}
     <div style="font-family:var(--mono);font-size:15px;color:var(--pc);letter-spacing:2px;margin:14px 0 8px">// LEDGER INTEGRITY CHECK</div>
     <div class="card" style="padding:10px 12px;margin-bottom:8px">
@@ -27941,52 +27739,13 @@ document.addEventListener('DOMContentLoaded',()=>{(async()=>{
   }
 
   startSplash();
-  // ── Load calibration adjustments so tier()/sportCalibrate() work on
-  // first render -- for BOTH a real interactive session (localStorage)
-  // and a fresh headless one with no localStorage at all (the automated
-  // lock pipeline). Per-sport data (cv_cal_adj_by_sport_v1) prefers
-  // this device's own localStorage when present, else falls back to
-  // adaptive_weights.json's server-committed snapshot -- same
-  // durable-default-then-local-layering pattern already used for
-  // ENS/NHL_ENS/etc below, extended to calibration so a headless
-  // automated run (which starts with zero localStorage every time,
-  // same as any other GH Actions job) gets a real per-sport correction
-  // too, not just whatever ships hardcoded in SPORT_CAL.
+  // ── Calibration table (2026-12-02): ONE source for every session, interactive or headless.  sportCalibrate() / _calAdjProb read window.__CV_CAL_V2, loaded ONLY from the committed
+  // docs/adaptive_weights.json (cal_v2, written by the nightly recalibration -- see scripts/auto_lock_settle.py run_adaptive_recalibration).  Nothing is read from this browser's localStorage, so
+  // the card a subscriber sees and the headless lock run price a game with the identical function.  File missing / unreadable / no cal_v2 -> {} -> every sport runs as the identity.
   try{
-    const _storedAdj=JSON.parse(S.g('cv_cal_adj_v2','{}')||'{}');
-    const _calBandsInit=[{min:.50,max:.55},{min:.55,max:.60},{min:.60,max:.65},{min:.65,max:.70},{min:.70,max:.75},{min:.75,max:1.0}];
-    let _storedAdjBySport=JSON.parse(S.g('cv_cal_adj_by_sport_v1','{}')||'{}');
-    if(!Object.keys(_storedAdjBySport).length){
-      try{
-        const _awCal=await fetch('adaptive_weights.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
-        if(_awCal&&_awCal.cal_adj_by_sport)_storedAdjBySport=_awCal.cal_adj_by_sport;
-      }catch(e){}
-    }
-    if(Object.keys(_storedAdj).length>0||Object.keys(_storedAdjBySport).length>0){
-      window.__CV_CAL_ADJ=_storedAdj;
-      window.__CV_CAL_ADJ_BY_SPORT=_storedAdjBySport;
-      window._calAdjProb=(p,sport)=>{
-        const bySport=sport&&_storedAdjBySport[sport];
-        for(const b of _calBandsInit){
-          if(p>=b.min&&p<b.max){
-            const hasOwn=bySport&&bySport[b.min]!==undefined;
-            const adj=hasOwn?bySport[b.min]:(_storedAdj[b.min]||0);
-            return Math.max(0.35,Math.min(0.97,p+adj));
-          }
-        }
-        return p;
-      };
-      window._calAdjProbByType = function(p, mktType, sport) {
-        if (!window._calAdjProb || p <= 0 || p >= 1) return p;
-        if (!mktType || mktType === 'ML') return window._calAdjProb(p,sport);
-        const adjP = window._calAdjProb(p,sport);
-        if (mktType === 'OU') return p + (adjP - p) * 0.60;
-        if (mktType === 'SPREAD') return p + (adjP - p) * 0.75;
-        if (mktType === 'PROP') return p + (adjP - p) * 0.30;
-        return adjP;
-      };
-    }
-  }catch(e){}
+    const _awCal=await fetch('adaptive_weights.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+    window.__CV_CAL_V2=(_awCal&&_awCal.cal_v2&&_awCal.cal_v2.sports)?_awCal.cal_v2:{version:2,sports:{}};
+  }catch(e){window.__CV_CAL_V2={version:2,sports:{}};}
   // Real gap, found and fixed: adaptiveTick()'s learned ensemble weights
   // used to ONLY ever persist to this browser's own localStorage --
   // meaningless for the automated lock pipeline, which runs a fresh
@@ -28013,6 +27772,7 @@ document.addEventListener('DOMContentLoaded',()=>{(async()=>{
   }catch(e){}
   try{const se=S.g('ens');if(se)ENS=se;}catch{}
   try{const ne=S.g('nhl_ens');if(ne)NHL_ENS=ne;}catch{}
+  try{_hkLoadSavedEns();}catch{}   // European hockey ensemble weights saved from the MODEL / CONFIG tabs (2026-12-01 audit A6: they were never read back)
   try{const be=S.g('nba_ens');if(be)NBA_ENS=be;}catch{}
   // Real bug, found and fixed alongside the above: adaptiveTick() already
   // wrote WNBA_ENS to localStorage on every run, but nothing ever read it
@@ -29049,8 +28809,8 @@ var _SOC_XG={
   'real sociedad':{xg:1.55,xga:1.61,hxg:1.705,hxga:1.449,axg:1.395,axga:1.771,gf:1.553,ga:1.605,mp:38},
   'athletic club':{xg:1.13,xga:1.53,hxg:1.243,hxga:1.377,axg:1.017,axga:1.683,gf:1.132,ga:1.526,mp:38},
   'osasuna':{xg:1.16,xga:1.32,hxg:1.276,hxga:1.188,axg:1.044,axga:1.452,gf:1.158,ga:1.316,mp:38},
-  'getafe':{xg:0.663,xga:1.623,hxg:0.729,hxga:1.461,axg:0.597,axga:1.785,gf:0.571,ga:1.5,mp:14},
-  'espanyol':{xg:0.973,xga:1.224,hxg:1.07,hxga:1.101,axg:0.876,axga:1.346,gf:1.0,ga:1.0,mp:14},
+  'getafe':{xg:0.661,xga:1.628,hxg:0.728,hxga:1.465,axg:0.595,axga:1.791,gf:0.571,ga:1.5,mp:14},
+  'espanyol':{xg:0.978,xga:1.222,hxg:1.076,hxga:1.1,axg:0.88,axga:1.344,gf:1.0,ga:1.0,mp:14},
   'levante':{xg:1.225,xga:1.875,hxg:1.347,hxga:1.688,axg:1.102,axga:2.062,gf:1.286,ga:1.786,mp:14},
   'sevilla':{xg:1.216,xga:1.271,hxg:1.338,hxga:1.144,axg:1.095,axga:1.398,gf:1.571,ga:1.571,mp:14},
   'racing santander':{xg:1.588,xga:2.296,hxg:1.747,hxga:2.067,axg:1.429,axga:2.526,gf:1.643,ga:2.357,mp:14},
