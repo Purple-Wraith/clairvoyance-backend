@@ -2974,110 +2974,157 @@ window.CFB_ENS={mc:.70,bay:.18,elo:.12};
 // Elo is the most fundamental long-run signal (real per-surface ratings
 // already in ATP_DB/WTA_DB), so it's the anchor component adaptiveTick()
 // nudges based on measured tennis accuracy.
-// ── Sport calibration constants (Platt-scaling, logit-space bias) ──────────
-// Original derivation, 155-bet sample: MLB 44 bets 70.5% actual vs 59.5%
-// model avg; NHL 46 bets 82.6% vs 58.4%; NBA 45 bets 86.7% vs 62.0%; TEN
-// 20 bets 100% vs 74.0%. Correction applied at 40% of logit gap
-// (conservative anti-overfitting).
-//
-// MLB recomputed 2026-09-02 (live MLB-accuracy audit) against the real,
-// current, full settled ledger -- 1348 bets, not 44. The old B=0.19 was
-// a FLAT confidence BOOST applied to every single MLB prediction,
-// appropriate back when the tiny 44-bet sample looked underconfident
-// (actual 70.5% > model avg 59.5%). The current full sample tells a
-// very different story: MLB is now close to correctly calibrated in
-// aggregate (actual 67.4% vs model avg 65.6%, an 8.4pp logit gap vs the
-// original derivation's much larger one) -- meaning B=0.19 had become a
-// ~5.7x overcorrection, uniformly over-boosting confidence on every
-// MLB pick regardless of which probability band it actually fell in.
-// Recomputed with the exact same 40%-of-logit-gap methodology this
-// file already documents: B=0.033.
-//
-// This does NOT fully fix MLB's real remaining problem -- the
-// aggregate numbers hide a severe BAND-level miscalibration this same
-// audit found (50-60% band: actual exceeds predicted by 11-14pp,
-// genuinely underconfident; 75%+ band: predicted 86.5% but actual only
-// 68.2%, badly overconfident) that a single flat constant structurally
-// can't correct in both directions at once -- that's a real, separate,
-// larger architecture question (the app's other calibration layer,
-// window._calAdjProb, already does per-BAND correction but blends all
-// sports into one shared band pool, so MLB's own severe 75%+-band
-// overconfidence gets diluted by whichever other sports' picks land in
-// that same band) left for a future, explicitly-scoped fix rather than
-// bundled into this one. This change only removes the actively-wrong,
-// stale-sample uniform boost -- a clear, low-risk correction on its
-// own regardless of that larger question.
-//
-// NHL and TEN recomputed 2026-09-02 too (explicit follow-up request to
-// go deeper on MLB/tennis/NHL), same live-ledger methodology as MLB
-// above. NHL: 121 settled bets, actual 79.3% vs model avg 57.8% (was
-// 46-bet-derived, actual 82.6% vs 58.4%) -- still a real underconfidence
-// gap, just a smaller one than the original tiny sample suggested, so
-// B drops from 0.49 to 0.41, a modest reduction not a reversal. TEN
-// (ATP+WTA combined): 260 settled bets, actual 86.5% vs model avg 69.4%
-// (was 20-bet-derived, actual 100% vs 74.0% -- a 20-bet 100% actual is
-// itself a sign the original sample was too small to trust at all). B
-// drops from 0.76 to 0.42, a larger correction since the original
-// 100%-actual data point was the least statistically reliable of the
-// four sports' original derivations.
-//
-// NBA's constant (0.55) was ALSO checked and is similarly stale
-// (recomputes to 0.29 against 154 current bets) but NBA wasn't part of
-// this round's explicit scope (MLB/tennis/NHL) -- left untouched,
-// flagged the same way MLB's own note above already flagged the other
-// three before this update.
-// The 6 club-league sport tags a locked soccer pick's p.sport can actually
-// carry (see lockPick's _lockType map in _renderSocMatchCard) -- 'BL' kept
-// as a legacy alias for picks locked before the BL->BUND rename, matching
-// the same convention _leagueBtns/_SOCCER already use elsewhere. World Cup
+// ═══ ONE CALIBRATION LAYER (2026-12-02, owner: "run thorough audit and fix all issues") ═══════════════════════════════════════════════════════
+// BEFORE: sportCalibrate() added a static Platt shift to the HOME probability only (NHL +0.41 logit, soccer +0.37) and then a per-sport band table (_calAdjProb), learned from the PICKED side of
+//   24-300 settled picks, shifted p only when p >= .5.  The result was stepwise and non-monotone (NBA raw .7499 -> .8155 but .7500 -> .702), asymmetric (the same matchup priced differently at home
+//   and away, a neutral CFB game changing with the home label), applied a SECOND time inside tier(), and was defined three times (a headless-lock copy, a renderOverall copy and a boot copy) so the
+//   lock engine and the card could differ by 16 points.  On every unselected game the audit could replay it made the model WORSE (NHL Brier .2278 -> .2527 vs a .2496 base rate; NFL .1783 -> .1857;
+//   CFB .1577 -> .1622; NBA .189 -> .194).
+// NOW (one function, one code path, used by the lock page and the browser alike):
+//   * calCurve(p, knots) is SYMMETRIC (f(1-p) = 1 - f(p): the other side of a market is the exact mirror, no home/away or neutral-site dependence) and NON-DECREASING (knots are made monotone
+//     by pool-adjacent-violators).  The curve is piecewise linear through (.5,.5), one knot per band centre and (1,1).
+//   * EVIDENCE GATE: a sport's curve is applied ONLY when docs/adaptive_weights.json (cal_v2, written by the nightly recalibration) says so: >= 100 clean settled moneyline picks locked after
+//     CAL_GATE.epochMs (older stated probabilities already contain the old layer) AND a walk-forward Brier improvement over "no correction" with z >= 1.  Otherwise f is the IDENTITY, exactly:
+//     sportCalibrate(p, sport) === p.  Today that is every sport (NHL, NBA, NFL, CFB, the four European hockey leagues, soccer bands).  The mechanism and every constant stay so a sport can switch on later.
+//   * The learned table is read ONLY from adaptive_weights.json, never from this browser's localStorage, so the page and the headless lock run always agree.
+//   * tier() no longer applies a calibration of its own: the probability a card shows is the probability that decides tier, EV and the lock.
+//   Python reference + evidence tool: scripts/calibration_gate.py (scripts/test_calibration_layer.py fails if the two ever disagree).
+// SOCCER: the 3-way home/draw/away market keeps its explicit per-OUTCOME logit lift (SPORT_CAL.SOC.live); it is not a two-sided probability so symmetry does not apply to it (the soccer
+//   engine owns that, see _socCal).  Its band curve goes through the same gated, symmetric path as every other sport.
+// RETIRED (kept as data, never applied): SPORT_CAL.NHL.B = 0.41 (fit on 121 September picks; mean model p(home) .671 vs .520 actual over 435 finished NHL games) and SPORT_CAL.NBA.B = 0.
+// The 6 club-league sport tags a locked soccer pick's p.sport can actually carry (see lockPick's _lockType map in _renderSocMatchCard) -- 'BL' kept
+// as a legacy alias for picks locked before the BL->BUND rename, matching the same convention _leagueBtns/_SOCCER already use elsewhere. World Cup
 // ('SOC'/'WC') is intentionally excluded: different model, different context.
 const _SOC_LEAGUE_TAGS=new Set(['PL','LIGA','BUND','BL','CL','SERIEA','MLS']);
 const SPORT_CAL={
-  // MLB and WNBA constants removed 2026-09-08 -- both sports retired from
-  // the engine entirely, and nothing calls sportCalibrate(p,'MLB'|'WNBA')
-  // anymore (grep-confirmed zero remaining callers).
-  NHL:{B:0.41},  // avg model 57.8% → calibrated ~66.8% (actual 79.3%, 121-bet sample)
-  // NBA: 0.55 -> 0 (2026-10-05, owner approved). The old +0.55 logit shift came from a 44-bet sample that was mostly Finals PROPS (actual 86.7%), not game moneylines; applied to the HOME win
-  // probability of every game it pushed the average home team to ~70% across all 870 team pairings (the real NBA home win rate is ~58-60%) -- 10-21 points above the market on real preseason lines,
-  // i.e. fake PREMIUM home moneylines. scripts/test_nba_model.py now pins the league-wide average. Re-fit from settled NBA game bets (not props) once there are ~100.
-  NBA:{B:0},
-  // Soccer's 3-way (home/draw/away) market never ran through calibration
-  // at all -- the biggest remaining coverage gap the adaptive-learning
-  // audit found. Unlike a single win-prob sport, there's no one number to
-  // calibrate; applied independently to whichever side (home/draw/away) a
-  // given leg actually prices, same as how tennis's O/U sets/games markets
-  // already coexist with TEN's single ML calibration without needing to
-  // jointly reconcile to 1 -- each market is graded against its own price
-  // independently throughout this app, not as a coherent joint
-  // distribution. Real settled-bet sample, ML legs only (O/U intentionally
-  // excluded -- matches the existing app-wide convention that O/U/spread/
-  // prop markets for every sport rely on tier()'s downstream global-band
-  // correction only, never a dedicated Platt constant; MLB/NBA/NHL O/U
-  // never ran through sportCalibrate() either): 100-bet sample, avg model
-  // 58.6% vs actual 78.0%, same underconfidence direction as every other
-  // sport calibrated this session.
-  SOC:{B:0.3666}, // avg model 58.6% → calibrated ~68.7% (actual 78.0%, 100-bet ML sample, all 6 leagues combined)
+  NHL:{B:0.41,live:false},
+  NBA:{B:0,live:false},
+  SOC:{B:0.3666,live:true}, // avg model 58.6% -> ~68.7% (actual 78.0%, 100-bet ML sample, 6 leagues); per-outcome lift, owned by the soccer engine
 };
+const CAL_BANDS=[[.50,.55],[.55,.60],[.60,.65],[.65,.70],[.70,.75],[.75,1.0]];
+const CAL_SPORTS=['NHL','NBA','NFL','CFB','SHL','LIIGA','NLA','EXTRALIGA','SOC'];
+// epochMs = 2026-12-04 00:00 MT, the planned merge date -- bump it to the real merge time if that slips.  bandMinN/bandGap/bandCap are the old per-band rule, unchanged.
+const CAL_GATE={minN:100,minZ:1,warm:20,bandMinN:5,bandGap:.04,bandCap:.12,epochMs:1796367600000};
+function _calBandExp(i){return(CAL_BANDS[i][0]+Math.min(CAL_BANDS[i][1],.98))/2;}
+// rows = [{x: stated probability of the picked side, y: 1 win / 0 loss}] -> [{shift, n}] per band.  A band is trusted at n >= 5, moves 40% (n >= 10) / 20% of the way to the observed win rate,
+// only when the gap is >= 4 points, capped at +-12 points.  No decay memory: the table is a pure function of the rows.
+function calBandShifts(rows){
+  const cnt=CAL_BANDS.map(()=>[0,0]);
+  for(const r of rows){for(let i=0;i<CAL_BANDS.length;i++){if(r.x>=CAL_BANDS[i][0]&&r.x<CAL_BANDS[i][1]){cnt[i][0]++;cnt[i][1]+=r.y;break;}}}
+  return cnt.map((c,i)=>{
+    let s=0;
+    if(c[0]>=CAL_GATE.bandMinN){const gap=c[1]/c[0]-_calBandExp(i);if(Math.abs(gap)>=CAL_GATE.bandGap)s=Math.max(-CAL_GATE.bandCap,Math.min(CAL_GATE.bandCap,gap*(c[0]>=10?.40:.20)));}
+    return{shift:s,n:c[0]};
+  });
+}
+// [[q, g(q)]] at q = .5, the centre of every trusted band (n >= 5), 1: values non-decreasing (weighted pool-adjacent-violators), both ends pinned.
+function calKnots(shifts){
+  const qs=[.5],vals=[.5],wts=[1e9];
+  shifts.forEach((s,i)=>{if(s.n<CAL_GATE.bandMinN)return;const c=_calBandExp(i);qs.push(c);vals.push(Math.min(.97,Math.max(.5,c+s.shift)));wts.push(s.n);});   // an untrusted band has no knot: the curve interpolates across it
+  qs.push(1);vals.push(1);wts.push(1e9);
+  const bl=[];
+  for(let i=0;i<vals.length;i++){
+    bl.push([vals[i],wts[i],1]);
+    while(bl.length>1&&bl[bl.length-2][0]>bl[bl.length-1][0]){
+      const b2=bl.pop(),b1=bl.pop();
+      bl.push([(b1[0]*b1[1]+b2[0]*b2[1])/(b1[1]+b2[1]),b1[1]+b2[1],b1[2]+b2[2]]);
+    }
+  }
+  const out=[];let k=0;
+  for(const b of bl){for(let j=0;j<b[2];j++){out.push([qs[k],b[0]]);k++;}}
+  return out;
+}
+// f(p): g on the favourite side q = max(p, 1-p), mirrored below .5.
+function calCurve(p,kn){
+  const q=p>=.5?p:1-p;let g=q;
+  for(let i=0;i<kn.length-1;i++){if(q<=kn[i+1][0]){g=kn[i][1]+(kn[i+1][1]-kn[i][1])*(q-kn[i][0])/(kn[i+1][0]-kn[i][0]);break;}}
+  return p>=.5?g:1-g;
+}
+// Walk-forward gate for ONE sport.  rows = [{x,y}] in lock order.  Every pick after the first CAL_GATE.warm is scored with a table fitted on the picks BEFORE it only.
+function calFitSport(rows){
+  const n=rows.length,res={n,m:0,brierId:null,brierCal:null,gain:null,z:null,on:false,bands:null,knots:null};
+  const diffs=[];
+  for(let i=CAL_GATE.warm;i<n;i++){
+    const kn=calKnots(calBandShifts(rows.slice(0,i)));const r=rows[i];
+    diffs.push((r.x-r.y)*(r.x-r.y)-(calCurve(r.x,kn)-r.y)*(calCurve(r.x,kn)-r.y));
+  }
+  const m=diffs.length;res.m=m;
+  if(m>=2){
+    const mean=diffs.reduce((a,d)=>a+d,0)/m;
+    const vr=diffs.reduce((a,d)=>a+(d-mean)*(d-mean),0)/(m-1);
+    const se=vr>0?Math.sqrt(vr/m):0;
+    res.gain=mean;res.z=se>0?mean/se:(mean===0?0:99);
+    res.brierId=rows.slice(CAL_GATE.warm).reduce((a,r)=>a+(r.x-r.y)*(r.x-r.y),0)/m;res.brierCal=res.brierId-mean;
+    res.on=!!(n>=CAL_GATE.minN&&mean>0&&res.z>=CAL_GATE.minZ);
+  }
+  const sh=calBandShifts(rows);
+  res.bands={};sh.forEach((s,i)=>{if(s.shift!==0)res.bands[String(CAL_BANDS[i][0])]=+s.shift.toFixed(4);});
+  res.knots=calKnots(sh).map(k=>[+k[0].toFixed(5),+k[1].toFixed(5)]);
+  return res;
+}
+// The picks a sport's table is fitted on: settled, in scope, not a late lock, MONEYLINE only (sportCalibrate calibrates moneylines), not an alt-line row, locked on/after the epoch.
+// x = the model probability when the pick stored one (hockey rows blended with the market), else the stated probability.  Returns {SPORT: [{t,x,y}]} sorted by lock time.
+function calGatherRows(preds){
+  const by={};CAL_SPORTS.forEach(s=>{by[s]=[];});
+  (preds||getP()).forEach(p=>{
+    if(p.outcome!=='win'&&p.outcome!=='loss')return;
+    if(String(p.betType||'').toUpperCase()!=='ML'||p.altLine)return;
+    if(!_cvScoped(p)||!_calEligible(p))return;
+    const t=Number(p.lockedAt);if(!(t>=CAL_GATE.epochMs))return;
+    const u=window._normSport(p),sp=_SOC_LEAGUE_TAGS.has(u)?'SOC':u;
+    if(!by[sp])return;
+    const x=Number(p.modelProb!=null?p.modelProb:p.winProb);if(!(x>0&&x<1))return;
+    by[sp].push({t,x,y:p.outcome==='win'?1:0});
+  });
+  CAL_SPORTS.forEach(s=>by[s].sort((a,b)=>a.t-b.t));
+  return by;
+}
+// The next table (what the nightly recalibration writes to adaptive_weights.json as cal_v2).  A table that is already ON is frozen: only picks locked up to its fitThrough are used, because every
+// later pick was produced by the table itself.
+function calLearnV2(rowsBySport,prev){
+  const sports={};
+  CAL_SPORTS.forEach(s=>{
+    const pv=prev&&prev[s];let rows=rowsBySport[s]||[];
+    if(pv&&pv.on&&pv.fitThrough)rows=rows.filter(r=>r.t<=pv.fitThrough);
+    const f=calFitSport(rows.map(r=>({x:r.x,y:r.y})));
+    if(f.on)f.fitThrough=(pv&&pv.on&&pv.fitThrough)?pv.fitThrough:(rows.length?rows[rows.length-1].t:0);
+    else{f.knots=null;}
+    sports[s]=f;
+  });
+  return{version:2,epochMs:CAL_GATE.epochMs,gate:{minN:CAL_GATE.minN,minZ:CAL_GATE.minZ,warm:CAL_GATE.warm},sports};
+}
+function calRefreshV2(){
+  const next=calLearnV2(calGatherRows(),(window.__CV_CAL_V2&&window.__CV_CAL_V2.sports)||{});
+  window.__CV_CAL_V2_NEXT=next;
+  return next;
+}
+function _calTable(sport){
+  const t=window.__CV_CAL_V2&&window.__CV_CAL_V2.sports&&window.__CV_CAL_V2.sports[sport];
+  return(t&&t.on&&Array.isArray(t.knots)&&t.knots.length>=2)?t:null;
+}
+// THE calibration of a two-sided probability (sport = a CAL_SPORTS tag).  Identity unless that sport's table is ON.
+function _calAdjProb(p,sport){
+  if(!(p>0&&p<1))return p;
+  const t=_calTable(sport);
+  return t?calCurve(p,t.knots):p;
+}
+// Same, for a market type: a spread / O-U / prop probability moves only a fixed share of the moneyline correction (unchanged shares).  Still symmetric and monotone.
+function _calAdjProbByType(p,mktType,sport){
+  if(!(p>0&&p<1))return p;
+  const adjP=_calAdjProb(p,sport);
+  if(!mktType||mktType==='ML')return adjP;
+  const k=mktType==='OU'?.60:mktType==='SPREAD'?.75:mktType==='PROP'?.30:1;
+  return p+(adjP-p)*k;
+}
+window._calAdjProb=_calAdjProb;window._calAdjProbByType=_calAdjProbByType;
 function sportCalibrate(p,sport){
   const cal=SPORT_CAL[sport];
   let out=p;
-  if(cal){
+  if(cal&&cal.live){
     const lo=Math.log(Math.max(0.001,out)/Math.max(0.001,1-out));
     out=Math.min(0.94,Math.max(0.06,sigmoid(lo+cal.B)));
   }
-  // Auto-apply the adaptive probability-band correction (_calAdjProb —
-  // computed from real settled-bet accuracy vs. predicted probability
-  // in renderOverall's calibration report, and reloaded from
-  // localStorage on every boot) directly into the live probability
-  // every caller of sportCalibrate() uses downstream (MC sims, EV,
-  // display, grading) — not just the tier()-only re-pricing this used
-  // to be limited to. A detected miscalibration now actually feeds
-  // back into future predictions automatically instead of sitting in
-  // a report someone has to notice and act on by hand.
-  if(typeof window._calAdjProb==='function'){
-    const adjP=window._calAdjProb(out,sport);
-    if(adjP>0&&adjP<1)out=Math.min(0.94,Math.max(0.06,adjP));
-  }
+  if(_calTable(sport)){const adj=_calAdjProb(out,sport);if(adj>0&&adj<1)out=Math.min(0.94,Math.max(0.06,adj));}   // only a sport whose table is ON is touched (and clamped); the identity returns p itself
   return out;
 }
 let LOCKED_PROPS=(()=>{try{return JSON.parse(localStorage.getItem('locked_props')||'[]');}catch{return[];}})();
@@ -3771,7 +3818,7 @@ function _tbIn(p){
 // Analytics data source: getP() unless an Analytics renderer is running with a timing filter active.
 function _aP(){return(window._TB==='all'||!window._aCtx)?getP():getP().filter(_tbIn);}
 // ── Learning inputs exclude late locks (Part 3, 2026-10-02) ──────────────────────────────────────────────────────────
-// The adaptive calibration (renderOverall's per-band / per-sport loop -> window.__CV_CAL_ADJ_BY_SPORT ->
+// The adaptive calibration (calGatherRows / calLearnV2 -> window.__CV_CAL_V2_NEXT ->
 // docs/adaptive_weights.json) and adaptiveTick()'s ensemble-weight learning must only learn from honest predictions.
 // A pick locked after the game started (or ended) -- a late manual lock -- wins ~93% of the time in the European hockey
 // ledger because its result was largely known, so learning from it teaches the model it is under-confident. Eligible = NOT known-late. Unknown timing is kept, EXCEPT for
@@ -3949,12 +3996,10 @@ function _hkSrcTag(leg){
 // No market / stale / invalid -> null -> the caller keeps the pure model probability exactly as before (fail-open).
 //
 // WHERE IT SITS IN THE PIPELINE (documented so nothing is double-corrected):
-//   raw Poisson/MC  ->  ensemble blend  ->  sportCalibrate() [static Platt + adaptive per-sport bands]  ->  (euro puck line:
-//   10% margin-of-victory blend + per-sport SPREAD calibration)  ->  *** MARKET BLEND (here) ***  ->  [tier()'s own
-//   generic _calAdjProbByType() band re-pricing, applied later to every probability exactly as before].
+//   raw Poisson/MC  ->  ensemble blend  ->  sportCalibrate() [symmetric, monotone, evidence-gated: identity until a sport passes the gate]  ->  (euro puck line:
+//   10% margin-of-victory blend + per-sport SPREAD calibration)  ->  *** MARKET BLEND (here) ***.  tier() no longer re-applies any band lift (2026-12-02).
 //   sportCalibrate/_calAdj* correct the MODEL's own known bias against settled results, so they must run first (the market
-//   needs no such correction); the blend then shrinks the corrected model toward the market. tier()'s generic band
-//   re-pricing is untouched. The blended value is what the ens functions return as p / favCoverP / ouP, so the displayed
+//   needs no such correction); the blend then shrinks the corrected model toward the market. The blended value is what the ens functions return as p / favCoverP / ouP, so the displayed
 //   %, EV, _evalMkts tiers, _attachReasoning text and the locked winProb all see the same number.
 //
 // ALPHA IS A BACKTEST RESULT, NOT A GUESS (scripts/backtest_hockey_models.py blend): 2,292 NHL games with real closing
@@ -4466,22 +4511,10 @@ function _capMktP(p,mktT,league,side){
 }
 function ev(p,d){return+(p*d-1).toFixed(4)}
 function tier(p,e,mktType,marketAnchored,floors,capC){
-  // Apply calibration adjustment if available (computed by renderOverall or loaded from localStorage)
-  // marketAnchored (2026-10-03): the probability was already pulled toward the no-vig market by the hockey market blend
-  // (HOCKEY_MKT_BLEND_ALPHA). These bands correct the MODEL's historical bias (they were learned on model-only pick
-  // probabilities and are +5-11 points at 50-65%), and the model side was ALREADY corrected by sportCalibrate()/the per-
-  // sport SPREAD calibration BEFORE blending -- re-applying them to a market-anchored probability would double-correct
-  // the model share and wrongly "correct" the market share (measured on the 2026-10-02 slate: it turned six NHL ML legs
-  // at -4% EV vs the real price into OPTIMAL/PREMIUM). Tier thresholds below are unchanged.
-  if(!marketAnchored&&window._calAdjProbByType&&p>0&&p<1){
-    const adjP=window._calAdjProbByType(p,mktType||'ML');
-    if(adjP!==p&&adjP>0&&adjP<1){
-      // Scale EV proportionally: adjE = adjP * (e+1)/p - 1
-      // This preserves the odds (dec = (e+1)/p) while re-pricing at the corrected probability
-      e=+(adjP*(e+1)/p-1).toFixed(4);
-      p=adjP;
-    }
-  }
+  // tier() grades the probability it is GIVEN (2026-12-02): it used to apply the pooled all-sport band lift (_calAdjProbByType) a SECOND time on top of sportCalibrate(), so the probability a
+  // card displayed (and its EV) differed from the one that decided the grade, the lock and the unit size (NY ML shown "PREMIUM 70.6%, EV -7.6%").  Any calibration is now applied ONCE, at the
+  // probability's source (sportCalibrate / _calAdjProbByType in the card builders; identity unless the evidence gate has switched a sport on), so p and e here ARE the displayed numbers.
+  // mktType / marketAnchored are kept so every caller keeps its signature.
   // capC (non-moneyline confidence ceiling, MARKET_P_CEILING): the band re-pricing above is learned mostly from moneylines and pushes mid-band spread / O-U probabilities UP by 4-7 points,
   // so it must not carry a leg back over its ceiling -- clamp AFTER it (same odds: e' = p'(e+1)/p - 1). Passed only by _evalMkts, only for non-ML, non-market-anchored rows.
   if(capC!=null&&p>capC&&p>0){e=+(capC*(e+1)/p-1).toFixed(4);p=capC;}
@@ -16958,185 +16991,13 @@ function renderOverall(){
     _logLossScore=lSum/_scoredBets.length;
   }
 
-  // ── Compute & store per-band calibration adjustments ─────────────────────
-  // Each qualifying band gets an adjustment: partial Bayesian update toward actual win rate.
-  // Rate of update: 40% move toward actual when n≥10, 20% when n≥5, skip <5.
-  // Stored in localStorage so they persist across sessions and apply to live grading.
-  const _calAdjKey='cv_cal_adj_v2';
-  const _prevAdj=JSON.parse(S.g(_calAdjKey,'{}')||'{}');
-  const _newAdj={..._prevAdj};
-  const _calLog=[]; // tracks what changed this run
-  for(const b of cal){
-    if(b.act===null||b.n<5)continue;
-    const lrate=b.n>=10?0.40:0.20; // learning rate
-    if(b.off>=0.04){
-      const rawShift=(b.act-b.exp)*lrate; // positive=boost, negative=reduce
-      const prev=_prevAdj[b.min]||0;
-      const next=Math.max(-0.12,Math.min(0.12,rawShift)); // cap at ±12pp
-      _newAdj[b.min]=next;
-      const changed=Math.abs(next-prev)>0.005;
-      _calLog.push({lbl:b.lbl,n:b.n,act:b.act,exp:b.exp,adj:next,prev,changed,dir:b.dir});
-    }else{
-      // Band is calibrated — decay any existing adjustment back toward 0 (10% decay)
-      if(_prevAdj[b.min]&&Math.abs(_prevAdj[b.min])>0.005){
-        _newAdj[b.min]=_prevAdj[b.min]*0.90;
-        _calLog.push({lbl:b.lbl,n:b.n,act:b.act,exp:b.exp,adj:_newAdj[b.min],prev:_prevAdj[b.min],changed:true,dir:'decay'});
-      }else{
-        delete _newAdj[b.min];
-      }
-    }
-  }
-  S.s(_calAdjKey,JSON.stringify(_newAdj));
-  window.__CV_CAL_ADJ=_newAdj;
-  // Helper: apply calibration adjustment to a raw probability
-  window._calAdjProb=(p)=>{
-    for(const b of calBands){
-      if(p>=b.min&&p<b.max){
-        const adj=_newAdj[b.min]||0;
-        return Math.max(0.35,Math.min(0.97,p+adj));
-      }
-    }
-    return p;
-  };
-  // Market-type-aware calibration: O/U and spread have different adjustment profiles
-  window._calAdjProbByType = function(p, mktType) {
-    if (!window._calAdjProb || p <= 0 || p >= 1) return p;
-    // ML: full calibration adjustment
-    if (!mktType || mktType === 'ML') return window._calAdjProb(p);
-    // O/U: reduce adjustment by 40% (historically less underconfident on totals)
-    if (mktType === 'OU') {
-      const adjP = window._calAdjProb(p);
-      return p + (adjP - p) * 0.60;
-    }
-    // Spread: reduce adjustment by 25%
-    if (mktType === 'SPREAD') {
-      const adjP = window._calAdjProb(p);
-      return p + (adjP - p) * 0.75;
-    }
-    // Props: conservative adjustment — props are harder to model, calibration less reliable
-    if (mktType === 'PROP') {
-      const adjP = window._calAdjProb(p);
-      return p + (adjP - p) * 0.30;
-    }
-    return window._calAdjProb(p);
-  };
-  // ── Per-sport calibration (additive -- doesn't remove the global,
-  // all-sports block above, which stays the fallback) ────────────────
-  // Real gap found (2026-09-02 MLB-accuracy audit, explicit per-band-
-  // system follow-up): the block above pools EVERY sport's settled bets
-  // into one shared set of probability bands -- a sport with a real,
-  // distinct miscalibration gets averaged together with whichever other
-  // sports land in the same band, diluting/masking each sport's true,
-  // separate correction. Computed only for the sports sportCalibrate()/
-  // SPORT_CAL still special-case (NHL/NBA/SOC -- MLB, WNBA, and TEN were
-  // all removed 2026-09-08/earlier when their engines were fully retired;
-  // nothing calls sportCalibrate() with any of those three tags anymore)
-  // -- every other sport (CFB, NFL, props, etc.) keeps using the global/
-  // blended adjustment above exactly as before, unchanged. Deliberately
-  // NOT threaded
-  // through tier()'s own separate _calAdjProbByType call (~30 call
-  // sites across every sport's pick-generation code, several of them
-  // dense one-line template literals) -- sportCalibrate() is the
-  // single point every sport's probability already passes through
-  // before MC display/EV/tier() ever see it, so fixing it there reaches
-  // every downstream consumer without that much larger, higher-risk
-  // surface. An omitted/unknown sport here (tier()'s own pass, or any
-  // sport without its own slot) falls back to exactly the global
-  // adjustment below, so nothing calling the old 1-arg shape changes.
-  const _calAdjBySportKey='cv_cal_adj_by_sport_v1';
-  const _prevAdjBySport=JSON.parse(S.g(_calAdjBySportKey,'{}')||'{}');
-  const _newAdjBySport={};
-  // resetStale (European hockey only): a band with fewer than 5 CLEAN (pre-start) picks keeps no old correction -- every
-  // value those leagues carried so far was learned from a pool that included late locks, so with no clean evidence the
-  // honest adjustment is 0, not a stale contaminated number. Only applied once the lock-timing index has loaded (otherwise
-  // every euro pick looks 'unknown' and this would wipe the table for a moment).
-  const _calcBandAdjFor=(bets,prevForSport,resetStale)=>{
-    const out={...prevForSport};
-    for(const b of calBands){
-      const bp=bets.filter(p=>p.winProb>=b.min&&p.winProb<b.max);
-      const n=bp.length;
-      if(n<5){if(resetStale&&window._tbIdx)delete out[b.min];continue;}
-      const bw=bp.filter(p=>p.outcome==='win').length;
-      const act=bw/n;
-      const exp=(b.min+Math.min(b.max,.98))/2;
-      const off=Math.abs(act-exp);
-      const lrate=n>=10?0.40:0.20;
-      if(off>=0.04){
-        const rawShift=(act-exp)*lrate;
-        out[b.min]=Math.max(-0.12,Math.min(0.12,rawShift));
-      }else if(prevForSport[b.min]&&Math.abs(prevForSport[b.min])>0.005){
-        out[b.min]=prevForSport[b.min]*0.90;
-      }else{
-        delete out[b.min];
-      }
-    }
-    return out;
-  };
-  // SHL/LIIGA/NLA/EXTRALIGA added 2026-10-01, explicit accuracy/
-  // reliability audit: these 4 leagues (added 2026-09-22) had real
-  // settled-bet history (22-80 bets each by this point) but were never
-  // added to this loop, AND their own ens() functions never called
-  // sportCalibrate() at all -- so unlike every other sport here, they
-  // got NEITHER the static historical Platt correction NOR this adaptive
-  // per-band one. Confirmed live via a real-ledger audit: SPREAD picks
-  // graded 67%+ (claimed PREMIUM confidence, avg ~75% predicted) actually
-  // hit only 50-65% in 3 of the 4 leagues (NLA the worst: 74% predicted,
-  // 50.0% actual on n=12) -- a real, measurable overconfidence problem,
-  // not a sample-noise artifact, and the exact failure mode this per-
-  // sport loop exists to catch and correct automatically. _spUC matches
-  // these 4 directly (no shared-tag ambiguity like CFB/NFL's 'FOOTBALL').
-  for(const _sp of ['NHL','NBA','SOC','CFB','NFL','SHL','LIIGA','NLA','EXTRALIGA']){
-    // _spUC precomputed once per pick near the top of this function (see
-    // that comment for why mutating these fresh getP() objects is safe)
-    // -- reused here instead of recomputing .toUpperCase() per item per
-    // sport, same fix as bySport/byLeague above and for the identical
-    // reason: measured this block alone adding several real seconds to
-    // renderOverall() before this change (8.25s vs the 0.9-3.7s range
-    // already established), confirming this run into the same redundant-
-    // recompute pattern already fixed elsewhere in this function.
-    // CFB added 2026-09-09 -- was the one sport with real weight excluded
-    // from this loop entirely, running on static hardcoded ensemble/rank
-    // constants that never corrected for actual bet outcomes (62.3% win
-    // rate at an avg -193.7 ML price needs ~66% to break even). CFB is
-    // tagged sport:'FOOTBALL'/league:'CFB' (shared sport tag with NFL, see
-    // lockPickCFB/lockPickNFL2), so unlike NHL/NBA it can't be matched via
-    // _spUC — needs the league field instead, same reason SOC needs
-    // _SOC_LEAGUE_TAGS rather than a plain _spUC equality check.
-    // NFL added same day as a same-session follow-up -- identical gap
-    // (sportCalibrate(p,'NFL') at the NFL pick-generation call site was
-    // already wired to read this table, same as CFB's was, it just never
-    // had an 'NFL' entry to read), same league-field fix needed since NFL
-    // shares the exact 'FOOTBALL' sport tag with CFB.
-    const _spBets=_sp==='SOC'
-      ?_calSrc.filter(p=>_SOC_LEAGUE_TAGS.has(p._spUC))
-      :_sp==='CFB'||_sp==='NFL'
-      ?_calSrc.filter(p=>(p.league||'').toUpperCase()===_sp)
-      :_calSrc.filter(p=>p._spUC===_sp);
-    _newAdjBySport[_sp]=_calcBandAdjFor(_spBets,_prevAdjBySport[_sp]||{},_CAL_EXCL_UNKNOWN.has(_sp));
-  }
-  S.s(_calAdjBySportKey,JSON.stringify(_newAdjBySport));
-  window.__CV_CAL_ADJ_BY_SPORT=_newAdjBySport;
-  window._calAdjProb=(p,sport)=>{
-    const bySport=sport&&_newAdjBySport[sport];
-    for(const b of calBands){
-      if(p>=b.min&&p<b.max){
-        const hasOwn=bySport&&bySport[b.min]!==undefined;
-        const adj=hasOwn?bySport[b.min]:(_newAdj[b.min]||0);
-        return Math.max(0.35,Math.min(0.97,p+adj));
-      }
-    }
-    return p;
-  };
-  window._calAdjProbByType=function(p,mktType,sport){
-    if(!window._calAdjProb||p<=0||p>=1)return p;
-    if(!mktType||mktType==='ML')return window._calAdjProb(p,sport);
-    const adjP=window._calAdjProb(p,sport);
-    if(mktType==='OU')return p+(adjP-p)*0.60;
-    if(mktType==='SPREAD')return p+(adjP-p)*0.75;
-    if(mktType==='PROP')return p+(adjP-p)*0.30;
-    return adjP;
-  };
-  const _calAdjApplied=Object.keys(_newAdj).length>0;
+  // ── Calibration (2026-12-02): REPORT ONLY here.  The probability correction itself is ONE function (sportCalibrate / _calAdjProb near SPORT_CAL), identity unless a sport has passed the
+  // evidence gate, and its table comes only from adaptive_weights.json (cal_v2) -- never from this browser, so the card and the lock engine cannot disagree.  This block just refreshes the
+  // gate evidence (window.__CV_CAL_V2_NEXT) the report below shows and the nightly recalibration persists.
+  const _newAdj={};              // per-band shifts shown in the band rows: none are applied, the layer is the gate table
+  const _calLog=[];              // the old "recalibration log" is gone: nothing is learned per browser any more
+  try{calRefreshV2();}catch(e){console.error('calRefreshV2',e);}
+  const _calAdjApplied=false;
   const _calLastRun=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
 
   // Engine agreement index — how often model consensus matches outcome
@@ -17315,11 +17176,11 @@ function renderOverall(){
     const bar=Math.min(b.act||0,1)*100;
     const expBar=b.exp*100;
     const status=b.off<0.04?'CALIBRATED':b.off<0.08?'SLIGHT DRIFT':'NEEDS RECALIBRATION';
-    const drift=b.act!==null?(b.act>b.exp?'UNDERCONFIDENT — actual win rate exceeds model prediction. Probability boosted to match reality.':'OVERCONFIDENT — actual win rate below model prediction. Probability reduced to prevent grade inflation.'):'';
+    const drift=b.act!==null?(b.act>b.exp?'UNDERCONFIDENT — actual win rate exceeds the stated probability (report only: no correction is applied unless the evidence gate switches the sport on).':'OVERCONFIDENT — actual win rate is below the stated probability (report only: no correction is applied unless the evidence gate switches the sport on).'):'';
     const bandAdj=(_newAdj&&_newAdj[b.min])||0;
     const adjLabel=Math.abs(bandAdj)>0.005?(bandAdj>0?`BOOSTED +${(bandAdj*100).toFixed(1)}pp`:`REDUCED ${(bandAdj*100).toFixed(1)}pp`):'NO ADJ';
     const adjColor=bandAdj>0.005?'#00e644':bandAdj<-0.005?'var(--hc)':'var(--t3)';
-    const action=b.off<0.04?`Picks in this band are hitting at the expected rate. Calibration adjustment decaying toward zero.`:b.off<0.08?`Minor deviation of ${(b.off*100).toFixed(1)}%. Engine has applied a ${Math.abs(bandAdj*100).toFixed(1)}pp probability correction — monitor over next 10+ picks.`:`Deviation of ${(b.off*100).toFixed(1)}% detected. Active recalibration: picks in this band have their probability ${bandAdj>0?'boosted':'reduced'} by ${Math.abs(bandAdj*100).toFixed(1)}pp when graded.`;
+    const action=b.off<0.04?`Picks in this band are hitting at the expected rate.`:`Deviation of ${(b.off*100).toFixed(1)}% from the stated probability across all pick types and sports (a pooled picked-side figure: it is not applied to any probability, see the CALIBRATION LAYER box).`;
     return`<div style="margin-bottom:14px;padding:10px;background:rgba(0,0,0,.25);border-radius:4px;border-left:3px solid ${col}">
       <div style="display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:15px;margin-bottom:6px;flex-wrap:wrap;gap:6px">
         <span style="color:var(--t2);font-weight:700">CONFIDENCE BAND: ${b.lbl}</span>
@@ -17600,33 +17461,11 @@ function renderOverall(){
       </div>
     </div>`:''}
     <div style="background:rgba(0,200,255,.04);border:1px solid rgba(0,200,255,.12);border-radius:4px;padding:8px 10px;margin-bottom:12px;font-family:var(--mono);font-size:14px;color:var(--t3);line-height:1.7">
-      <strong style="color:var(--ic)">HOW TO READ:</strong> CALIBRATED = actual ≈ expected (within 4%). SLIGHT DRIFT = 4–8% gap — minor correction applied. NEEDS RECALIBRATION = 8%+ gap — engine has reduced unit size for this band and is boosting sample weight from recent picks to realign.
+      <strong style="color:var(--ic)">HOW TO READ:</strong> CALIBRATED = actual ≈ expected (within 4%). SLIGHT DRIFT = 4–8% gap. NEEDS RECALIBRATION = 8%+ gap. This is a report on picked sides: it does not change any probability. Corrections are applied per sport only once the CALIBRATION LAYER evidence gate passes.
     </div>
     ${cal.length?cal.map(calRow).join(''):'<div class="empty" style="padding:10px">NEED 3+ BETS PER CONFIDENCE BAND TO CALCULATE</div>'}
 
-    ${_calLog.length?`
-    <div style="margin-top:14px;border-top:1px solid rgba(0,200,255,.15);padding-top:12px">
-      <div style="font-family:var(--mono);font-size:14px;letter-spacing:2px;color:var(--pc);margin-bottom:8px">▸ RECALIBRATION LOG — LAST RUN ${_calLastRun}</div>
-      <div style="font-family:var(--mono);font-size:14px;color:var(--t3);margin-bottom:8px;line-height:1.6">Adjustments are applied to all future pick probabilities in qualifying bands. Each adjustment is a partial Bayesian update (40% rate for n≥10, 20% for n≥5) toward observed win rates. Max cap: ±12 percentage points per band. Adjustments decay 10% per recalibration cycle when a band returns to calibrated.</div>
-      <div style="display:grid;gap:6px">
-        ${_calLog.map(r=>{
-          const adjCol=r.adj>0.02?'#00e644':r.adj<-0.02?'var(--hc)':'var(--t3)';
-          const adjSign=r.adj>=0?'+':'';
-          const dirLabel=r.dir==='decay'?'CALIBRATED → ADJ DECAYING':r.dir==='over'?'UNDERCONFIDENT → PROB BOOSTED':'OVERCONFIDENT → PROB REDUCED';
-          const dirCol=r.dir==='decay'?'var(--t3)':r.dir==='over'?'#00e644':'var(--hc)';
-          return`<div style="background:rgba(0,0,0,.3);border:1px solid rgba(${r.adj>0?'0,200,255':r.dir==='decay'?'255,255,255':'255,32,144'},.15);border-radius:4px;padding:8px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <span style="font-family:var(--mono);font-size:15px;color:var(--t2);font-weight:700;min-width:70px">${r.lbl}</span>
-            <span style="font-family:var(--mono);font-size:14px;color:var(--t3)">N=${r.n} · ACT ${(r.act*100).toFixed(0)}% vs EXP ${(r.exp*100).toFixed(0)}%</span>
-            <span style="font-family:var(--mono);font-size:14px;color:${dirCol};flex:1">${dirLabel}</span>
-            <span style="font-family:var(--mono);font-size:15px;font-weight:700;color:${adjCol}">${adjSign}${(r.adj*100).toFixed(1)}pp ADJ</span>
-            ${r.prev&&Math.abs(r.prev-r.adj)>0.002?`<span style="font-family:var(--mono);font-size:13px;color:var(--t3)">(prev ${r.prev>=0?'+':''}${(r.prev*100).toFixed(1)}pp)</span>`:''}
-          </div>`;
-        }).join('')}
-      </div>
-      <div style="margin-top:8px;font-family:var(--mono);font-size:14px;color:var(--t3);padding:7px 10px;background:rgba(0,200,255,.04);border-radius:4px;line-height:1.6">
-        <strong style="color:var(--nc)">WHAT TO EXPECT GOING FORWARD:</strong> Picks whose raw model probability falls in a boosted band will show a slightly higher adjusted confidence score, making it easier for them to reach PREMIUM or OPTIMAL tier. Picks in reduced bands will need a higher raw probability to qualify. This self-corrects over time — as the engine's actual win rates converge to expected, adjustments decay back to zero. You don't need to change anything; recalibration runs automatically each time you open the Overall tab.
-      </div>
-    </div>`:''}
+    ${_calGateHTML()}
   </div>`;
 
   // Insights
@@ -18656,21 +18495,13 @@ function renderAdaptiveLearning(){
       html+=changes.map(c=>`<div style="font-family:var(--mono);font-size:16px;color:${c.delta>0?'#00e644':'var(--hc)'};margin-bottom:2px">${c.delta>0?'↑':'↓'} ${c.sport} ${c.key}: ${c.delta>0?'+':''}${c.delta.toFixed(1)}%</div>`).join('');
     }
     if(!changes.length&&Math.abs(accDelta)<0.3&&betsDelta===0)html+=`<div style="font-family:var(--mono);font-size:16px;color:var(--t3)">No significant changes — model stable.</div>`;
-    // Probability-band calibration adjustments — the correction layer
-    // sportCalibrate() now applies automatically to every live MLB/NHL/
-    // NBA/TEN prediction (window._calAdjProb, recomputed by the Overall
-    // tab's calibration report and reloaded from localStorage on every
-    // boot). This was previously invisible here even though it's the
-    // actual mechanism feeding detected miscalibration back into future
-    // picks — surfacing it so a cycle's real effect on live probability
-    // is visible, not just weight deltas.
+    // Probability calibration (2026-12-02): one symmetric, monotone layer per sport, identity until a sport passes the evidence gate (see SPORT_CAL).  Shows only the sports whose table is ON.
     try{
-      const _adj=JSON.parse(S.g('cv_cal_adj_v2','{}')||'{}');
-      const _bandLbls={0.50:'50-55%',0.55:'55-60%',0.60:'60-65%',0.65:'65-70%',0.70:'70-75%',0.75:'75%+'};
-      const _adjEntries=Object.entries(_adj).filter(([,v])=>Math.abs(v)>0.005);
-      if(_adjEntries.length){
-        html+=`<div style="font-family:var(--mono);font-size:15px;color:var(--t3);margin:8px 0 3px">LIVE PROBABILITY CORRECTIONS (applied automatically to every new pick):</div>`;
-        html+=_adjEntries.map(([min,v])=>`<div style="font-family:var(--mono);font-size:16px;color:${v>0?'#00e644':'var(--hc)'};margin-bottom:2px">${v>0?'▲':'▼'} ${_bandLbls[min]||min+'%+'} band: ${v>0?'+':''}${(v*100).toFixed(1)}pp</div>`).join('');
+      const _t=(window.__CV_CAL_V2&&window.__CV_CAL_V2.sports)||{};
+      const _on=Object.keys(_t).filter(k=>_t[k]&&_t[k].on);
+      if(_on.length){
+        html+=`<div style="font-family:var(--mono);font-size:15px;color:var(--t3);margin:8px 0 3px">LIVE PROBABILITY CORRECTIONS (applied to every new pick of these sports):</div>`;
+        html+=_on.map(k=>{const bs=_t[k].bands||{};return Object.keys(bs).sort().map(bk=>`<div style="font-family:var(--mono);font-size:16px;color:${bs[bk]>0?'#00e644':'var(--hc)'};margin-bottom:2px">${bs[bk]>0?'▲':'▼'} ${k} ${Math.round(bk*100)}%+ band: ${bs[bk]>0?'+':''}${(bs[bk]*100).toFixed(1)}pp</div>`).join('');}).join('');
       }
     }catch(e){}
     html+=`</div>`;
@@ -19554,7 +19385,7 @@ function _scraperHealthHTML(log){
   }).join('');
 }
 
-// ── Calibration drift monitor — current cal_adj_by_sport snapshot ──────
+// ── Calibration drift monitor — current cal_v2 snapshot ──────
 // Goal: surface which sports/confidence-bands the adaptive-learning loop
 // is correcting up vs down, and by how much, so a model quietly
 // degrading shows up here before it's a subscriber-facing problem.
@@ -19566,32 +19397,39 @@ function _scraperHealthHTML(log){
 // table here rather than also building a history mechanism (that would
 // mean touching auto_lock_settle.py's recalibration path, out of scope
 // for this panel's own risk budget -- see this commit's own notes).
-function _calDriftHTML(weights){
-  const bySport=weights&&weights.cal_adj_by_sport;
-  if(!bySport||!Object.keys(bySport).length){
-    return`<div class="empty">NO CALIBRATION DATA YET</div>`;
-  }
-  const genLine=weights.generatedUTC?`<div style="font-family:var(--mono);font-size:14px;color:var(--t3);margin-bottom:8px">SNAPSHOT: ${_ehEsc(weights.generatedUTC)} (current correction only — no history logged yet)</div>`:'';
-  const ci=weights.cal_inputs;
-  const inLine=ci?`<div style="font-family:var(--mono);font-size:14px;color:var(--t3);margin-bottom:8px">LEARNED FROM ${ci.used} OF ${ci.settled} SETTLED PICKS · ${ci.excluded} WITHHELD (LOCKED AFTER GAME START${ci.byLeague&&Object.keys(ci.byLeague).length?': '+Object.keys(ci.byLeague).map(k=>_ehEsc(k)+' '+ci.byLeague[k]).join(', '):''}) · ${Object.keys(ci.unknownKept||{}).length?'UNKNOWN-TIMING KEPT: '+Object.keys(ci.unknownKept).map(k=>_ehEsc(k)+' '+ci.unknownKept[k]).join(', '):'NO UNKNOWN-TIMING PICKS KEPT'}</div>`:'';
-  const rows=Object.keys(bySport).map(sp=>{
-    const bands=bySport[sp]||{};
-    const bandKeys=Object.keys(bands).sort((a,b)=>parseFloat(a)-parseFloat(b));
-    if(!bandKeys.length)return'';
-    const cells=bandKeys.map(bk=>{
-      const v=bands[bk];
-      const color=v>0?'#00e644':v<0?'#ff1a1a':'var(--t3)';
-      const sign=v>0?'+':'';
-      return`<div style="text-align:center;min-width:56px"><div style="font-family:var(--mono);font-size:12px;color:var(--t3)">${(parseFloat(bk)*100).toFixed(0)}%</div><div style="font-family:var(--orb);font-size:15px;font-weight:700;color:${color}">${sign}${(v*100).toFixed(1)}</div></div>`;
-    }).join('');
-    return`<div class="card" style="margin-bottom:6px;padding:8px 10px">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <div style="font-family:var(--mono);font-size:15px;letter-spacing:1px;color:var(--pc);min-width:70px">${_ehEsc(sp)}</div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">${cells}</div>
-      </div>
+function _calGateTable(v2){
+  const sp=v2&&v2.sports;
+  if(!sp)return'';
+  const g=(v2.gate)||{minN:CAL_GATE.minN,minZ:CAL_GATE.minZ};
+  const rows=CAL_SPORTS.map(s=>{
+    const t=sp[s]||{n:0,on:false};
+    const on=!!t.on,col=on?'#00e644':'var(--t3)';
+    const ev=(t.m>=2&&t.brierId!=null)?`walk-forward Brier ${(+t.brierId).toFixed(4)} vs ${(+t.brierCal).toFixed(4)} with the table (z ${(+t.z).toFixed(2)})`:'no walk-forward evidence yet';
+    const bands=on?Object.keys(t.bands||{}).sort().map(k=>`${Math.round(k*100)}%+ ${t.bands[k]>0?'+':''}${(t.bands[k]*100).toFixed(1)}pp`).join(' · '):'';
+    return`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);font-family:var(--mono);font-size:14px">
+      <span style="min-width:84px;color:var(--pc);letter-spacing:1px">${s}</span>
+      <span style="min-width:96px;font-weight:700;color:${col}">${on?'TABLE ON':'IDENTITY'}</span>
+      <span style="color:var(--t3)">${t.n||0} of ${g.minN} clean picks · ${ev}${bands?' · '+bands:''}</span>
     </div>`;
   }).join('');
-  return genLine+inLine+rows;
+  return`<div style="margin-bottom:6px">${rows}</div>`;
+}
+function _calGateHTML(){
+  const v2=window.__CV_CAL_V2_NEXT;
+  return`<div style="margin-top:14px;border-top:1px solid rgba(0,200,255,.15);padding-top:12px">
+    <div style="font-family:var(--mono);font-size:14px;letter-spacing:2px;color:var(--pc);margin-bottom:8px">▸ CALIBRATION LAYER — EVIDENCE GATE</div>
+    <div style="font-family:var(--mono);font-size:14px;color:var(--t3);margin-bottom:8px;line-height:1.6">One symmetric, monotone correction for every sport and for the lock engine alike. A sport's correction stays OFF (stated probability = model probability) until ${CAL_GATE.minN} clean settled moneyline picks locked after ${new Date(CAL_GATE.epochMs).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})} show a walk-forward Brier improvement (z of ${CAL_GATE.minZ} or more). The nightly recalibration writes the table to adaptive_weights.json; this page and the lock engine read only that file.</div>
+    ${_calGateTable(v2)}
+  </div>`;
+}
+// ── Calibration drift monitor (the committed cal_v2 snapshot: which sports are corrected, how) ──
+function _calDriftHTML(weights){
+  const v2=weights&&weights.cal_v2;
+  if(!v2||!v2.sports||!Object.keys(v2.sports).length){
+    return`<div class="empty">NO CALIBRATION DATA YET</div>`;
+  }
+  const genLine=weights.generatedUTC?`<div style="font-family:var(--mono);font-size:14px;color:var(--t3);margin-bottom:8px">SNAPSHOT: ${_ehEsc(weights.generatedUTC)} (a sport shows IDENTITY until it has ${v2.gate?v2.gate.minN:CAL_GATE.minN} clean settled picks and a walk-forward Brier gain)</div>`:'';
+  return genLine+_calGateTable(v2);
 }
 
 // ── Ledger integrity checker — on-demand only, see runLedgerIntegrityCheck ──
@@ -19847,7 +19685,7 @@ async function renderEngineHealth(){
     ${scraperHtml}
     <div style="font-family:var(--mono);font-size:15px;color:var(--pc);letter-spacing:2px;margin:14px 0 8px">// HOCKEY ODDS COVERAGE — GAMES WITH A REAL, FRESH PRICE (REQUIRED TO QUALIFY)</div>
     ${oddsHtml}
-    <div style="font-family:var(--mono);font-size:15px;color:var(--pc);letter-spacing:2px;margin:14px 0 8px">// CALIBRATION DRIFT — cal_adj_by_sport (CURRENT SNAPSHOT)</div>
+    <div style="font-family:var(--mono);font-size:15px;color:var(--pc);letter-spacing:2px;margin:14px 0 8px">// CALIBRATION LAYER — cal_v2 (CURRENT SNAPSHOT)</div>
     ${calHtml}
     <div style="font-family:var(--mono);font-size:15px;color:var(--pc);letter-spacing:2px;margin:14px 0 8px">// LEDGER INTEGRITY CHECK</div>
     <div class="card" style="padding:10px 12px;margin-bottom:8px">
@@ -27919,52 +27757,13 @@ document.addEventListener('DOMContentLoaded',()=>{(async()=>{
   }
 
   startSplash();
-  // ── Load calibration adjustments so tier()/sportCalibrate() work on
-  // first render -- for BOTH a real interactive session (localStorage)
-  // and a fresh headless one with no localStorage at all (the automated
-  // lock pipeline). Per-sport data (cv_cal_adj_by_sport_v1) prefers
-  // this device's own localStorage when present, else falls back to
-  // adaptive_weights.json's server-committed snapshot -- same
-  // durable-default-then-local-layering pattern already used for
-  // ENS/NHL_ENS/etc below, extended to calibration so a headless
-  // automated run (which starts with zero localStorage every time,
-  // same as any other GH Actions job) gets a real per-sport correction
-  // too, not just whatever ships hardcoded in SPORT_CAL.
+  // ── Calibration table (2026-12-02): ONE source for every session, interactive or headless.  sportCalibrate() / _calAdjProb read window.__CV_CAL_V2, loaded ONLY from the committed
+  // docs/adaptive_weights.json (cal_v2, written by the nightly recalibration -- see scripts/auto_lock_settle.py run_adaptive_recalibration).  Nothing is read from this browser's localStorage, so
+  // the card a subscriber sees and the headless lock run price a game with the identical function.  File missing / unreadable / no cal_v2 -> {} -> every sport runs as the identity.
   try{
-    const _storedAdj=JSON.parse(S.g('cv_cal_adj_v2','{}')||'{}');
-    const _calBandsInit=[{min:.50,max:.55},{min:.55,max:.60},{min:.60,max:.65},{min:.65,max:.70},{min:.70,max:.75},{min:.75,max:1.0}];
-    let _storedAdjBySport=JSON.parse(S.g('cv_cal_adj_by_sport_v1','{}')||'{}');
-    if(!Object.keys(_storedAdjBySport).length){
-      try{
-        const _awCal=await fetch('adaptive_weights.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
-        if(_awCal&&_awCal.cal_adj_by_sport)_storedAdjBySport=_awCal.cal_adj_by_sport;
-      }catch(e){}
-    }
-    if(Object.keys(_storedAdj).length>0||Object.keys(_storedAdjBySport).length>0){
-      window.__CV_CAL_ADJ=_storedAdj;
-      window.__CV_CAL_ADJ_BY_SPORT=_storedAdjBySport;
-      window._calAdjProb=(p,sport)=>{
-        const bySport=sport&&_storedAdjBySport[sport];
-        for(const b of _calBandsInit){
-          if(p>=b.min&&p<b.max){
-            const hasOwn=bySport&&bySport[b.min]!==undefined;
-            const adj=hasOwn?bySport[b.min]:(_storedAdj[b.min]||0);
-            return Math.max(0.35,Math.min(0.97,p+adj));
-          }
-        }
-        return p;
-      };
-      window._calAdjProbByType = function(p, mktType, sport) {
-        if (!window._calAdjProb || p <= 0 || p >= 1) return p;
-        if (!mktType || mktType === 'ML') return window._calAdjProb(p,sport);
-        const adjP = window._calAdjProb(p,sport);
-        if (mktType === 'OU') return p + (adjP - p) * 0.60;
-        if (mktType === 'SPREAD') return p + (adjP - p) * 0.75;
-        if (mktType === 'PROP') return p + (adjP - p) * 0.30;
-        return adjP;
-      };
-    }
-  }catch(e){}
+    const _awCal=await fetch('adaptive_weights.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+    window.__CV_CAL_V2=(_awCal&&_awCal.cal_v2&&_awCal.cal_v2.sports)?_awCal.cal_v2:{version:2,sports:{}};
+  }catch(e){window.__CV_CAL_V2={version:2,sports:{}};}
   // Real gap, found and fixed: adaptiveTick()'s learned ensemble weights
   // used to ONLY ever persist to this browser's own localStorage --
   // meaningless for the automated lock pipeline, which runs a fresh
