@@ -792,12 +792,12 @@ rect.mom-pin{fill:rgba(255,221,0,.09)}line.mom-pin{stroke:var(--gc);stroke-width
 .sc-date{font-family:var(--mono);font-size:14px;min-height:34px;padding:4px 8px;background:var(--b1);border:1px solid var(--pc);border-radius:3px;color:var(--pc);color-scheme:dark}
 .sc-day{font-family:var(--orb);font-size:15px;font-weight:700;letter-spacing:1.5px;color:var(--t);padding:0 4px}
 .sc-meta{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--t3);margin:2px 0 10px}
-.sc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+.sc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
 .sc-card.sc-trk{cursor:pointer}.sc-card.sc-trk:hover{border-color:rgba(0,240,255,.5)}.sc-card .gt-btn{margin-top:8px}.sc-card{min-width:0;padding:8px 10px;background:rgba(34,36,46,.55);border:1px solid var(--w2);border-left:3px solid var(--w3);border-radius:3px;font-family:var(--mono)}
 .sc-card.st-in{border-left-color:var(--hc)}.sc-card.st-pre{border-left-color:var(--nc)}.sc-card.st-post{border-left-color:rgba(255,255,255,.28)}
 .sc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:6px;font-size:11px;letter-spacing:.08em}
 .sc-lg{color:var(--nc);border:1px solid currentColor;border-radius:2px;padding:0 5px;white-space:nowrap}
-.sc-st{min-width:0;color:var(--t3);text-align:right;line-height:1.25;overflow-wrap:anywhere}
+.sc-st{min-width:0;color:var(--t3);text-align:right;line-height:1.25;overflow-wrap:anywhere}.sc-card.st-pre .sc-st{white-space:nowrap}
 .sc-card.st-in .sc-st{color:var(--hc);font-weight:700}
 .sc-pulse{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:var(--hc);animation:scpulse 1.4s ease-in-out infinite}
 @keyframes scpulse{0%,100%{opacity:1}50%{opacity:.25}}
@@ -810,7 +810,12 @@ rect.mom-pin{fill:rgba(255,221,0,.09)}line.mom-pin{stroke:var(--gc);stroke-width
 .sc-card.st-pre .sc-sc{color:var(--t3);font-weight:400}
 .sc-lk{margin-top:6px;display:flex;flex-direction:column;gap:3px}
 .sc-card.st-pre .sc-sc.sc-sw{color:var(--t2);font-weight:700}.sc-card.st-pre .sc-sc.sc-sw.fav{color:var(--nc)}
-.sc-sim{margin-top:6px;padding-top:5px;border-top:1px dashed var(--w2);font-size:11px;line-height:1.5;letter-spacing:.03em;color:var(--t2)}.sc-sim b{color:var(--t);font-weight:700}.sc-sim.na,.sc-sim.wait{color:var(--t3)}
+.sc-lines{margin-top:6px;padding-top:5px;border-top:1px dashed var(--w2)}
+.sc-ln{display:grid;grid-template-columns:50px minmax(0,1fr);gap:4px;min-height:17px;font-size:11px;line-height:1.55;letter-spacing:.02em;color:var(--t2);white-space:nowrap}
+.sc-ln .sc-l0{color:var(--t3);letter-spacing:0}.sc-ln .sc-lv{display:flex;min-width:0;overflow:hidden}.sc-ln .vt{min-width:0;overflow:hidden;text-overflow:ellipsis}.sc-ln .vp{flex:none;white-space:pre}.sc-ln b{color:var(--t);font-weight:700}.sc-ln .na{color:var(--t3)}
+.sc-ln.best .sc-lv{color:#f000ff;font-weight:700;text-shadow:0 0 6px rgba(240,0,255,.45)}
+@media (max-width:640px){.sc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sc-card{padding:8px}.sc-ln{grid-template-columns:48px minmax(0,1fr);gap:2px;font-size:10.5px;letter-spacing:0}.sc-tz{display:none}}
+@media (pointer:coarse){.sc-btn{min-height:44px}.sc-date{min-height:44px}}
 .sc-pick{font-size:11px;padding:1px 6px;border:1px solid var(--nc);border-radius:2px;color:var(--nc);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sc-pick.w{border-color:var(--rc);color:var(--rc)}.sc-pick.l{border-color:var(--hc);color:var(--hc)}
 .sc-empty{padding:26px 10px;text-align:center;font-family:var(--mono);font-size:14px;letter-spacing:.08em;color:var(--t3)}
@@ -20713,9 +20718,10 @@ function _gradeSettledPick(e){
   if(margin===0)return'push';
   return margin>0?'win':'loss';
 }
-async function computeTopPicksToday(){
+async function computeTopPicksToday(forDay){   // forDay (optional, the SCORES tab): the same card builders for another day, so every game's adjusted lines get registered; the lock legs of a real run are put back untouched
+  const keepLegs=forDay?window._autoLockLegs:null;
   window._autoLockLegs=[];
-  const todayIso=today();
+  const todayIso=forDay||today();
   const localIsoOf=d0=>{const d=new Date(d0);return isNaN(d)?(d0||'').slice(0,10):d.toLocaleDateString('sv-SE',{timeZone:'America/Denver'});};
   try{
     if(typeof _cfbGameCard==='function'){
@@ -20767,9 +20773,15 @@ async function computeTopPicksToday(){
     }
   }catch(e){}
   try{
-    const r=await fetch('data.json',{cache:'no-store'});
-    const cvData=r.ok?await r.json():null;
-    const nbaToday=cvData?.nba?.today||[];
+    let nbaToday;
+    if(forDay&&forDay!==today()){        // another day: the NBA schedule file carries the games (data.json only has tonight's)
+      if(!window._NBA_SCHED&&typeof loadNBASchedule==='function'){try{await loadNBASchedule();}catch(e){}}
+      nbaToday=((window._NBA_SCHED&&window._NBA_SCHED.games)||[]).filter(g=>g&&!g.carried&&!g.postponed&&!g.preseason);
+    }else{
+      const r=await fetch('data.json',{cache:'no-store'});
+      const cvData=r.ok?await r.json():null;
+      nbaToday=cvData?.nba?.today||[];
+    }
     nbaToday.forEach(g=>{
       if(!g.date||localIsoOf(g.date)!==todayIso)return;
       const espnEv={
@@ -20803,6 +20815,7 @@ async function computeTopPicksToday(){
     }
   }catch(e){}
   await new Promise(r=>setTimeout(r,300));
+  if(forDay){window._autoLockLegs=keepLegs;return[];}
   return window._autoLockLegs||[];
 }
 // ── live / final result for a Top Picks row ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -25034,12 +25047,17 @@ function _scStatus(g,b){
   if(/postpon|cancel/i.test(g.note||''))return g.note;
   return new Date(g.startMs).toLocaleTimeString([],{hour:'numeric',minute:'2-digit',timeZoneName:'short'});   // the viewer's own time zone
 }
-// ── SIM on UPCOMING cards (owner 2026-12-01: "show the sims info for games that haven't started yet so I can just go in scores tab and see sim information on game cards") ──────────────────────────────────────
-// Every upcoming card carries the same seeded Monte Carlo the SIMULATIONS tab runs (_simRun: the league engine's own model of the matchup + the posted line, home edge / injuries / form on, deterministic):
-// win % on each team row, then the projected score, projected total, the posted O/U with OVER %, and (soccer) the draw %.  Games run one at a time, only the ones on screen, each result is cached for 30 min, and a game
-// with no team model yet says so instead of showing league averages.  Nothing here locks or emails anything.
+// ── SIM + LINES on UPCOMING cards (owner 2026-12-01: sim info on the cards; then "make it uniform so total and spread lines [are] on same spot, and also indicate best adjusted lines regardless of if they are included on the locked locks") ──
+// Every upcoming card carries the SAME five rows in the SAME order, so a spread / total / adjusted line is always in the same place from card to card ("—" where a league has none):
+//   PROJ     projected score + total from the seeded simulation the SIMULATIONS tab runs (_simRun, 4,000 runs, home edge / injuries / form on)
+//   SPREAD   the posted spread (the favourite) + the simulation's chance the favourite covers it     [NBA / NFL / CFB / NHL: the leagues whose schedule carries a posted spread]
+//   TOTAL    the posted O/U + the simulation's lean (O / U) and its chance
+//   ADJ SPR  the best ADJUSTED spread the engine offers for this game, read from the registry TOP ADJUSTED LINES uses (the league cards' own _altRowFor), whether or not anyone locked them;
+//   ADJ TOT  the best ADJUSTED total; the game's single best adjusted line is lit magenta and starred.  An adjusted line is an estimate, not a pick.
+// Soccer adds a DRAW row at the bottom.  The simulation runs one game at a time for the cards on screen (cached 30 min); the adjusted lines come from running each league's card builder once for the shown day
+// (computeTopPicksToday(day), 30 min cache) -- the same model run the Top Picks tab does.  A matchup with no team model says so instead of showing league averages.  Nothing here locks or emails anything.
 const _SC_SIM_N=4000,_SC_SIM_TTL=1800000;
-_SC.sim={};_SC.simWant=[];_SC.simBusy=false;
+_SC.sim={};_SC.adj={};_SC.simWant=[];_SC.simBusy=false;_SC.adjBusy=false;
 function _scSimKey(g){return g.k+'|'+g.home+'|'+g.away+'|'+_scDayOf(g.startMs);}
 function _scSimName(g,side){   // the name the simulator's team picker holds: NFL / CFB take the club's name (the card carries ESPN's abbreviation), everything else the card's own label
   const a=side==='h'?g.home:g.away;
@@ -25049,11 +25067,30 @@ function _scSimName(g,side){   // the name the simulator's team picker holds: NF
   }catch(e){return null;}
   return a;
 }
+// the posted spread of one schedule fixture -> {fav:'h'|'a',pts} (NBA names the favourite; NFL / CFB carry "KC -2.5"; NHL's puck line has no favourite field, so the moneyline picks it; else the number is the home handicap)
+function _scSpreadOf(gm,k){
+  if(!gm)return null;
+  const s=parseFloat(gm.spread);if(!isFinite(s)||s===0)return null;
+  const up=x=>String(x==null?'':x).toUpperCase().trim();let fav=null;
+  if(gm.spreadFav)fav=up(gm.spreadFav)===up(gm.home)?'h':up(gm.spreadFav)===up(gm.away)?'a':null;
+  else if(gm.spreadDetails){const m=/^(.+?)\s[+-][\d.]+$/.exec(String(gm.spreadDetails).trim());if(m)fav=up(m[1])===up(gm.home)?'h':up(m[1])===up(gm.away)?'a':null;}
+  if(!fav&&k==='nhl'){const hm=parseFloat(gm.homeML),am=parseFloat(gm.awayML);if(isFinite(hm)&&isFinite(am)&&hm!==am)fav=hm<am?'h':'a';}
+  if(!fav)fav=s<0?'h':'a';
+  return{fav,pts:Math.abs(s)};
+}
+function _scCoverP(s,sp){   // share of the simulated games (pushes left out) in which the favourite wins by MORE than the posted spread
+  if(!s||!s.hS||!s.aS||!sp)return null;
+  let w=0,l=0;
+  for(let i=0;i<s.N;i++){const m=(sp.fav==='h'?s.hS[i]-s.aS[i]:s.aS[i]-s.hS[i])-sp.pts;if(m>0)w++;else if(m<0)l++;}
+  return w+l?w/(w+l):null;
+}
 function _scSimCompute(g){
   const hn=_scSimName(g,'h'),an=_scSimName(g,'a');if(!hn||!an||hn===an)return null;
   const s=_simRun(g.k,hn,an,_SC_SIM_N,{injury:true,home:true,neutral:false,playoff:false,form:true,weather:false});
   if(!s||!s.hasModel)return null;                       // no team model for this matchup: the sim would be league averages, which is not a prediction
-  return{hP:s.hP,aP:s.aP,dP:s.dP||0,hM:s.hMean,aM:s.aMean,tM:s.totMean,line:s.line,lineSrc:s.lineSrc,overP:s.overP,soccer:!!(s.cfg&&s.cfg.soccer),goals:!!(s.cfg&&s.cfg.unit==='goals')};
+  const sp=_scSpreadOf(s.posted&&s.posted.game,g.k),cp=sp?_scCoverP(s,sp):null,oNP=s.overNP!=null?s.overNP:s.overP;
+  return{hP:s.hP,aP:s.aP,dP:s.dP||0,hM:s.hMean,aM:s.aMean,tM:s.totMean,soccer:!!(s.cfg&&s.cfg.soccer),goals:!!(s.cfg&&s.cfg.unit==='goals'),
+    line:s.lineSrc==='posted'?s.line:null,lean:oNP>=.5?'O':'U',leanP:oNP>=.5?oNP:1-oNP,sp:sp&&cp!=null?{fav:sp.fav,pts:sp.pts,p:cp}:null};
 }
 function _scSimKick(){   // one game per call; the repaint that follows calls it again until nothing on screen is left to run
   if(_SC.simBusy||!_scVisible())return;
@@ -25065,17 +25102,48 @@ function _scSimKick(){   // one game per call; the repaint that follows calls it
     _SC.sim[_scSimKey(g)]={r,ts:Date.now()};
   }).finally(()=>{_SC.simBusy=false;if(_scVisible()){_scPaint(true);_scSimKick();}});
 }
+// the adjusted lines of the shown day: run the league card builders once (they register every game's adjusted lines in window._altReg, which is where TOP ADJUSTED LINES reads them)
+function _scAdjKick(){
+  if(_SC.adjBusy||!_scVisible()||!(_SC.simWant||[]).length)return;
+  const day=_scDay(),c=_SC.adj[day];
+  if(c&&Date.now()-c.ts<_SC_SIM_TTL)return;
+  if(window._tpComputeP){window._tpComputeP.then(()=>setTimeout(_scAdjKick,200),()=>setTimeout(_scAdjKick,200));return;}   // never two model runs at once (they share window._autoLockLegs)
+  _SC.adjBusy=true;
+  Promise.resolve().then(()=>day===today()?_tpComputeShared():computeTopPicksToday(day)).catch(e=>console.warn('[CV] scores adjusted lines failed',e)).finally(()=>{
+    _SC.adj[day]={ts:Date.now()};_SC.adjBusy=false;if(_scVisible())_scPaint(true);});
+}
+function _scKick(){_scSimKick();_scAdjKick();}
+// this game's best adjusted spread / total (highest estimated win probability) and which of the two is the game's best overall
+function _scAdjFor(g,day){
+  const reg=window._altReg||{};let spr=null,ou=null;
+  Object.keys(reg).forEach(k=>{
+    const r=reg[k];if(!r||!r.alt||r.date!==day)return;
+    if((_TP_TAG[r.sport]||r.sport)!==g.tag||!_tkMatch(r.hA,g.home)||!_tkMatch(r.awA,g.away))return;
+    if(r.alt.mkt==='OU'){if(!ou||r.alt.prob>ou.prob)ou=r.alt;}else if(!spr||r.alt.prob>spr.prob)spr=r.alt;
+  });
+  return{spr,ou,best:spr&&ou?(ou.prob>=spr.prob?'ou':'spr'):spr?'spr':ou?'ou':null};
+}
 function _scSimPct(v){return Math.round(v*100)+'%';}
 function _scSimRow(g){return _SC.sim[_scSimKey(g)];}
-function _scSimLine(g){
+function _scLinesHTML(g){
   if(!SIM_CFG[g.k])return'';
-  const c=_scSimRow(g);
-  if(!c)return'<div class="sc-sim wait">SIM …</div>';
-  if(!c.r)return'<div class="sc-sim na" title="No team model for this matchup yet, so no simulation is shown.">SIM · NO TEAM MODEL YET</div>';
-  const r=c.r,f=v=>r.goals?v.toFixed(1):String(Math.round(v));
-  const ou=r.lineSrc==='posted'?` · O/U <b>${_simFmtLine(r.line)}</b> OVER <b>${_scSimPct(r.overP)}</b>`:'';
-  const dr=r.soccer?` · DRAW <b>${_scSimPct(r.dP)}</b>`:'';
-  return`<div class="sc-sim" title="Monte Carlo simulation (${_SC_SIM_N.toLocaleString()} runs) from the same ${_escHtml(g.tag)} engine model as its tab: home edge, injuries and form on. Projection only, not a pick. Win % includes overtime / shootout.">SIM · PROJ <b>${f(r.aM)}–${f(r.hM)}</b> · TOTAL <b>${f(r.tM)}</b>${ou}${dr}</div>`;
+  const day=_scDayOf(g.startMs),c=_scSimRow(g),r=c&&c.r,wait='…',none='—',adjDone=!!_SC.adj[day];
+  const f=v=>r.goals?v.toFixed(1):String(Math.round(v));
+  const ln=(lbl,val,cls,title)=>'<div class="sc-ln'+(cls?' '+cls:'')+'"'+(title?' title="'+_escHtml(title)+'"':'')+'><span class="sc-l0">'+lbl+'</span><span class="sc-lv">'+val+'</span></div>';
+  const vv=(main,tail)=>'<span class="vt">'+main+'</span>'+(tail?'<span class="vp"> · '+tail+'</span>':'');     // the name / line may shrink with an ellipsis, the chance never does
+  const name=side=>_escHtml(side==='h'?g.home:g.away);
+  const proj=!c?wait:!r?'<span class="na" title="No team model for this matchup yet, so no simulation is shown.">NO TEAM MODEL</span>'
+    :vv(`<b>${f(r.aM)}–${f(r.hM)}</b>`,f(r.tM));
+  const spread=!c?wait:r&&r.sp?vv(`${name(r.sp.fav)} <b>-${_simFmtLine(r.sp.pts)}</b>`,_scSimPct(r.sp.p)):none;
+  const total=!c?wait:r&&r.line!=null?vv(`<b>${_simFmtLine(r.line)}</b>`,r.lean+' '+_scSimPct(r.leanP)):none;
+  const adj=_scAdjFor(g,day),ab=a=>String(a.label).replace(/^OVER\s/,'O ').replace(/^UNDER\s/,'U ');
+  const adjRow=(key,lbl)=>{const a=adj[key];if(!a)return ln(lbl,adjDone?none:wait,'');const best=adj.best===key;
+    return ln(lbl,vv(_escHtml(ab(a)),_scSimPct(a.prob)+(best?'★':'')),best?'best':'',(best?'Best adjusted line for this game. ':'')+'Adjusted line (estimated win chance, estimated price): the posted line moved to a safer number. Shown whether or not it is locked.');};
+  const tip='Monte Carlo simulation ('+_SC_SIM_N.toLocaleString()+' runs) from the same '+g.tag+' engine model as its tab: home edge, injuries and form on. Projection only, not a pick. Win % includes overtime / shootout.';
+  return`<div class="sc-lines">`
+    +ln('PROJ',proj,'',tip)+ln('SPREAD',spread,'','Posted spread: the favourite, and the simulated chance it covers.')+ln('TOTAL',total,'','Posted over/under, and the simulation\'s lean (O = over, U = under) with its chance.')
+    +adjRow('spr','ADJ SPR')+adjRow('ou','ADJ TOT')
+    +(r&&r.soccer?ln('DRAW',`<b>${_scSimPct(r.dP)}</b>`,'','Simulated chance of a draw after 90 minutes.'):'')+`</div>`;
 }
 function _scCardHTML(x){
   const g=x.g,b=x.b,sport=g.k==='nba'||g.k==='nhl'||g.k==='cfb'||g.k==='nfl'?g.k:_LV_ESPN.some(d=>d.k===g.k)?'soccer':g.k;
@@ -25087,9 +25155,9 @@ function _scCardHTML(x){
   const st=_scStatus(g,b),lk=x.locks.map(p=>`<div class="sc-pick${p.outcome==='win'?' w':p.outcome==='loss'?' l':''}" title="Engine pick locked on this game: ${_escHtml(p.betOn)}">LOCKED ${_escHtml(p.betOn)}${p.outcome==='win'?' ✓':p.outcome==='loss'?' ✗':''}</div>`).join('');
   const tr=b!=='pre'&&_gtCovered(g);                                    // live or finished ESPN game: the whole card opens the game tracker
   return`<div class="sc-card st-${b}${tr?' sc-trk':''}" role="listitem" data-b="${b}" data-lg="${_escHtml(g.tag)}"${tr?` data-gk="${_escHtml(g.k)}" data-gid="${_escHtml(g.id)}"`:''} aria-label="${_escHtml(g.tag+': '+g.away+(show?' '+g.awayScore:'')+' at '+g.home+(show?' '+g.homeScore:'')+', '+(b==='in'?'live, ':'')+st)}">`
-    +`<div class="sc-top"><span class="sc-lg">${_escHtml(g.tag)}</span><span class="sc-st">${b==='in'?'<span class="sc-pulse" aria-hidden="true"></span>':''}${_escHtml(st)}</span></div>`
+    +`<div class="sc-top"><span class="sc-lg">${_escHtml(g.tag)}</span><span class="sc-st">${b==='in'?'<span class="sc-pulse" aria-hidden="true"></span>':''}${b==='pre'?_escHtml(st).replace(/(\s[A-Z]{2,5})$/,'<span class="sc-tz">$1</span>'):_escHtml(st)}</span></div>`
     +row('a',g.away,g.awayScore,g.awayLogo)+row('h',g.home,g.homeScore,g.homeLogo)
-    +(b==='pre'&&!/postpon|cancel/i.test(g.note||'')?_scSimLine(g):'')
+    +(b==='pre'&&!/postpon|cancel/i.test(g.note||'')?_scLinesHTML(g):'')
     +(lk?`<div class="sc-lk">${lk}</div>`:'')+(tr?`<button type="button" class="gt-btn" data-gt="1">TRACK ▸</button>`:'')+`</div>`;
 }
 function _scPaint(quiet){
@@ -25126,11 +25194,11 @@ function _scPaint(quiet){
     +`<div class="sc-chips" role="group" aria-label="Filter by status">${_SC_ST.map(([v,l])=>btn('st',v,l,_SC.st===v,v==='ALL'?inLg.length:inLg.filter(x=>x.b===v).length)).join('')}</div>`
     +`<div class="sc-meta" role="status">${SD.ready?`${all.length} GAME${all.length===1?'':'S'}${nLive?' · '+nLive+' LIVE':''}${upd?' · '+upd:''}${isToday&&nLive?' · AUTO-REFRESHING':''}`:'LOADING…'}${SD.missing.length?' · NO DATA FROM '+SD.missing.join(', '):''}</div>`
     +body;
-  if(html===_SC.sig&&root.firstChild){_scSimKick();return;}
+  if(html===_SC.sig&&root.firstChild){_scKick();return;}
   const fk=ae&&root.contains(ae)?ae.getAttribute('data-scf'):null;
   root.innerHTML=html;_SC.sig=html;
   if(fk){const n=root.querySelector('[data-scf="'+fk.replace(/"/g,'\\"')+'"]');if(n)n.focus({preventScroll:true});}
-  _scSimKick();
+  _scKick();
 }
 function _scEnsureEuro(){
   if(_SC.euroP)return;
@@ -34070,7 +34138,7 @@ function _simSummarize(sport,home,away,N,flags,P,S,cfg,posted,typed,seedKey){
     totMean:totMean,totStd:totStd,modelT:P.modelT,center:P.center,wMkt:P.wMkt,wDesc:P.wDesc,mktMu:P.mktMu,posted:posted||null,
     line:line,lineSrc:lineSrc,modelLine:modelLine,ou:line,overP:o.over,underP:o.under,pushP:o.push,overNP:overNP,alt:alt,
     blowoutP:S.blow/N,p10h:_simHPct(S.hH,10),p90h:_simHPct(S.hH,90),p10a:_simHPct(S.aH,10),p90a:_simHPct(S.aH,90),p10t:_simHPct(S.tH,10),p90t:_simHPct(S.tH,90),
-    hDist:_simBins(S.hH,12),aDist:_simBins(S.aH,12),totDist:_simBins(S.tH,12),tHist:S.tH,trend:trend,outliers:outliers,lamH:P.lamH,lamA:P.lamA};
+    hDist:_simBins(S.hH,12),aDist:_simBins(S.aH,12),totDist:_simBins(S.tH,12),tHist:S.tH,hS:S.hS,aS:S.aS,trend:trend,outliers:outliers,lamH:P.lamH,lamA:P.lamA};
 }
 
 /* ── runSimulator ───────────────────────────────────────────────── */
@@ -37926,7 +37994,7 @@ function _mlRenderSubs(){
         <div class="ml-act"><button class="ml-btn go" onclick="mlRenew('${_escHtml(s.email)}','${p.product}')"${p.promo?' title="They paid: start a normal paid 30 days from today"':''}>${p.promo?'RENEW AS PAID':'RENEW'}</button><button class="ml-btn rm" onclick="mlRemove('${_escHtml(s.email)}','${p.product}')">REMOVE</button></div></div>`;
     }).join('');
     const paidN=s.active_count-(s.promo_count||0);
-    const price=s.active_count?((paidN?`$${s.price} / 30 days · ${paidN} paid list${paidN===1?'':'s'}`:'free month · no charge')+(paidN&&s.promo_count?` + ${s.promo_count} free`:'')):'no active lists';
+    const price=s.active_count?((paidN?`$${s.price} / 30 days${s.legacy_price?' (original price)':''} · ${paidN} paid list${paidN===1?'':'s'}`:'free month · no charge')+(paidN&&s.promo_count?` + ${s.promo_count} free`:'')):'no active lists';
     return `<div class="ml-sub ${s.status}" data-email="${_escHtml(s.email)}"><div class="ml-eh"><div><div class="ml-em">${_escHtml(s.email)}</div><div class="ml-dl">${price}</div></div>
       <div class="ml-act"><span class="ml-pill ${s.status}">${s.status.toUpperCase()}</span>
       <button class="ml-btn go" onclick="mlRenewAll('${_escHtml(s.email)}')">${s.promo_count?'RENEW ALL AS PAID':'RENEW ALL'}</button><button class="ml-btn" onclick="mlReceipt('${_escHtml(s.email)}')">SEND RECEIPT</button></div></div>${prow}</div>`;
@@ -37963,7 +38031,7 @@ function _mlRenderAdd(){
   const chips=d.products.map(p=>`<button class="ml-chip${_ml.sel[p.key]?' on':''}" aria-pressed="${!!_ml.sel[p.key]}" onclick="_ml.sel['${p.key}']=!_ml.sel['${p.key}'];_mlRenderAdd()">${_escHtml(p.label.toUpperCase())}</button>`).join('');
   const n=Object.values(_ml.sel).filter(Boolean).length;
   const promo=!!_ml.promo,ref=!!_ml.ref;
-  const price=n?(promo?`${n} list${n===1?'':'s'} · FREE (no charge, not counted as revenue)`:`$${d.pricing[Math.min(n,5)]||'?'} for ${n} list${n===1?'':'s'} (standard pricing)`):(promo?'pick the lists to give them for free':'pick the lists they paid for');
+  const price=n?(promo?`${n} list${n===1?'':'s'} · FREE (no charge, not counted as revenue)`:`$${((d.legacy_emails||[]).includes((_ml.email||'').trim().toLowerCase())?d.pricing_legacy:d.pricing)[Math.min(n,5)]||'?'} for ${n} list${n===1?'':'s'} (${(d.legacy_emails||[]).includes((_ml.email||'').trim().toLowerCase())?'their original price':'standard pricing'})`):(promo?'pick the lists to give them for free':'pick the lists they paid for');
   const msg=_ml.msg?`<div class="ml-msg ${_ml.msg.ok?'ok':'err'}" id="ml-msg">${_escHtml(_ml.msg.text)}</div>`:'';
   el.innerHTML=`<div class="ml-top"><div><div class="ml-h">ADD / RENEW</div><div class="ml-hs">WHEN SOMEONE PAYS (VENMO): ADD THEM HERE</div></div></div>
   <div class="ml-card"><div class="ml-ct">SUBSCRIBER</div>
@@ -37984,8 +38052,8 @@ function _mlRenderAdd(){
 }
 // ── ANALYTICS TAB (rebuilt 2026-11-03) ───────────────────────────────────────────────────────────────────────────────────────────────────
 // Two different money numbers, never mixed up:
-//   COLLECTED     = money in. Inferred from the add / renew log (nothing records the real Venmo amounts): a first $20 sport is $20, adding a second sport to a running $20 plan is $15,
-//                   renewing both at once is $35. Drawn as bars, split by what the payment was.
+//   COLLECTED     = money in. Inferred from the add / renew log (nothing records the real Venmo amounts): a first sport costs its ladder price, adding a sport to a running plan is the price difference ($20 on the new prices, $15 on the original ones),
+//                   renewing everything at once is the plan price. Drawn as bars, split by what the payment was.
 //   ACTIVE VALUE  = the standard 30-day price of everything paid and running at that moment (a run-rate snapshot, what the old chart showed). Drawn as the green line.
 // Everything on the page is interactive and kept in memory only (nothing is stored in the browser): the money tiles preset the chart, a bar picks a week, the legend / list rows /
 // search filter the payment table, and the expiry card has a horizon. Every string that came from the list goes through _escHtml; handlers only ever receive indexes or fixed keys.
@@ -38015,7 +38083,7 @@ function _mlRenderAna(){
   ${a.weekly_collected===undefined?`<div class="ml-card"><div class="ml-ct" style="color:#ffd500">RESTART THE MAILING LIST SERVER</div><div class="ml-msg">The server on your Mac is still running an older version, so the money-in figures below are missing or out of date. Restart it (or run <span class="np">python3 scripts/subscribers_admin.py</span> again) and refresh.</div></div>`:''}
   <div id="ml-a-kpi"></div>
   <div class="ml-card"><div class="ml-ct">REVENUE BY WEEK</div><div id="ml-a-ctl"></div><div id="ml-a-chart"></div><div id="ml-a-detail"></div>
-    <div class="ml-msg">COLLECTED is money in, inferred from adds and renewals (adding a second sport to a $20 plan counts $15). ACTIVE VALUE is the standard 30-day price of everything running that week. Weeks run Monday to Sunday, Mountain time. Tap a bar to see that week's payments below.</div></div>
+    <div class="ml-msg">COLLECTED is money in, inferred from adds and renewals (adding a sport to a running plan counts the price difference: $20 on the new prices, $15 on the original ones). ACTIVE VALUE is the standard 30-day price of everything running that week. Weeks run Monday to Sunday, Mountain time. Tap a bar to see that week's payments below.</div></div>
   <div class="ml-card" id="ml-a-ledger"><div class="ml-ct">PAYMENTS (ESTIMATED)</div><div id="ml-a-lctl"></div><div class="ml-bar"><input class="ml-in" id="ml-a-q" type="search" placeholder="Search email" value="${_escHtml(A.q)}" oninput="_mlA().q=this.value;_mlA().limit=12;_mlAnaRows()"></div><div id="ml-a-rows"></div></div>
   <div class="ml-card"><div class="ml-ct">BY LIST</div><div id="ml-a-lists"></div></div>
   <div class="ml-card"><div class="ml-ct">EXPIRING SOON</div><div id="ml-a-exp"></div></div>
@@ -38128,7 +38196,7 @@ function _mlAnaRows(){
     <td><i class="ml-kd" style="background:${_ML_KIND_COLOR[p.kind]}"></i>${_escHtml(p.kind_label)}</td><td class="r">${_mlMoney(_mlShare(p,A))}${A.prod!=='all'&&p.products.length>1?`<div class="ml-dl">of ${_mlMoney(p.amount)}</div>`:''}</td></tr>`).join('');
   el.innerHTML=`<div class="ml-sum"><b>${rows.length}</b> payment${rows.length===1?'':'s'} · <b class="g">${_mlMoney(total)}</b>${A.week||A.kind!=='all'||A.prod!=='all'||A.q?' · filtered':''}</div>
     ${rows.length?`<div class="ml-tw"><table class="ml-t"><tr>${th('ts','WHEN')}${th('email','EMAIL')}<th>LISTS</th>${th('kind','TYPE')}${th('amount','AMOUNT').replace('<th>','<th class="r">')}</tr>${body}</table></div>${rows.length>shown.length?`<div style="margin-top:8px"><button type="button" class="ml-btn go" onclick="mlAnaMore()">SHOW MORE (${rows.length-shown.length} LEFT)</button></div>`:''}`:'<div class="ml-msg">No payments match these filters.</div>'}
-    <div class="ml-dl" style="margin-top:8px">Amounts are inferred from the add / renew log using the price ladder in force that day ($20 / $30 / $45 / $60 / $75 before Nov 3, $20 / $35 / $50 / $65 / $80 since). Free months are never payments.</div>`;
+    <div class="ml-dl" style="margin-top:8px">Amounts are inferred from the add / renew log using the price ladder in force that day ($20 / $30 / $45 / $60 / $75 before Nov 3, $20 / $35 / $50 / $65 / $80 from Nov 3). Since Dec 1 new subscribers pay $30 / $50 / $70 / $90 / $100; anyone who had paid before Dec 1 keeps $20 / $35 / $50 / $65 / $80. Free months are never payments.</div>`;
 }
 function _mlAnaLists(){
   const A=_mlA(),d=_ml.data,a=d.analytics,el=document.getElementById('ml-a-lists');if(!el)return;

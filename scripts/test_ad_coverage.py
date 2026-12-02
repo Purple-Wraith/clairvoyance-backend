@@ -161,8 +161,8 @@ class GeneratorsCarryNoRetiredCopy(unittest.TestCase):
         self.assertIn("12 leagues across football, basketball, hockey and soccer", cov["instagram"])
         self.assertIn("12 leagues", cov["x"])
         sub = g.build_subscription_caption()
-        self.assertIn("$20", sub["instagram"])
-        self.assertIn("$80", sub["x"])
+        self.assertIn(f"${ac.PRICE_FROM}", sub["instagram"])
+        self.assertIn(f"${ac.PRICE_ALL}", sub["x"])
         self.assertNotIn("props", sub["instagram"].lower())
 
     def test_breakdown_demo_rows_are_not_baseball(self):

@@ -36,7 +36,8 @@ class Server:
         self.events.write_text("[]")
         self.notice = mock.Mock(side_effect=lambda e: (True, "referral email queued"))          # the 'you earned a free month' email: recorded, never sent
         self.patches = [mock.patch.object(S, "SUBSCRIBERS_FILE", self.subs), mock.patch.object(S, "EVENTS_FILE", self.events),
-                        mock.patch.object(S, "PRICING_CHANGED_AT", datetime(2000, 1, 1, tzinfo=timezone.utc)),          # price every seeded payment on the CURRENT ladder, whatever day the suite runs
+                        mock.patch.object(S, "PRICING_CHANGED_AT", datetime(2000, 1, 1, tzinfo=timezone.utc)),          # price every seeded payment on ONE ladder, whatever day the suite runs
+                        mock.patch.object(S, "PRICING_BY_COUNT", S.PRICING_BY_COUNT_BEFORE_20261201), mock.patch.object(A, "PRICING_BY_COUNT", S.PRICING_BY_COUNT_BEFORE_20261201),     # the mailing-list mechanics below are written in $20 / $35 / ... dollars
                         mock.patch.object(A, "deliver_referral_notice", self.notice),
                         mock.patch.object(A, "deliver_receipt", side_effect=lambda e: (True, "receipt queued")), mock.patch.object(A, "sync_subscribers_to_git", side_effect=lambda m: (True, "synced"))]
         for p in self.patches:

@@ -63,7 +63,7 @@ INCLUDES_LINE = "Graded picks + game lines on every league"
 EURO_HOCKEY_NOTE ="European hockey: HIGH PROB lane + adjusted lines"
 
 # ── Pricing (30-day access, 1-5 products) ────────────────────────────────────────────────────────
-PRICING_BY_COUNT: dict[int, int] = {1: 20, 2: 35, 3: 50, 4: 65, 5: 80}
+PRICING_BY_COUNT: dict[int, int] = {1: 30, 2: 50, 3: 70, 4: 90, 5: 100}      # repriced 2026-12-01; earlier customers keep the old ladder (see _subscribers.py)
 ACCESS_DAYS = 30
 PRICE_FROM, PRICE_ALL = PRICING_BY_COUNT[1], PRICING_BY_COUNT[PRODUCT_COUNT]
 
