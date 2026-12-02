@@ -184,18 +184,21 @@ class Sim(unittest.TestCase):
         none = self.sim("nba", "ATL", "OKC", None, "null")
         self.assertEqual(none["lineSrc"], "model")
         self.assertEqual(none["line"], round(none["modelT"] * 2) / 2)                       # nearest half
-        # the distribution is centered on the blend (50/50 for NBA), not on the typed line: typing a line only moves the threshold
+        # the distribution is centered where the NBA card puts its projection (the engine's own total: the card does not blend the posted total, parity audit 2026-12-01), not on the typed line:
+        # typing a line only moves the threshold
         self.assertAlmostEqual(typed["totMean"], blank["totMean"], places=6)
-        self.assertAlmostEqual(blank["center"], (blank["modelT"] + 221.5) / 2, places=4)
+        self.assertAlmostEqual(blank["center"], blank["modelT"], places=4)
         self.assertLess(typed["overP"], blank["overP"])
-        self.assertAlmostEqual(blank["wMkt"], 0.5)
+        self.assertAlmostEqual(blank["wMkt"], 0)
 
     def test_ii_posted_line_pulls_the_total_toward_the_market_with_the_engines_weights(self):
         hp = "{line:%s,src:'test',overDec:1.909,underDec:1.909,priceSrc:'assumed',hMLdec:null,aMLdec:null,dMLdec:null,game:{}}"
-        lo = self.sim("nhl", "BOS", "CHI", None, hp % "8.5")
-        none = self.sim("nhl", "BOS", "CHI", None, "null")
-        self.assertGreater(lo["center"], none["center"] + 1.0)                              # model total ~6.1, market 8.5 -> hockey alpha pulls it most of the way
-        self.assertGreater(lo["wMkt"], 0.6)                                                  # HOCKEY_MKT_BLEND_ALPHA.OU .65 (+ early-season ramp)
+        # hockey (parity audit 2026-12-01): the engine itself applies HOCKEY_MKT_BLEND_ALPHA.OU (and, for the euro leagues, the OT-goal add and the under-bias shift) inside its ensemble's stated ouP -- the number
+        # the card shows -- so the simulation is centered where its sampled OVER% IS that number, instead of a second, different pull toward the line
+        lo = self.sim("nhl", "BOS", "CHI", None, hp % "6.5")
+        stated = self.pg.evaluate("nhlEns('BOS','CHI',6.5,null).ouP")
+        self.assertAlmostEqual(lo["overP"], stated, delta=0.025)
+        self.assertEqual(lo["wMkt"], 1)
         nfl = self.sim("nfl", "Kansas City Chiefs", "Buffalo Bills", None, hp % "44.5")
         self.assertAlmostEqual(nfl["totMean"], 44.5, delta=2.0)                              # NFL_MKT_ANCHOR.total: model weight <= 10% -> ~the line
 

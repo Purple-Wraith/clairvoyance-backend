@@ -10196,6 +10196,19 @@ const _CFB_LOCK_CONFS=new Set(['ACC','American','Big 12','Big Ten','Mountain Wes
 const _CFB_LOCK_INDEPENDENTS=new Set(['ND']);
 function _cfbTeamLockable(cfbData,abbr){return!!(cfbData&&cfbData.teamConf&&(_CFB_LOCK_CONFS.has(cfbData.teamConf[abbr])||_CFB_LOCK_INDEPENDENTS.has(String(abbr||'').toUpperCase())));}
 function _cfbLockEligible(cfbData,hA,awA){return _cfbTeamLockable(cfbData,hA)||_cfbTeamLockable(cfbData,awA);}
+// The spread-cover / over probabilities the CFB card states for its posted spread and total (learned correction, then the non-moneyline ceiling).  The Scores tab calls this same function.
+// -> {favIsHome, baseSpread, favCoverU, favCoverP, overU, overP}  (U = before the ceiling, P = stated)
+function _cfbCardProbs(g,mc){
+  const baseSpread=g.spread!=null?Math.abs(g.spread):_postedHalf(mc.avgMargin);
+  const favIsHome=g.spread!=null?(g.spread<0):(mc.avgMargin>0);
+  const favMarginMean=favIsHome?mc.avgMargin:-mc.avgMargin;
+  const ouL=mc.ouLine;
+  const favCoverU=_footCalMkt(Math.min(.95,Math.max(.05,_cfbCoverProb(favMarginMean,_CFB_SIGMA_MARGIN,baseSpread))),'SPREAD','CFB');
+  const favCoverP=_capMktP(favCoverU,'SPREAD','CFB');
+  const overU=_footCalMkt(Math.min(.95,Math.max(.05,_cfbCoverProb(mc.avgTotal,_CFB_SIGMA_TOTAL,ouL))),'OU','CFB');
+  const overP=_capMktP(overU,'OU','CFB');
+  return{favIsHome,baseSpread,favCoverU,favCoverP,overU,overP};
+}
 function _cfbGameCard(g){
   const D=_CFB_DATA;
   const ens=cfbEns(g.home,g.away,g.overUnder,g);
@@ -10252,19 +10265,12 @@ function _cfbGameCard(g){
   // global band adjustment did. Applying it directly here, the same way
   // cfbEns already applies sportCalibrate for ML, closes that gap without
   // touching tier()/_evalMkts (shared by every other sport) at all.
-  const _cfbCalMkt=(p,mktType)=>{
-    if(typeof window._calAdjProbByType!=='function')return p;
-    const adj=window._calAdjProbByType(p,mktType,'CFB');
-    return(adj>0&&adj<1)?Math.min(.95,Math.max(.05,adj)):p;
-  };
+  const _cfbCalMkt=(p,mktType)=>_footCalMkt(p,mktType,'CFB');
   // favCoverU/overU = the calibrated model probability (what the MC line and the MC bar describe); favCoverP/overP = the STATED probability, clamped by the
   // non-moneyline confidence ceiling (MARKET_P_CEILING) -- every chip, grade, EV, lock and reasoning head below reads the stated one.
-  const favCoverU=_cfbCalMkt(Math.min(.95,Math.max(.05,_cfbCoverProb(favMarginMean,_CFB_SIGMA_MARGIN,baseSpread))),'SPREAD');
-  const favCoverP=_capMktP(favCoverU,'SPREAD','CFB');
+  const {favCoverU,favCoverP,overU,overP}=_cfbCardProbs(g,mc);   // the stated cover / over probabilities: one function, so the Scores tab reads exactly these
   const dogCoverP=1-favCoverP;
   const ouL=mc.ouLine;
-  const overU=_cfbCalMkt(Math.min(.95,Math.max(.05,_cfbCoverProb(mc.avgTotal,_CFB_SIGMA_TOTAL,ouL))),'OU');
-  const overP=_capMktP(overU,'OU','CFB');
   const underP=1-overP;
   const facts=_cfbAnalysisFacts(g,mc,ens);
   // Evaluate all 6 markets through the same shared multi-factor scorer
@@ -11189,6 +11195,28 @@ function _nflPopulateWeekFilter(){
 // The old (pre-anchor) NFL cover probabilities, kept ONLY to compute legacyTierN above.
 function _favRawLegacy(favMargin,baseSpread){return Math.min(.95,Math.max(.05,_cfbCoverProb(favMargin,_NFL_SIGMA_MARGIN,baseSpread)));}
 function _ovRawLegacy(total,ouL){return Math.min(.95,Math.max(.05,_cfbCoverProb(total,_NFL_SIGMA_TOTAL,ouL)));}
+// The spread-cover / over probabilities the NFL card states for its posted spread and total (calibrated or market-anchored, then the non-moneyline ceiling).  The Scores tab calls this same function.
+// -> {favIsHome, baseSpread, favCoverU, favCoverP, overU, overP}  (U = before the ceiling, P = stated)
+function _nflCardProbs(g,mc){
+  const baseSpread=g.spread!=null?Math.abs(g.spread):_postedHalf(mc.avgMargin);
+  const favIsHome=g.spread!=null?(g.spread<0):(mc.avgMargin>0);
+  const favMarginMean=favIsHome?mc.avgMargin:-mc.avgMargin;
+  const anchS=!!(mc.anchor&&mc.anchor.margin&&g.spread!=null),anchT=!!(mc.anchor&&mc.anchor.total&&g.overUnder!=null);
+  const ouL=mc.ouLine;
+  const favRaw=Math.min(.95,Math.max(.05,_cfbCoverProb(favMarginMean,_NFL_SIGMA_MARGIN,baseSpread)));
+  const ovRaw=Math.min(.95,Math.max(.05,_cfbCoverProb(mc.avgTotal,_NFL_SIGMA_TOTAL,ouL)));
+  const favCoverU=anchS?favRaw:_footCalMkt(favRaw,'SPREAD','NFL');
+  const favCoverP=anchS?favCoverU:_capMktP(favCoverU,'SPREAD','NFL');
+  const overU=anchT?ovRaw:_footCalMkt(ovRaw,'OU','NFL');
+  const overP=anchT?overU:_capMktP(overU,'OU','NFL');
+  return{favIsHome,baseSpread,favCoverU,favCoverP,overU,overP};
+}
+// the learned per-sport SPREAD / O-U correction the NFL and CFB cards apply (tier()'s own call never passes a sport); shared with the Scores tab through _nflCardProbs / _cfbCardProbs
+function _footCalMkt(p,mktType,sport){
+  if(typeof window._calAdjProbByType!=='function')return p;
+  const adj=window._calAdjProbByType(p,mktType,sport);
+  return(adj>0&&adj<1)?Math.min(.95,Math.max(.05,adj)):p;
+}
 function _nflGameCard2(g){
   const D=_NFL_DATA;
   const ens=nflEns(g.home,g.away,g.overUnder,g);
@@ -11226,11 +11254,7 @@ function _nflGameCard2(g){
   // reached grading because tier()'s shared _calAdjProbByType(p,mktType)
   // call never passes a sport argument. Applying it directly here, same
   // as the CFB fix, closes the gap without touching tier()/_evalMkts.
-  const _nflCalMkt=(p,mktType)=>{
-    if(typeof window._calAdjProbByType!=='function')return p;
-    const adj=window._calAdjProbByType(p,mktType,'NFL');
-    return(adj>0&&adj<1)?Math.min(.95,Math.max(.05,adj)):p;
-  };
+  const _nflCalMkt=(p,mktType)=>_footCalMkt(p,mktType,'NFL');
   // favCoverU/overU = the calibrated model probability (what the MC line and the MC bar describe); favCoverP/overP = the STATED probability, clamped by the
   // non-moneyline confidence ceiling (MARKET_P_CEILING) -- every chip, grade, EV, lock and reasoning head below reads the stated one.
   // MARKET ANCHOR (NFL_MKT_ANCHOR, 2026-10-11): when the card has a posted spread / total, the cover probability comes from the ANCHORED mean (mc.avgMargin / mc.avgTotal are already anchored), is NOT put through
@@ -11241,13 +11265,8 @@ function _nflGameCard2(g){
   const favRawMargin=favIsHome?mc.margin0:-mc.margin0;
   const favCoverModel=Math.min(.95,Math.max(.05,_cfbCoverProb(favRawMargin,_NFL_SIGMA_MARGIN,baseSpread)));   // the old raw-model cover probability (audit trail only when anchored)
   const overModel=Math.min(.95,Math.max(.05,_cfbCoverProb(mc.baseTotal,_NFL_SIGMA_TOTAL,ouL)));
-  const _favRaw=Math.min(.95,Math.max(.05,_cfbCoverProb(favMarginMean,_NFL_SIGMA_MARGIN,baseSpread)));
-  const _ovRaw=Math.min(.95,Math.max(.05,_cfbCoverProb(mc.avgTotal,_NFL_SIGMA_TOTAL,ouL)));
-  const favCoverU=_anchS?_favRaw:_nflCalMkt(_favRaw,'SPREAD');
-  const favCoverP=_anchS?favCoverU:_capMktP(favCoverU,'SPREAD','NFL');
+  const {favCoverU,favCoverP,overU,overP}=_nflCardProbs(g,mc);   // the stated cover / over probabilities: one function, so the Scores tab reads exactly these
   const dogCoverP=1-favCoverP;
-  const overU=_anchT?_ovRaw:_nflCalMkt(_ovRaw,'OU');
-  const overP=_anchT?overU:_capMktP(overU,'OU','NFL');
   const underP=1-overP;
   const _aS=_anchS?{marketProb:.5,blendAlpha:+(1-mc.anchor.wM).toFixed(3)}:null,_aT=_anchT?{marketProb:.5,blendAlpha:+(1-mc.anchor.wT).toFixed(3)}:null;
   const gidSafe=(g.home+'_'+g.away).replace(/[^A-Za-z0-9_]/g,'');
@@ -15268,6 +15287,8 @@ function nbaGetBayes(abbr){
   return{m:al/(al+bl)};
 }
 function nbaEloWP(eA,eB){return 1/(1+Math.pow(10,(eB-eA)/400));}
+// P(the favourite covers `line`) from the MC's projected favourite margin: the number the NBA card's spread chip states; the Scores tab calls the same function
+function _nbaCoverP(favProjMargin,line){return Math.min(0.82,Math.max(0.18,normalCDF((favProjMargin-line)/NBA_SIGMA_MARGIN+0.015)));}
 const NBA_MKT_CAP=0.065;   // max distance (probability points) between the model's home win % and the no-vig market %, see nbaEns
 function nbaEns(hA,awA,espnGame){
   const nbaOUL=parseFloat(espnGame?.ou||espnGame?.overUnder||220.5);
@@ -15546,8 +15567,7 @@ const espnSprdNum=-_sprdL;const sprdFav=_mktFav;const sprdLbl=sprdFav+' '+espnSp
       const mcProjSpread=nbaEnsD?.mcD?.spread||0;
       const favProjMargin=(_mktFav===hn?mcProjSpread:-mcProjSpread);const lineMargin=_sprdL;   // projected margin of the MARKET favourite (mcProjSpread > 0 = home favoured)
       // P(fav covers) = normalCDF((projMargin - lineMargin) / nba_sigma)
-      const _nbaSigma=NBA_SIGMA_MARGIN;   // was 11.5 (the sim itself used ~24): one margin sigma for both now
-      const sprdP=Math.min(0.82,Math.max(0.18,normalCDF((favProjMargin-lineMargin)/_nbaSigma+0.015)));
+      const sprdP=_nbaCoverP(favProjMargin,lineMargin);   // one margin sigma for the card and the Scores tab (it was 11.5 once, the sim itself ~24)
       const sprdD=ml2d('-115');const sprdCS=chipC(sprdP,ev(sprdP,sprdD));
       // Engine reasoning — best-market evaluation across ML, spread, O/U
       const _nbaFav=hP>=aP?hn:an,_nbaDog=hP>=aP?an:hn;
@@ -25108,14 +25128,15 @@ function _scStatus(g,b){
 }
 // ── SIM + LINES on UPCOMING cards (owner 2026-12-01: sim info on the cards; then "make it uniform so total and spread lines [are] on same spot, and also indicate best adjusted lines regardless of if they are included on the locked locks") ──
 // Every upcoming card carries the SAME five rows in the SAME order, so a spread / total / adjusted line is always in the same place from card to card ("—" where a league has none):
-//   PROJ     projected score + total from the seeded simulation the SIMULATIONS tab runs (_simRun, 4,000 runs, home edge / injuries / form on)
-//   SPREAD   the posted spread (the favourite) + the simulation's chance the favourite covers it     [NBA / NFL / CFB / NHL: the leagues whose schedule carries a posted spread]
-//   TOTAL    the posted O/U + the simulation's lean (O / U) and its chance
+//   PROJ     projected score + total: the league engine's own projection, the one its game card shows (the card's exact engine calls, see _simEngine: same game record, date window, neutral flag, lines, anchors)
+//   SPREAD   the posted spread (the favourite) + the chance the favourite covers it, as the card states it     [NBA / NFL / CFB / NHL: the leagues whose schedule carries a posted spread]
+//   TOTAL    the posted O/U + the lean (O / U) and its chance, as the card states it
+//   WIN %    the card's own win probability (soccer: the card's 3-way after the Dixon-Coles grid, market blend and calibration)
 //   ADJ SPR  the best ADJUSTED spread the engine offers for this game, read from the registry TOP ADJUSTED LINES uses (the league cards' own _altRowFor), whether or not anyone locked them;
 //   ADJ TOT  the best ADJUSTED total; the game's single best adjusted line is lit magenta and starred.  An adjusted line is an estimate, not a pick.
-// Soccer adds a DRAW row at the bottom.  The simulation runs one game at a time for the cards on screen (cached 30 min); the adjusted lines come from running each league's card builder once for the shown day
+// Soccer adds a DRAW row at the bottom.  The engine runs one game at a time for the cards on screen (cached 30 min); the adjusted lines come from running each league's card builder once for the shown day
 // (computeTopPicksToday(day), 30 min cache) -- the same model run the Top Picks tab does.  A matchup with no team model says so instead of showing league averages.  Nothing here locks or emails anything.
-const _SC_SIM_N=4000,_SC_SIM_TTL=1800000;
+const _SC_SIM_TTL=1800000;
 _SC.sim={};_SC.adj={};_SC.simWant=[];_SC.simBusy=false;_SC.adjBusy=false;
 function _scSimKey(g){return g.k+'|'+g.home+'|'+g.away+'|'+_scDayOf(g.startMs);}
 function _scSimName(g,side){   // the name the simulator's team picker holds: NFL / CFB take the club's name (the card carries ESPN's abbreviation), everything else the card's own label
@@ -25137,24 +25158,21 @@ function _scSpreadOf(gm,k){
   if(!fav)fav=s<0?'h':'a';
   return{fav,pts:Math.abs(s)};
 }
-function _scCoverP(s,sp){   // share of the simulated games (pushes left out) in which the favourite wins by MORE than the posted spread
-  if(!s||!s.hS||!s.aS||!sp)return null;
-  let w=0,l=0;
-  for(let i=0;i<s.N;i++){const m=(sp.fav==='h'?s.hS[i]-s.aS[i]:s.aS[i]-s.hS[i])-sp.pts;if(m>0)w++;else if(m<0)l++;}
-  return w+l?w/(w+l):null;
-}
+// The numbers a Scores card states come from the SAME calls the league's game card makes (_simEngine: the ensemble with the card's arguments, then the card's own probability helpers), not from a re-sampled
+// simulation, so a card and its Scores row cannot disagree and an engine fix reaches both.  Exact (no sampling noise) and deterministic.  Weather is on like the card's: the forecast is used when the card tab has fetched it.
+const _SC_FLAGS={injury:true,home:true,neutral:false,playoff:false,form:true,weather:true};
 function _scSimCompute(g){
   const hn=_scSimName(g,'h'),an=_scSimName(g,'a');if(!hn||!an||hn===an)return null;
-  const s=_simRun(g.k,hn,an,_SC_SIM_N,{injury:true,home:true,neutral:false,playoff:false,form:true,weather:false});
-  if(!s||!s.hasModel)return null;                       // no team model for this matchup: the sim would be league averages, which is not a prediction
-  const sp=_scSpreadOf(s.posted&&s.posted.game,g.k),cp=sp?_scCoverP(s,sp):null,oNP=s.overNP!=null?s.overNP:s.overP;
-  return{hP:s.hP,aP:s.aP,dP:s.dP||0,hM:s.hMean,aM:s.aMean,tM:s.totMean,soccer:!!(s.cfg&&s.cfg.soccer),goals:!!(s.cfg&&s.cfg.unit==='goals'),
-    line:s.lineSrc==='posted'?s.line:null,lean:oNP>=.5?'O':'U',leanP:oNP>=.5?oNP:1-oNP,sp:sp&&cp!=null?{fav:sp.fav,pts:sp.pts,p:cp}:null};
+  const posted=_simPosted(g.k,hn,an,g.startMs),m=_simWithFlags(_SC_FLAGS,()=>_simEngine(g.k,hn,an,_SC_FLAGS,posted,g.startMs)),c=m&&m.ok?m.card:null;
+  if(!c)return null;                                    // no team model for this matchup: showing league averages would not be a prediction
+  const oP=c.overP;
+  return{hP:c.hP,aP:c.aP,dP:c.dP||0,hM:c.hM,aM:c.aM,tM:c.tM,soccer:!!c.soccer,goals:!!c.goals,
+    line:oP!=null?c.line:null,lean:oP!=null?(oP>=.5?'O':'U'):null,leanP:oP!=null?(oP>=.5?oP:1-oP):null,sp:c.sp};
 }
 function _scSimKick(){   // one game per call; the repaint that follows calls it again until nothing on screen is left to run
   if(_SC.simBusy||!_scVisible())return;
   const now=Date.now(),g=(_SC.simWant||[]).find(x=>{const c=_SC.sim[_scSimKey(x)];return !c||now-c.ts>_SC_SIM_TTL;});
-  if(!g||typeof _simRun!=='function'||!SIM_CFG[g.k])return;
+  if(!g||typeof _simEngine!=='function'||!SIM_CFG[g.k])return;
   _SC.simBusy=true;
   Promise.resolve(typeof _simEnsureData==='function'?_simEnsureData(g.k):null).catch(()=>null).then(()=>{
     let r=null;try{r=_scSimCompute(g);}catch(e){console.warn('[CV] scores sim failed',g.k,g.away,'at',g.home,e);}
@@ -25191,16 +25209,16 @@ function _scLinesHTML(g){
   const ln=(lbl,val,cls,title)=>'<div class="sc-ln'+(cls?' '+cls:'')+'"'+(title?' title="'+_escHtml(title)+'"':'')+'><span class="sc-l0">'+lbl+'</span><span class="sc-lv">'+val+'</span></div>';
   const vv=(main,tail)=>'<span class="vt">'+main+'</span>'+(tail?'<span class="vp"> · '+tail+'</span>':'');     // the name / line may shrink with an ellipsis, the chance never does
   const name=side=>_escHtml(side==='h'?g.home:g.away);
-  const proj=!c?wait:!r?'<span class="na" title="No team model for this matchup yet, so no simulation is shown.">NO TEAM MODEL</span>'
+  const proj=!c?wait:!r?'<span class="na" title="No team model for this matchup yet, so no projection is shown.">NO TEAM MODEL</span>'
     :vv(`<b>${f(r.aM)}–${f(r.hM)}</b>`,f(r.tM));
   const spread=!c?wait:r&&r.sp?vv(`${name(r.sp.fav)} <b>-${_simFmtLine(r.sp.pts)}</b>`,_scSimPct(r.sp.p)):none;
   const total=!c?wait:r&&r.line!=null?vv(`<b>${_simFmtLine(r.line)}</b>`,r.lean+' '+_scSimPct(r.leanP)):none;
   const adj=_scAdjFor(g,day),ab=a=>String(a.label).replace(/^OVER\s/,'O ').replace(/^UNDER\s/,'U ');
   const adjRow=(key,lbl)=>{const a=adj[key];if(!a)return ln(lbl,adjDone?none:wait,'');const best=adj.best===key;
     return ln(lbl,vv(_escHtml(ab(a)),_scSimPct(a.prob)+(best?'★':'')),best?'best':'',(best?'Best adjusted line for this game. ':'')+'Adjusted line (estimated win chance, estimated price): the posted line moved to a safer number. Shown whether or not it is locked.');};
-  const tip='Monte Carlo simulation ('+_SC_SIM_N.toLocaleString()+' runs) from the same '+g.tag+' engine model as its tab: home edge, injuries and form on. Projection only, not a pick. Win % includes overtime / shootout.';
+  const tip='The '+g.tag+' engine\'s own projection, the same numbers as this game\'s card on its tab (home edge, injuries and form on). Projection only, not a pick. Win % includes overtime / shootout.';
   return`<div class="sc-lines">`
-    +ln('PROJ',proj,'',tip)+ln('SPREAD',spread,'','Posted spread: the favourite, and the simulated chance it covers.')+ln('TOTAL',total,'','Posted over/under, and the simulation\'s lean (O = over, U = under) with its chance.')
+    +ln('PROJ',proj,'',tip)+ln('SPREAD',spread,'','Posted spread: the favourite, and the chance it covers (as the game card states it).')+ln('TOTAL',total,'','Posted over/under, and the lean (O = over, U = under) with its chance, as the game card states it.')
     +adjRow('spr','ADJ SPR')+adjRow('ou','ADJ TOT')
     +(r&&r.soccer?ln('DRAW',`<b>${_scSimPct(r.dP)}</b>`,'','Simulated chance of a draw after 90 minutes.'):'')+`</div>`;
 }
@@ -25210,7 +25228,7 @@ function _scCardHTML(x){
   const win=b==='post'&&show&&g.homeScore!==g.awayScore?(g.homeScore>g.awayScore?'h':'a'):'';
   const sim=b==='pre'&&!/postpon|cancel/i.test(g.note||'')&&SIM_CFG[g.k]?_scSimRow(g):null,sr=sim&&sim.r;
   const row=(side,name,sc,logo)=>{const wp=sr?(side==='h'?sr.hP:sr.aP):null,fav=sr&&wp>=(side==='h'?sr.aP:sr.hP)&&wp>(sr.soccer?sr.dP:0);
-    return`<div class="sc-row${win&&win!==side?' lose':''}"><span class="sc-tm">${_teamLogoHTML(sport,name,side,22,{url:logo,name})}<span>${_escHtml(name)}</span></span>${wp!=null?`<span class="sc-sc sc-sw${fav?' fav':''}" title="Simulated win chance">${_scSimPct(wp)}</span>`:`<span class="sc-sc">${show?sc:'–'}</span>`}</div>`;};
+    return`<div class="sc-row${win&&win!==side?' lose':''}"><span class="sc-tm">${_teamLogoHTML(sport,name,side,22,{url:logo,name})}<span>${_escHtml(name)}</span></span>${wp!=null?`<span class="sc-sc sc-sw${fav?' fav':''}" title="Win chance, the same number as this game's card">${_scSimPct(wp)}</span>`:`<span class="sc-sc">${show?sc:'–'}</span>`}</div>`;};
   const st=_scStatus(g,b),lk=x.locks.map(p=>`<div class="sc-pick${p.outcome==='win'?' w':p.outcome==='loss'?' l':''}" title="Engine pick locked on this game: ${_escHtml(p.betOn)}">LOCKED ${_escHtml(p.betOn)}${p.outcome==='win'?' ✓':p.outcome==='loss'?' ✗':''}</div>`).join('');
   const tr=b!=='pre'&&_gtCovered(g);                                    // live or finished ESPN game: the whole card opens the game tracker
   return`<div class="sc-card st-${b}${tr?' sc-trk':''}" role="listitem" data-b="${b}" data-lg="${_escHtml(g.tag)}"${tr?` data-gk="${_escHtml(g.k)}" data-gid="${_escHtml(g.id)}"`:''} aria-label="${_escHtml(g.tag+': '+g.away+(show?' '+g.awayScore:'')+' at '+g.home+(show?' '+g.homeScore:'')+', '+(b==='in'?'live, ':'')+st)}">`
@@ -30311,6 +30329,24 @@ function loadSoccerScheduleSnapshot(){
 
 
 function _socGC(p,leagueKey){var e=ev(p,1.909);var t=_socMlBelowFloor(leagueKey,p)?0:tier(p,e);if(t===3)return{c:'chip-g',pl:'pg',lb:'PREMIUM'};if(t===2)return{c:'chip-p',pl:'pp',lb:'OPTIMAL'};if(t===1)return{c:'chip-n',pl:'pn',lb:'LEAN'};return{c:'chip-h',pl:'ph',lb:'SKIP'};}
+// What a league soccer card computes before it grades anything: both sides' xG (_socXG / _socExpectedGoals), the injury penalty (real roster data exists for few leagues, so it usually no-ops), the exact score grid
+// (_soccerMC) and the 3-way win / draw / win probabilities after the market blend and calibration (_socMarketBlend).  _renderSocMatchCardRaw and the Scores tab both call this, so they cannot disagree.
+// g: a scoreboard row ({home, away, hML, dML, aML, hAbbr, aAbbr}); the odds are optional.  -> {hXG, aXG, eg, hxg, axg, mc, blend, hP, dP, aP}
+function _socCardCore(g,leagueKey){
+  var hXG=_socXG(g.home,leagueKey),aXG=_socXG(g.away,leagueKey);
+  var eg=_socExpectedGoals(hXG,aXG,leagueKey,g.home,g.away);
+  var hxg=eg.hxg,axg=eg.axg;
+  try{
+    var hInj=computeInjuryImpact(g.hAbbr||g.home,leagueKey);
+    var aInj=computeInjuryImpact(g.aAbbr||g.away,leagueKey);
+    hxg=hxg*(1-hInj.penalty);axg=axg*(1-aInj.penalty);
+  }catch(e){}
+  var mc=_soccerMC(hxg,axg,_SOC_MC_N);
+  var blend=_socMarketBlend(mc.hWin,mc.draw,mc.aWin,g.hML,g.dML,g.aML);
+  return{hXG:hXG,aXG:aXG,eg:eg,hxg:hxg,axg:axg,mc:mc,blend:blend,hP:blend.hP,dP:blend.dP,aP:blend.aP};
+}
+// the stated OVER probability of a soccer card at its line (Poisson on the xG total, then the non-moneyline ceiling for the league)
+function _socCardOverP(hxg,axg,ouL,leagueKey){return _capMktP(_poissonOverProb(hxg+axg,parseFloat(ouL)),'OU','SOC_'+leagueKey,'over');}
 function _renderSocMatchCard(g,leagueKey){return _closeLocksHTML(_renderSocMatchCardRaw(g,leagueKey),_gameLocksOff(g));}
 function _renderSocMatchCardRaw(g,leagueKey){
   // Same "gc" card system MLB (mlbCard) and World Cup (_renderWCMatchCard)
@@ -30318,25 +30354,8 @@ function _renderSocMatchCardRaw(g,leagueKey){
   // engine-reasoning footer — powered by the xG-based
   // _soccerMC() Monte Carlo engine (_SOC_MC_N sims) instead of WC's ELO model,
   // since league matches source real xG from FBref/ESPN/mlssoccer.com.
-  var hXG=_socXG(g.home,leagueKey),aXG=_socXG(g.away,leagueKey);
-  var _eg=_socExpectedGoals(hXG,aXG,leagueKey,g.home,g.away);
-  var hxg=_eg.hxg,axg=_eg.axg;
-  // Injury adjustment — real roster data only exists for MLS today (see
-  // buildInjuryRoster()'s soccer section), so this safely no-ops (0
-  // penalty) for the other 4 leagues rather than needing a leagueKey check
-  // here. Soccer's model is xG/Poisson-based rather than a direct
-  // probability ensemble, so the penalty scales each side's own expected
-  // goals down proportionally instead of shifting a blended win-prob.
-  try{
-    var hInj=computeInjuryImpact(g.hAbbr||g.home,leagueKey);
-    var aInj=computeInjuryImpact(g.aAbbr||g.away,leagueKey);
-    hxg=hxg*(1-hInj.penalty);axg=axg*(1-aInj.penalty);
-  }catch(e){}
-  var mc=_soccerMC(hxg,axg,_SOC_MC_N);
-  // Blend the pure model output with the real market's devigged implied
-  // probability (see _socMarketBlend's docstring) — no-ops back to the
-  // raw model probability when real odds aren't available for this match.
-  var _blend=_socMarketBlend(mc.hWin,mc.draw,mc.aWin,g.hML,g.dML,g.aML);
+  var _core=_socCardCore(g,leagueKey);   // xG, injuries, exact score grid and the market blend: one function, so the Scores tab states exactly these numbers
+  var hXG=_core.hXG,aXG=_core.aXG,_eg=_core.eg,hxg=_core.hxg,axg=_core.axg,mc=_core.mc,_blend=_core.blend;
   var hP=_blend.hP,dP=_blend.dP,aP=_blend.aP;
   // Real market moneylines when available (now that _fetchLeagueScoreboard
   // actually reads them correctly), falling back to this match's own
@@ -30367,7 +30386,7 @@ function _renderSocMatchCardRaw(g,leagueKey){
   var ouL=g.ou||_ouDefaultLine(mc.avgT,2.5);
   var ouId='ouinp_lg_'+leagueKey+'_'+(g.hAbbr||g.home)+'_'+(g.aAbbr||g.away);
   // ouP / ahFavP are clamped by the non-moneyline confidence ceiling (MARKET_P_CEILING, league tag SOC_<KEY>): every chip, tier and the lock all read the stated number.
-  var ouP=_capMktP(_poissonOverProb(hxg+axg,parseFloat(ouL)),'OU','SOC_'+leagueKey,'over');   // 'over': this is the OVER leg's probability; its floor is 1 - the soccer UNDER ceiling (MARKET_P_UNDER_CEILING)
+  var ouP=_socCardOverP(hxg,axg,ouL,leagueKey);   // 'over': this is the OVER leg's probability; its floor is 1 - the soccer UNDER ceiling (MARKET_P_UNDER_CEILING)
   var unP=1-ouP;
   var ouTier=tier(ouP,ev(ouP,1.909)),unTier=tier(unP,ev(unP,1.909));
   var gCol=function(t){return t===3?'var(--gc)':t===2?'var(--nc)':t===1?'var(--ic)':'var(--t3)';};
@@ -33834,16 +33853,19 @@ function simUpdateTeams() {
      1. MATCHUP-SPECIFIC MEANS from the engine's own models (nbaEns/nbaMC, nflEns/nflMC incl. injuries + weather + the NFL market anchor, cfbEns/cfbMC,
         nhlEns/nhlMC incl. injuries, liigaEns/shlEns/nlaEns/extraligaEns, _socXG/_socExpectedGoals) -- the same functions the game cards call.
      2. The POSTED total for that exact fixture is looked up in the schedule/odds data the cards use, an editable O/U LINE box overrides it (blank = posted line,
-        else the model total rounded to the nearest half), and the simulated total is CENTERED on a blend of model and posted line using the engine's own
-        market weights (hockey: HOCKEY_MKT_BLEND_ALPHA.OU with the early-season ramp; NFL: NFL_MKT_ANCHOR.total; everything else a stated 50/50).
+        else the model total rounded to the nearest half), and the simulated total is CENTERED where the league card puts it: NFL / CFB on the model total pulled toward the
+        line by the engine's own anchor (NFL_MKT_ANCHOR.total, CFB_MKT_ANCHOR.total); hockey so the sampled OVER% IS the card's stated one (OT-goal add, euro under-bias shift
+        and market blend included); NBA and soccer on the engine's own total (their cards do not blend the posted total).
         The typed line only moves the OVER/UNDER threshold (it does not move the distribution), so raising it lowers OVER% monotonically.
      3. Sport-appropriate scores: hockey/soccer = independent Poisson goals; basketball/football = total ~ N(muT,sdT) and margin ~ N(muM,sdM) (the engines'
         own sigmas where they exist), integer scores, OT resolved by the latent margin's sign. The engine's win probability is kept: muM = sdM*probit(p)
         (pts sports), the Poisson split is tilted until P(win) = p (hockey).
      4. No Math.random() inputs: every run uses a seeded PRNG (mulberry32 seeded from sport|teams|N|flags|posted line, NOT the typed line), and the engine MCs run
         under the same seed, so identical inputs reproduce exactly and the same samples are re-thresholded at any typed line.
-   Honest limits: CBB and any league without a team model fall back to league averages (badge says so); NBA has no market anchor in the engine, so its total
-   blend is a stated 50/50; the O/U is priced on regulation goals in hockey (as the game cards do). */
+   PARITY WITH THE CARDS (2026-12-01): _simEngine calls each league's ensemble exactly as that league's game card does (same schedule record with or without a posted total,
+   so the 8-day injury window and the neutral-site flag reach the engine) and reads the card's stated numbers through the card's own helpers; the Scores tab uses those numbers
+   directly (_scSimCompute).  test_sim_card_parity.py checks every upcoming game against the real card builders.
+   Honest limits: CBB and any league without a team model fall back to league averages (badge says so); the O/U is priced on regulation goals in hockey (as the game cards do). */
 var SIM_CFG={
   nba:{fam:'pts',unit:'pts',label:'NBA',lgT:228,hfa:2.9,sdT:18.5,sdM:12.5,ot:2,floorT:120,blow:15},
   nfl:{fam:'pts',unit:'pts',label:'NFL',lgT:44,hfa:1.8,sdT:13,sdM:13.5,ot:3,floorT:14,blow:14},
@@ -33862,9 +33884,10 @@ var SIM_CFG={
 var SIM_CFG_DEFAULT={fam:'pois',unit:'pts',label:'',lgH:3.0,lgA:2.7,blow:3};
 var SIM_LEAGUE_TAG={nba:'NBA',nfl:'NFL',cfb:'CFB',nhl:'NHL',shl:'SHL',liiga:'LIIGA',nla:'NLA',extraliga:'EXTRALIGA',liga:'LIGA',pl:'PL',seriea:'SERIEA',cl:'CL'};
 function _simCfg(sport){var c=SIM_CFG[sport]||SIM_CFG_DEFAULT,o={};for(var k in c)o[k]=c[k];
-  // NFL/CFB sigmas are the engines' own (nflMC/cfbMC) so the two stay in step if they are ever refitted.
+  // NFL / CFB / NBA sigmas are the engines' own (nflMC / cfbMC / nbaMC) so the two stay in step if they are ever refitted.
   try{if(sport==='nfl'){o.sdT=_NFL_SIGMA_TOTAL;o.sdM=_NFL_SIGMA_MARGIN;o.hfa=_nflHFA();}
-      if(sport==='cfb'){o.sdT=_CFB_SIGMA_TOTAL;o.sdM=_CFB_SIGMA_MARGIN;}}catch(e){}
+      if(sport==='cfb'){o.sdT=_CFB_SIGMA_TOTAL;o.sdM=_CFB_SIGMA_MARGIN;}
+      if(sport==='nba'){o.sdT=NBA_SIGMA_TOTAL;o.sdM=NBA_SIGMA_MARGIN;}}catch(e){}
   return o;}
 // mean mu such that E[max(floor, N(mu,sd))] = avg (closed form for the clamped normal, solved by bisection)
 function _simUnclamp(avg,floor,sd){var lo=avg-6*sd,hi=avg+1,i,mid,d,E;
@@ -33913,9 +33936,15 @@ function _simAmToDec(v){var m=parseFloat(v);return(isFinite(m)&&Math.abs(m)>=100
 function _simValidDec(d){return typeof d==='number'&&isFinite(d)&&d>1&&d<=200;}
 function _simFlatWeeks(D){var out=[];Object.keys((D&&D.weeks)||{}).forEach(function(w){(D.weeks[w]||[]).forEach(function(g){out.push(g);});});return out;}
 // -> {line,src,overDec,underDec,priceSrc,hMLdec,aMLdec,dMLdec,game,date} or null (no upcoming fixture of exactly this home/away with a total)
-function _simPosted(sport,home,away){
+// whenMs (optional): the start time of the fixture wanted -- the Scores card's own -- so a rematch later in the schedule is not mistaken for the first meeting; default the earliest
+function _simPosted(sport,home,away,whenMs){
+  var p=_simPostedFirst(sport,home,away,whenMs);
+  if(p&&p.game&&whenMs!=null&&isFinite(whenMs)){var sg=_simSchedGame(sport,home,away,whenMs);if(sg&&sg!==p.game)return null;}   // the fixture nearest the wanted start has no posted total of its own: never borrow a rematch's
+  return p;
+}
+function _simPostedFirst(sport,home,away,whenMs){
   try{
-    var g=null,out=null,hk,ak,list,first=function(arr){arr.sort(function(a,b){return new Date(a.date)-new Date(b.date);});return arr[0]||null;};
+    var g=null,out=null,hk,ak,list,first=function(arr){arr.sort(function(a,b){return new Date(a.date)-new Date(b.date);});if(whenMs!=null&&isFinite(whenMs)&&arr.length>1){var bi=0;arr.forEach(function(x,i){if(Math.abs(new Date(x.date)-whenMs)<Math.abs(new Date(arr[bi].date)-whenMs))bi=i;});return arr[bi];}return arr[0]||null;};
     if(sport==='nba'){
       list=((window._NBA_SCHED&&window._NBA_SCHED.games)||[]).filter(function(x){return x.home===home&&x.away===away&&x.state==='pre'&&!x.carried&&!x.postponed;});
       g=first(list);if(!g)return null;
@@ -33956,6 +33985,24 @@ function _simPosted(sport,home,away){
   }catch(e){console.warn('[CV] sim posted lookup failed',e);}
   return null;
 }
+// the upcoming scheduled fixture of exactly this home/away -- with OR without a posted total -- from the same schedule record the league card is built from (its date, neutral-site flag, spread and moneylines
+// are what the engines read; _simPosted only finds fixtures that already have a total, so a game without one used to reach the engine as a bare {home, away}) -> the schedule game or null
+function _simSchedGame(sport,home,away,whenMs){
+  try{
+    var list=[],hk,ak,first=function(arr){arr.sort(function(a,b){return new Date(a.date)-new Date(b.date);});if(whenMs!=null&&isFinite(whenMs)&&arr.length>1){var bi=0;arr.forEach(function(x,i){if(Math.abs(new Date(x.date)-whenMs)<Math.abs(new Date(arr[bi].date)-whenMs))bi=i;});return arr[bi];}return arr[0]||null;};
+    if(sport==='nba')list=((window._NBA_SCHED&&window._NBA_SCHED.games)||[]).filter(function(x){return x.home===home&&x.away===away&&x.state==='pre'&&!x.carried&&!x.postponed;});
+    else if(sport==='nfl'||sport==='cfb'){
+      hk=_simTeamKey(sport,home);ak=_simTeamKey(sport,away);if(!hk||!ak)return null;
+      list=_simFlatWeeks(sport==='nfl'?_NFL_DATA:_CFB_DATA).filter(function(x){return x.home===hk&&x.away===ak&&x.state==='pre';});}
+    else if(sport==='nhl')list=((typeof _NHL_SCHEDULE_DATA!=='undefined'&&_NHL_SCHEDULE_DATA&&_NHL_SCHEDULE_DATA.games)||[]).filter(function(x){return x.home===home&&x.away===away&&x.state==='pre';});
+    else if({liiga:1,shl:1,nla:1,extraliga:1}[sport]){
+      var ED={liiga:_LIIGA_DATA,shl:_SHL_DATA,nla:_NLA_DATA,extraliga:_EXTRALIGA_DATA}[sport];
+      hk=_simTeamKey(sport,home);ak=_simTeamKey(sport,away);if(!hk||!ak||!ED)return null;
+      list=(ED.games||[]).filter(function(x){return x.home===hk&&x.away===ak&&x.state==='pre';});}
+    else if(SIM_CFG[sport]&&SIM_CFG[sport].soccer)list=((typeof _leagueScoreCache!=='undefined'&&_leagueScoreCache[_simSocKey(sport)])||[]).filter(function(x){return x.home===home&&x.away===away&&x.status==='pre';});
+    return first(list);
+  }catch(e){return null;}
+}
 // make sure the data _simPosted / the engines read is loaded (all are cached after first load); never blocks longer than 6 s
 function _simEnsureData(sport){
   var ps=[];
@@ -33992,76 +34039,103 @@ function _simWithFlags(flags,fn){
 }
 
 /* ── the engine's matchup view: win prob + expected total (+ goal rates) for ONE home/away orientation ────────────── */
-// -> {ok, src, p (home win incl. OT split; null for soccer), modelT, lamH, lamA, wMkt (engine weight on the posted total), wDesc, notes[]}
-function _simEngine(sport,home,away,flags,posted){
+// THE CARD'S OWN CALLS.  Each branch below calls the league's ensemble the way that league's game card does (same function, same schedule record -- date, neutral-site flag, spread, moneylines -- same line), and reads the
+// card's stated numbers through the card's own helpers (_nbaCoverP, _nflCardProbs, _cfbCardProbs, _socCardCore, _socCardOverP, the ensembles' ouP / favCoverP).  So an engine or calibration fix changes the card and
+// this view together, and a game with NO posted total still gets its schedule record (the 8-day injury window, the neutral flag, the market anchor).  m.card holds those stated numbers:
+//   {hP,aP,dP, hM,aM,tM (projected score and total), line,overP (the posted total and the stated OVER probability at it, else null), sp:{fav:'h'|'a',pts,p}|null (posted spread and the stated cover chance), soccer, goals}
+// -> {ok, src, p (home win incl. OT split; null for soccer), modelT, lamH, lamA, wMkt (weight the SIMULATIONS tab puts on the posted total), wDesc, notes[], card}
+function _simEngine(sport,home,away,flags,posted,whenMs){
   var cfg=_simCfg(sport),neutral=!!flags.neutral||(flags.home===false&&!flags.playoff);
-  var m={ok:false,src:'',p:null,modelT:null,lamH:null,lamA:null,wMkt:.5,wDesc:'stated 50/50 blend (this league\u2019s engine has no market weight of its own)',notes:[]};
-  var line=posted?posted.line:null;
+  var m={ok:false,src:'',p:null,modelT:null,lamH:null,lamA:null,wMkt:0,wDesc:'no blend: the league card prices its O/U from the engine’s own total',notes:[],card:null};
+  var line=posted&&posted.line!=null?posted.line:null;
+  var g0=(posted&&posted.game)||_simSchedGame(sport,home,away,whenMs);      // the card's own game record, with or without a posted total
+  var unit=cfg.unit==='goals';
+  function sprd(pg){return pg?_scSpreadOf(pg,sport):null;}
+  function stated(p,mktT,side,anchored){return anchored?p:_capMktP(p,mktT,undefined,side);}   // _evalMkts clamps every non-moneyline row to MARKET_P_CEILING unless it is market-anchored: that clamped number is what a card states
   try{
     if(sport==='nba'){
-      var gm=posted?{hL:posted.hMLam,aL:posted.aMLam,ou:posted.line,overUnder:posted.line}:undefined;
-      var e=nbaEns(home,away,gm);
-      if(e&&e.mcD){m.ok=true;m.p=e.p;m.modelT=e.mcD.avgT;m.src='NBA ensemble (nbaEns: Monte Carlo on live ortg/drtg/pace + Bayes + Elo, injuries, market-capped when a moneyline is posted)';
-        if(e.capped)m.notes.push('win probability capped at the market +/- 6.5 pts');}
+      var live=null;try{live=_clvGetLiveOdds('NBA',home,away);}catch(e0){}
+      var sl=g0?{homeML:g0.homeML,awayML:g0.awayML,ou:g0.ou!=null?g0.ou:g0.overUnder,spread:g0.spread}:null;   // this fixture's schedule line (what _nbaSchedLine returns for a first meeting; it takes the FIRST game of the pair, a finished one in a rematch)
+      var hL=(live&&live.homeML)||(sl&&sl.homeML),aL=(live&&live.awayML)||(sl&&sl.awayML);
+      var ouRaw=(live&&live.ou!=null)?live.ou:(sl&&sl.ou!=null?sl.ou:null),ouL=ouRaw!=null?_forceHalfLine(ouRaw):(line!=null?_forceHalfLine(line):null);
+      var e=nbaEns(home,away,hL?{hL:hL,aL:aL}:null);                    // the card's win probability: market moneylines in, market cap on
+      var D=nbaEns(home,away,ouL!=null?{ou:ouL}:null);                   // the card's projection / O/U / spread distribution: the engine at the card's total line
+      if(e&&e.mcD&&D&&D.mcD){m.ok=true;m.p=e.p;m.modelT=D.mcD.avgT;m.src='NBA ensemble (nbaEns: Monte Carlo on live ortg/drtg/pace + Bayes + Elo, injuries, market-capped when a moneyline is posted)';
+        if(e.capped)m.notes.push('win probability capped at the market +/- 6.5 pts');
+        var nsp=sprd(g0),ncv=null;
+        if(nsp){var ms=D.mcD.spread;ncv={fav:nsp.fav,pts:nsp.pts,p:stated(_nbaCoverP(nsp.fav==='h'?ms:-ms,nsp.pts),'SPREAD')};}
+        m.card={hP:e.p,aP:1-e.p,dP:0,hM:D.mcD.avgH,aM:D.mcD.avgA,tM:D.mcD.avgT,line:ouL!=null?parseFloat(ouL):null,overP:ouL!=null?stated(D.mcD.overP,'OU','over'):null,sp:ncv};}
     }
-    else if(sport==='nfl'){
-      var hk=_simTeamKey('nfl',home),ak=_simTeamKey('nfl',away);
+    else if(sport==='nfl'||sport==='cfb'){
+      var fb=sport==='nfl',hk=_simTeamKey(sport,home),ak=_simTeamKey(sport,away);
       if(hk&&ak){
-        var pg=posted?Object.assign({},posted.game):{home:hk,away:ak};
+        var pg=g0?Object.assign({},g0):{home:hk,away:ak};
         pg.neutralSite=!!(pg.neutralSite||neutral);
-        if(flags.weather===false||!flags.weather){pg.id=undefined;pg.city=undefined;}
-        var ne=nflEns(hk,ak,posted?posted.line:null,pg),mc=ne&&ne.mcD;
-        if(mc){m.ok=true;m.p=ne.p;m.src='NFL engine (nflEns/nflMC: point differential + yardage/turnover + injuries'+(flags.weather?' + weather':'')+', market-anchored total)';
-          // NFL_MKT_ANCHOR.total: model weight w = max*n/(n+half) on (model - line); no posted line -> raw model total
-          m.modelT=mc.baseTotal;
-          if(posted&&mc.anchor){m.wMkt=1-mc.anchor.wT;m.wDesc='NFL_MKT_ANCHOR.total: model weight '+(mc.anchor.wT*100).toFixed(1)+'% ('+mc.anchor.nMin+' games played by the lesser team)';}}
-      }
-    }
-    else if(sport==='cfb'){
-      var ch=_simTeamKey('cfb',home),ca=_simTeamKey('cfb',away);
-      if(ch&&ca){
-        var cg=posted?Object.assign({},posted.game):{home:ch,away:ca};
-        cg.neutralSite=!!(cg.neutralSite||neutral);
-        if(!flags.weather){cg.id=undefined;cg.city=undefined;}
-        var ce=cfbEns(ch,ca,null,cg),cmc=ce&&ce.mcD;      // no line passed in: the model total must be the MODEL's, not the posted one
-        // cfbMC floors every simulated total at 20, which lifts its avgTotal above its own baseTotal when the model total is low (it is: points-allowed sums) -> undo the floor
-        if(cmc){m.ok=true;m.p=ce.p;m.modelT=_simUnclamp(cmc.avgTotal,20,_CFB_SIGMA_TOTAL);m.src='CFB engine (cfbEns/cfbMC: FPI + box-score margin + Elo + Bayes, points allowed total)';}
+        if(!flags.weather){pg.id=undefined;pg.city=undefined;}
+        var fe=(fb?nflEns:cfbEns)(hk,ak,line,pg),mc=fe&&fe.mcD;           // the card's call: (home, away, posted total, schedule game)
+        if(mc){m.ok=true;m.p=fe.p;
+          if(fb){
+            m.src='NFL engine (nflEns/nflMC: point differential + yardage/turnover + injuries'+(flags.weather?' + weather':'')+', market-anchored total)';
+            // NFL_MKT_ANCHOR.total: model weight w = max*n/(n+half) on (model - line); no posted line -> raw model total
+            m.modelT=mc.baseTotal;
+            if(line!=null&&mc.anchor){m.wMkt=1-mc.anchor.wT;m.wDesc='NFL_MKT_ANCHOR.total: model weight '+(mc.anchor.wT*100).toFixed(1)+'% ('+mc.anchor.nMin+' games played by the lesser team)';}
+          }else{
+            m.src='CFB engine (cfbEns/cfbMC: FPI + box-score margin + Elo + Bayes, points allowed total, market-anchored total)';
+            // CFB_MKT_ANCHOR.total.keep: the model keeps that share of its disagreement with the posted total (the old 50/50 here pulled the sim 20 points of weight further toward the line than the card)
+            m.modelT=mc.baseTotal;
+            if(line!=null&&mc.anchor&&mc.anchor.total){m.wMkt=1-mc.anchor.keep;m.wDesc='CFB_MKT_ANCHOR.total: model keeps '+(mc.anchor.keep*100).toFixed(0)+'% of its disagreement with the line';}
+          }
+          var pr=(fb?_nflCardProbs:_cfbCardProbs)(pg,mc),hasSp=pg.spread!=null,hasOu=pg.overUnder!=null&&line!=null;
+          m.card={hP:fe.p,aP:1-fe.p,dP:0,hM:mc.avgH,aM:mc.avgA,tM:mc.avgTotal,line:hasOu?mc.ouLine:null,overP:hasOu?pr.overP:null,
+            sp:hasSp?{fav:pr.favIsHome?'h':'a',pts:pr.baseSpread,p:pr.favCoverP}:null};}
       }
     }
     else if(sport==='nhl'){
       if(NHL[home]&&NHL[away]){
-        var mkt=posted&&posted.game?_nhlMktFromSched(posted.game,null):null;
-        var he=nhlEns(home,away,posted?posted.line:undefined,mkt),hmc=he&&he.mcD;
+        var mkt=g0?_nhlMktFromSched(g0,null):null;
+        var he=nhlEns(home,away,line!=null?line:undefined,mkt),hmc=he&&he.mcD;
         if(hmc){m.ok=true;m.p=he.p;m.modelT=hmc.avgT;m.lamH=hmc.avgH;m.lamA=hmc.avgA;
-          m.src='NHL engine (nhlEns/nhlMC: xGF/60, goalie GSAx, special teams, shot quality, injuries'+(posted?', market-blended win prob':'')+')';
+          m.src='NHL engine (nhlEns/nhlMC: xGF/60, goalie GSAx, special teams, shot quality, injuries'+(mkt?', market-blended win prob':'')+')';
           var gp=Math.min(NHL[home].gp||0,NHL[away].gp||0);m.wMkt=_hkBlendAlpha('OU',gp);
           m.wDesc='HOCKEY_MKT_BLEND_ALPHA.OU = '+m.wMkt.toFixed(2)+' (early-season ramp, '+gp+' GP by the lesser team)';
-          if(hmc.gpConf<1)m.notes.push('early season: win prob shrunk toward 50% ('+Math.round(hmc.gpConf*100)+'% confidence)');}
+          if(hmc.gpConf<1)m.notes.push('early season: win prob shrunk toward 50% ('+Math.round(hmc.gpConf*100)+'% confidence)');
+          var hsp=g0&&_scSpreadOf(g0,'nhl'),favH=he.p>=.5;              // the card's puck line: its favourite is the win-probability favourite, -1.5, cover chance = favCoverP
+          m.card={hP:he.p,aP:1-he.p,dP:0,hM:hmc.avgH,aM:hmc.avgA,tM:hmc.avgT,line:line,overP:line!=null?stated(he.ouP!=null?he.ouP:hmc.overP,'OU','over',!!(he.mkt&&he.mkt.ou)):null,
+            sp:hsp?{fav:favH?'h':'a',pts:1.5,p:stated(he.favCoverP!=null?he.favCoverP:(favH?hmc.rl15:hmc.rl15A),'SPREAD',null,!!(he.mkt&&he.mkt.pl))}:null};}
       }
     }
     else if({liiga:1,shl:1,nla:1,extraliga:1}[sport]){
       var fn={liiga:liigaEns,shl:shlEns,nla:nlaEns,extraliga:extraligaEns}[sport],ED={liiga:_LIIGA_DATA,shl:_SHL_DATA,nla:_NLA_DATA,extraliga:_EXTRALIGA_DATA}[sport];
       var eh=_simTeamKey(sport,home),ea=_simTeamKey(sport,away);
       if(fn&&ED&&ED.teams&&eh&&ea&&ED.teams[eh]&&ED.teams[ea]){
-        var ee=fn(eh,ea,posted?posted.line:undefined,posted?posted.game:undefined),emc=ee&&ee.mcD;
+        var eLine=line!=null?line:(g0&&g0.ou!=null&&isFinite(parseFloat(g0.ou))?parseFloat(g0.ou):undefined);
+        var ee=fn(eh,ea,eLine,g0||undefined),emc=ee&&ee.mcD;             // the card's call: (home, away, game total, schedule game)
         if(emc){m.ok=true;m.p=ee.p;m.modelT=emc.avgT;m.lamH=emc.avgH;m.lamA=emc.avgA;
-          m.src=cfg.label+' engine ('+sport+'Ens: blended current+prior-season goal rates, Flashscore G/M, recent form'+(posted?', market-blended win prob':'')+')';
+          m.src=cfg.label+' engine ('+sport+'Ens: blended current+prior-season goal rates, Flashscore G/M, recent form'+(g0?', market-blended win prob':'')+')';
           var egp=Math.min(ED.teams[eh].gp||0,ED.teams[ea].gp||0);m.wMkt=_hkBlendAlpha('OU',egp);
-          m.wDesc='HOCKEY_MKT_BLEND_ALPHA.OU = '+m.wMkt.toFixed(2)+' (early-season ramp, '+egp+' GP by the lesser team)';}
+          m.wDesc='HOCKEY_MKT_BLEND_ALPHA.OU = '+m.wMkt.toFixed(2)+' (early-season ramp, '+egp+' GP by the lesser team)';
+          // overP is the card's stated OVER probability: the exact Poisson over incl. the OT-goal add, then the euro under-bias shift, then the market blend (_hkBlendOU) -- all inside the ensemble
+          m.card={hP:ee.p,aP:1-ee.p,dP:0,hM:emc.avgH,aM:emc.avgA,tM:emc.avgT,line:line,overP:line!=null?stated(ee.ouP!=null?ee.ouP:emc.overP,'OU','over',!!(ee.mkt&&ee.mkt.ou)):null,sp:null};}
       }
     }
     else if(cfg.soccer){
       var sk=_simSocKey(sport),hX=_socXG(home,sk),aX=_socXG(away,sk);
       if(hX||aX){
-        var eg=_socExpectedGoals(hX,aX,sk,home,away),hx=eg.hxg,ax=eg.axg;
-        if(flags.injury!==false){try{var hI=computeInjuryImpact(home,sk),aI=computeInjuryImpact(away,sk);hx*=(1-hI.penalty);ax*=(1-aI.penalty);}catch(e2){}}
+        var sg=g0?Object.assign({},g0):{home:home,away:away};           // the card's own scoreboard row: its moneylines feed the market blend
+        sg.home=home;sg.away=away;
+        var co=_socCardCore(sg,sk),hx=co.hxg,ax=co.axg;
         if(neutral){ // neutral venue = average of the two orientations the xG tables give (team A hosting / team B hosting)
-          var eg2=_socExpectedGoals(aX,hX,sk,away,home);hx=(hx+eg2.axg)/2;ax=(ax+eg2.hxg)/2;}
+          var co2=_socCardCore({home:away,away:home,hAbbr:sg.aAbbr,aAbbr:sg.hAbbr},sk);hx=(hx+co2.axg)/2;ax=(ax+co2.hxg)/2;}
         m.ok=true;m.lamH=hx;m.lamA=ax;m.modelT=hx+ax;
         m.src=cfg.label+' xG model (_socXG/_socExpectedGoals: FBref/Opta xG, style, power ranks, form, standings, H2H)';
+        if(!neutral){   // the card's stated 3-way (exact Dixon-Coles grid, market blend, calibration) and its stated OVER at the posted total
+          var sOu=line!=null?line:(g0&&g0.ou!=null&&isFinite(parseFloat(g0.ou))?parseFloat(g0.ou):null);
+          if(!flags.playoff)m.cardP={h:co.hP,d:co.dP,a:co.aP};     // the playoff switch re-tilts the sampled scores, so the card's numbers no longer describe that run
+          m.card={hP:co.hP,aP:co.aP,dP:co.dP,hM:co.mc.avgH,aM:co.mc.avgA,tM:co.mc.avgT,line:line,overP:line!=null?_socCardOverP(co.hxg,co.axg,sOu,sk):null,sp:null};}
       }
     }
-  }catch(err){console.warn('[CV] sim engine call failed for',sport,err);m.ok=false;}
+  }catch(err){console.warn('[CV] sim engine call failed for',sport,err);m.ok=false;m.card=null;}
+  if(m.card){m.card.soccer=!!cfg.soccer;m.card.goals=unit;}
   return m;
 }
 
@@ -34108,7 +34182,11 @@ function _simParams(sport,home,away,flags,posted){
     else{wMkt=m.wMkt;wDesc=m.wDesc;}
     center=(1-wMkt)*modelT+wMkt*mktMu;
   }
-  P.center=center;P.wMkt=wMkt;P.wDesc=wDesc;P.mktMu=mktMu;
+  // hockey: centre the total so the sampled OVER% at the posted line IS the league card's stated one (its exact Poisson over incl. the OT-goal add, the euro under-bias shift and the market blend live in the ensemble)
+  if(posted&&m.ok&&cfg.hockey&&m.card&&m.card.overP!=null&&isFinite(posted.line)){
+    center=_simSolvePoisMu(posted.line,m.card.overP);wMkt=1;
+    wDesc='centred so the simulated OVER% equals the league card\u2019s stated O/U probability (OT-goal add, euro under-bias shift and market blend are applied by the ensemble)';}
+  P.center=center;P.wMkt=wMkt;P.wDesc=wDesc;P.mktMu=mktMu;P.card=m.card||null;P.cardP=m.cardP||null;
   return P;
 }
 
@@ -34192,8 +34270,10 @@ function _simSummarize(sport,home,away,N,flags,P,S,cfg,posted,typed,seedKey){
   for(i=0;i<N&&outliers.length<6;i++){if(Math.abs(S.hS[i]-hM)>2*hStd||Math.abs(S.aS[i]-aM)>2*aStd)outliers.push({h:S.hS[i],a:S.aS[i]});}
   var trend=[],b;for(b=0;b<20;b++)trend.push(S.blockN[b]?+(S.blocks[b]/S.blockN[b]).toFixed(3):0);
   var mMean=S.sumM/N,mStd=Math.sqrt(Math.max(0,S.sumM2/N-mMean*mMean));
+  // soccer: the card's stated 3-way (calibrated side by side, so it need not add to 1) rescaled to a distribution the tab can show; identical to the card whenever the card's three add to 1
+  var cardSum=P.cardP?((P.cardP.h+P.cardP.d+P.cardP.a)||1):1;
   return{sport:sport,home:home,away:away,N:N,seedKey:seedKey,cfg:cfg,P:P,hasModel:P.hasModel,badge:P.badge,src:P.src,notes:P.notes,
-    hP:S.hW/N,aP:S.aW/N,dP:cfg.soccer?S.dr/N:0,otP:S.ot/N,hMean:hM,aMean:aM,hStd:hStd,aStd:aStd,margMean:mMean,margStd:mStd,
+    hP:P.cardP?P.cardP.h/cardSum:S.hW/N,aP:P.cardP?P.cardP.a/cardSum:S.aW/N,dP:P.cardP?P.cardP.d/cardSum:(cfg.soccer?S.dr/N:0),card:P.card||null,hPsampled:S.hW/N,otP:S.ot/N,hMean:hM,aMean:aM,hStd:hStd,aStd:aStd,margMean:mMean,margStd:mStd,
     totMean:totMean,totStd:totStd,modelT:P.modelT,center:P.center,wMkt:P.wMkt,wDesc:P.wDesc,mktMu:P.mktMu,posted:posted||null,
     line:line,lineSrc:lineSrc,modelLine:modelLine,ou:line,overP:o.over,underP:o.under,pushP:o.push,overNP:overNP,alt:alt,
     blowoutP:S.blow/N,p10h:_simHPct(S.hH,10),p90h:_simHPct(S.hH,90),p10a:_simHPct(S.aH,10),p90a:_simHPct(S.aH,90),p10t:_simHPct(S.tH,10),p90t:_simHPct(S.tH,90),
