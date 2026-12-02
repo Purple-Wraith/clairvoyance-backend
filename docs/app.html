@@ -1888,39 +1888,25 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
     </div>    <div id="cl-tab-model" class="tab">
       <div class="sh"><span class="i"></span> CHAMPIONS LEAGUE MODEL ARCHITECTURE</div>
       <div class="g3" style="margin-bottom:12px">
-        <div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">25K sims. xG differential + possession + home advantage. FBref calibration.</div></div>
-        <div class="card cp"><div class="ct">POISSON GOALS</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Bivariate Poisson scoreline model. Attack/defense strength ratings.</div></div>
-        <div class="card cn"><div class="ct">FORM + xG</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Rolling xG/xGA, shot quality, progressive passes. FBref advanced stats.</div></div>
+        <div class="card ci"><div class="ct">GOAL RATES</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Each club's goals for and against per game in this season's Champions League, split home and away. Clubs from the Premier League, La Liga, Serie A and the Bundesliga are blended with their domestic rates (up to 35% Champions League as games are played). The 18 clubs with no tracked domestic league are pulled toward the competition average (4 pseudo-games), so five results do not read as a 4-goal team.</div></div>
+        <div class="card cp"><div class="ct">EXACT POISSON</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Both goal rates feed an exact independent-Poisson score grid with a Dixon-Coles low-score correction (rho -0.05). It is a calculation, not a simulation, so there is no sampling noise.</div></div>
+        <div class="card cn"><div class="ct">ADJUSTMENTS</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Small caps on top of the goal rates: possession / assists / shots fields (+/-6%), recent form (+/-6%), league-table points per game (+/-6%), head-to-head from 2+ meetings (+/-6%). Together they cannot move a side more than 35%.</div></div>
       </div>
       <div class="sh"><span class="i"></span> MODEL FACTORS</div>
       <div class="g3" style="margin-bottom:12px;gap:8px">
-        <div class="card ci" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--ic);margin-bottom:4px">xG DIFFERENTIAL</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Expected goals for minus against. Weight: HIGH</div><div style="height:3px;background:rgba(0,200,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:85%;background:var(--ic);border-radius:1px"></div></div></div>
-        <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">POSSESSION %</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Ball control share, style indicator. Weight: MED</div><div style="height:3px;background:rgba(240,0,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:60%;background:var(--pc);border-radius:1px"></div></div></div>
-        <div class="card cn" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--nc);margin-bottom:4px">HOME ADVANTAGE</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Venue-adjusted goal expectancy boost. Weight: MED</div><div style="height:3px;background:rgba(0,255,136,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:55%;background:var(--nc);border-radius:1px"></div></div></div>
-        <div class="card cm" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--mc);margin-bottom:4px">SHOT CONVERSION</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Goals per shot on target rate. Weight: MED</div><div style="height:3px;background:rgba(255,170,0,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:50%;background:var(--mc);border-radius:1px"></div></div></div>
-        <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">PROGRESSIVE PASSES</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Ball progression toward goal. Weight: LOW</div><div style="height:3px;background:rgba(240,0,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:35%;background:var(--pc);border-radius:1px"></div></div></div>
-        <div class="card ci" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--ic);margin-bottom:4px">RECENT FORM</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Recent goal differential vs season average. Weight: LOW</div><div style="height:3px;background:rgba(0,200,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:30%;background:var(--ic);border-radius:1px"></div></div></div>
+        <div class="card ci" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--ic);margin-bottom:4px">GOALS FOR / AGAINST</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">ESPN goals per game by venue. The core of the model. Weight: HIGH</div></div>
+        <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">HOME ADVANTAGE</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Real home / away split per club; flat +/-10% until 3 games each way. Weight: MED</div></div>
+        <div class="card cn" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--nc);margin-bottom:4px">SHOT AND POSSESSION FIELDS</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Possession, assists, shots, shots on target vs the league. Capped +/-6%. Weight: LOW</div></div>
+        <div class="card cm" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--mc);margin-bottom:4px">RECENT FORM</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Last-5 goal difference vs the club's own season average. Capped +/-6%. Weight: LOW</div></div>
+        <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">LEAGUE TABLE</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Points per game vs the league average. Capped +/-6%. Weight: LOW</div></div>
+        <div class="card ci" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--ic);margin-bottom:4px">HEAD-TO-HEAD</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Goal difference in earlier meetings (2+ needed). Capped +/-6%. Weight: LOW</div></div>
       </div>
+      <div style="font-family:var(--mono);font-size:15px;color:var(--t3);line-height:1.6;margin-bottom:8px">MARKET AND CALIBRATION: when all three moneylines are posted the home / draw / away probabilities are 85% model, 15% de-vigged market; they are then calibrated and always add up to 100%. Not used: Opta power rankings, style and advanced stats are loaded for the radar charts only (they are switched off in the model), and no injury, lineup, weather, referee or travel data feeds a soccer pick.</div>
       <div id="cl-model-weights"></div>
     </div>
     <div id="cl-tab-config" class="tab">
-      <div class="sh"><span class="i"></span> CHAMPIONS LEAGUE ENGINE CONFIG</div>
-      <div class="sg">
-        <div class="sgt">// MODEL WEIGHTS</div>
-        <div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="cl-mc-v">50%</span></div><input type="range" id="cl-w-mc" min="10" max="70" value="50" oninput="document.getElementById('cl-mc-v').textContent=this.value+'%';applySoccerWeights('cl')">
-        <div class="dv"></div>
-        <div class="rr"><span class="rrl">POISSON</span><span class="rrv" id="cl-poi-v">30%</span></div><input type="range" id="cl-w-poi" min="5" max="50" value="30" oninput="document.getElementById('cl-poi-v').textContent=this.value+'%';applySoccerWeights('cl')">
-        <div class="dv"></div>
-        <div class="rr"><span class="rrl">FORM/xG</span><span class="rrv" id="cl-form-v">20%</span></div><input type="range" id="cl-w-form" min="5" max="50" value="20" oninput="document.getElementById('cl-form-v').textContent=this.value+'%';applySoccerWeights('cl')">
-        <button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applySoccerWeights('cl')">APPLY</button>
-      </div>
-      <div class="sg">
-        <div class="sgt">// PICK THRESHOLDS</div>
-        <div class="rr"><span class="rrl">MIN EV %</span><span class="rrv" id="cl-ev-v">2%</span></div><input type="range" id="cl-ev-thresh" min="0" max="10" value="2" step="0.5" oninput="document.getElementById('cl-ev-v').textContent=this.value+'%'">
-        <div class="dv"></div>
-        <div class="rr"><span class="rrl">MIN WIN PROB</span><span class="rrv" id="cl-minp-v">55%</span></div><input type="range" id="cl-min-p" min="50" max="75" value="55" oninput="document.getElementById('cl-minp-v').textContent=this.value+'%'">
-        <button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applySoccerWeights('cl')">SAVE</button>
-      </div>
+      <div class="sh"><span class="i"></span> CHAMPIONS LEAGUE ENGINE SETTINGS</div>
+      <div style="font-family:var(--mono);font-size:15px;color:var(--t3);line-height:1.6;margin-bottom:8px">These are the values the engine really uses. They are fixed in the code; the old weight and threshold sliders were removed because nothing read them.</div>
       <div id="cl-model-weights-b"></div>
     </div>
   </div>
@@ -1945,39 +1931,25 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
     </div>    <div id="pl-tab-model" class="tab">
       <div class="sh"><span class="i"></span> PREMIER LEAGUE MODEL ARCHITECTURE</div>
       <div class="g3" style="margin-bottom:12px">
-        <div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">25K sims. xG differential + possession + home advantage. FBref calibration.</div></div>
-        <div class="card cp"><div class="ct">POISSON GOALS</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Bivariate Poisson scoreline model. Attack/defense strength ratings.</div></div>
-        <div class="card cn"><div class="ct">FORM + xG</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Rolling xG/xGA, shot quality, progressive passes. FBref advanced stats.</div></div>
+        <div class="card ci"><div class="ct">GOAL RATES</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Each club's goals for and against per game, split home and away from its own match log (3+ games at that venue, else a flat +/-10% home edge). Last season counts 15% once a club has played 10 games, more before that.</div></div>
+        <div class="card cp"><div class="ct">EXACT POISSON</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Both goal rates feed an exact independent-Poisson score grid with a Dixon-Coles low-score correction (rho -0.05). It is a calculation, not a simulation, so there is no sampling noise.</div></div>
+        <div class="card cn"><div class="ct">ADJUSTMENTS</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Small caps on top of the goal rates: possession / assists / shots fields (+/-6%), recent form (+/-6%), league-table points per game (+/-6%), head-to-head from 2+ meetings (+/-6%). Together they cannot move a side more than 35%.</div></div>
       </div>
       <div class="sh"><span class="i"></span> MODEL FACTORS</div>
       <div class="g3" style="margin-bottom:12px;gap:8px">
-        <div class="card ci" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--ic);margin-bottom:4px">xG DIFFERENTIAL</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Expected goals for minus against. Weight: HIGH</div><div style="height:3px;background:rgba(0,200,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:85%;background:var(--ic);border-radius:1px"></div></div></div>
-        <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">POSSESSION %</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Ball control share, style indicator. Weight: MED</div><div style="height:3px;background:rgba(240,0,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:60%;background:var(--pc);border-radius:1px"></div></div></div>
-        <div class="card cn" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--nc);margin-bottom:4px">HOME ADVANTAGE</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Venue-adjusted goal expectancy boost. Weight: MED</div><div style="height:3px;background:rgba(0,255,136,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:55%;background:var(--nc);border-radius:1px"></div></div></div>
-        <div class="card cm" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--mc);margin-bottom:4px">SHOT CONVERSION</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Goals per shot on target rate. Weight: MED</div><div style="height:3px;background:rgba(255,170,0,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:50%;background:var(--mc);border-radius:1px"></div></div></div>
-        <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">PROGRESSIVE PASSES</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Ball progression toward goal. Weight: LOW</div><div style="height:3px;background:rgba(240,0,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:35%;background:var(--pc);border-radius:1px"></div></div></div>
-        <div class="card ci" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--ic);margin-bottom:4px">RECENT FORM</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Recent goal differential vs season average. Weight: LOW</div><div style="height:3px;background:rgba(0,200,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:30%;background:var(--ic);border-radius:1px"></div></div></div>
+        <div class="card ci" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--ic);margin-bottom:4px">GOALS FOR / AGAINST</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">ESPN goals per game by venue. The core of the model. Weight: HIGH</div></div>
+        <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">HOME ADVANTAGE</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Real home / away split per club; flat +/-10% until 3 games each way. Weight: MED</div></div>
+        <div class="card cn" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--nc);margin-bottom:4px">SHOT AND POSSESSION FIELDS</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Possession, assists, shots, shots on target vs the league. Capped +/-6%. Weight: LOW</div></div>
+        <div class="card cm" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--mc);margin-bottom:4px">RECENT FORM</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Last-5 goal difference vs the club's own season average. Capped +/-6%. Weight: LOW</div></div>
+        <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">LEAGUE TABLE</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Points per game vs the league average. Capped +/-6%. Weight: LOW</div></div>
+        <div class="card ci" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--ic);margin-bottom:4px">HEAD-TO-HEAD</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Goal difference in earlier meetings (2+ needed). Capped +/-6%. Weight: LOW</div></div>
       </div>
+      <div style="font-family:var(--mono);font-size:15px;color:var(--t3);line-height:1.6;margin-bottom:8px">MARKET AND CALIBRATION: when all three moneylines are posted the home / draw / away probabilities are 85% model, 15% de-vigged market; they are then calibrated and always add up to 100%. Not used: Opta power rankings, style and advanced stats are loaded for the radar charts only (they are switched off in the model), and no injury, lineup, weather, referee or travel data feeds a soccer pick.</div>
       <div id="pl-model-weights"></div>
     </div>
     <div id="pl-tab-config" class="tab">
-      <div class="sh"><span class="i"></span> PREMIER LEAGUE ENGINE CONFIG</div>
-      <div class="sg">
-        <div class="sgt">// MODEL WEIGHTS</div>
-        <div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="pl-mc-v">50%</span></div><input type="range" id="pl-w-mc" min="10" max="70" value="50" oninput="document.getElementById('pl-mc-v').textContent=this.value+'%';applySoccerWeights('pl')">
-        <div class="dv"></div>
-        <div class="rr"><span class="rrl">POISSON</span><span class="rrv" id="pl-poi-v">30%</span></div><input type="range" id="pl-w-poi" min="5" max="50" value="30" oninput="document.getElementById('pl-poi-v').textContent=this.value+'%';applySoccerWeights('pl')">
-        <div class="dv"></div>
-        <div class="rr"><span class="rrl">FORM/xG</span><span class="rrv" id="pl-form-v">20%</span></div><input type="range" id="pl-w-form" min="5" max="50" value="20" oninput="document.getElementById('pl-form-v').textContent=this.value+'%';applySoccerWeights('pl')">
-        <button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applySoccerWeights('pl')">APPLY</button>
-      </div>
-      <div class="sg">
-        <div class="sgt">// PICK THRESHOLDS</div>
-        <div class="rr"><span class="rrl">MIN EV %</span><span class="rrv" id="pl-ev-v">2%</span></div><input type="range" id="pl-ev-thresh" min="0" max="10" value="2" step="0.5" oninput="document.getElementById('pl-ev-v').textContent=this.value+'%'">
-        <div class="dv"></div>
-        <div class="rr"><span class="rrl">MIN WIN PROB</span><span class="rrv" id="pl-minp-v">55%</span></div><input type="range" id="pl-min-p" min="50" max="75" value="55" oninput="document.getElementById('pl-minp-v').textContent=this.value+'%'">
-        <button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applySoccerWeights('pl')">SAVE</button>
-      </div>
+      <div class="sh"><span class="i"></span> PREMIER LEAGUE ENGINE SETTINGS</div>
+      <div style="font-family:var(--mono);font-size:15px;color:var(--t3);line-height:1.6;margin-bottom:8px">These are the values the engine really uses. They are fixed in the code; the old weight and threshold sliders were removed because nothing read them.</div>
       <div id="pl-model-weights-b"></div>
     </div>
   </div>
@@ -2002,39 +1974,25 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
     </div>    <div id="liga-tab-model" class="tab">
       <div class="sh"><span class="i"></span> LA LIGA MODEL ARCHITECTURE</div>
       <div class="g3" style="margin-bottom:12px">
-        <div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">25K sims. xG differential + possession + home advantage. FBref calibration.</div></div>
-        <div class="card cp"><div class="ct">POISSON GOALS</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Bivariate Poisson scoreline model. Attack/defense strength ratings.</div></div>
-        <div class="card cn"><div class="ct">FORM + xG</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Rolling xG/xGA, shot quality, progressive passes. FBref advanced stats.</div></div>
+        <div class="card ci"><div class="ct">GOAL RATES</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Each club's goals for and against per game, split home and away from its own match log (3+ games at that venue, else a flat +/-10% home edge). Last season counts 15% once a club has played 10 games, more before that.</div></div>
+        <div class="card cp"><div class="ct">EXACT POISSON</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Both goal rates feed an exact independent-Poisson score grid with a Dixon-Coles low-score correction (rho -0.05). It is a calculation, not a simulation, so there is no sampling noise.</div></div>
+        <div class="card cn"><div class="ct">ADJUSTMENTS</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Small caps on top of the goal rates: possession / assists / shots fields (+/-6%), recent form (+/-6%), league-table points per game (+/-6%), head-to-head from 2+ meetings (+/-6%). Together they cannot move a side more than 35%.</div></div>
       </div>
       <div class="sh"><span class="i"></span> MODEL FACTORS</div>
       <div class="g3" style="margin-bottom:12px;gap:8px">
-        <div class="card ci" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--ic);margin-bottom:4px">xG DIFFERENTIAL</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Expected goals for minus against. Weight: HIGH</div><div style="height:3px;background:rgba(0,200,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:85%;background:var(--ic);border-radius:1px"></div></div></div>
-        <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">POSSESSION %</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Ball control share, style indicator. Weight: MED</div><div style="height:3px;background:rgba(240,0,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:60%;background:var(--pc);border-radius:1px"></div></div></div>
-        <div class="card cn" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--nc);margin-bottom:4px">HOME ADVANTAGE</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Venue-adjusted goal expectancy boost. Weight: MED</div><div style="height:3px;background:rgba(0,255,136,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:55%;background:var(--nc);border-radius:1px"></div></div></div>
-        <div class="card cm" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--mc);margin-bottom:4px">SHOT CONVERSION</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Goals per shot on target rate. Weight: MED</div><div style="height:3px;background:rgba(255,170,0,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:50%;background:var(--mc);border-radius:1px"></div></div></div>
-        <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">PROGRESSIVE PASSES</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Ball progression toward goal. Weight: LOW</div><div style="height:3px;background:rgba(240,0,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:35%;background:var(--pc);border-radius:1px"></div></div></div>
-        <div class="card ci" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--ic);margin-bottom:4px">RECENT FORM</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Recent goal differential vs season average. Weight: LOW</div><div style="height:3px;background:rgba(0,200,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:30%;background:var(--ic);border-radius:1px"></div></div></div>
+        <div class="card ci" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--ic);margin-bottom:4px">GOALS FOR / AGAINST</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">ESPN goals per game by venue. The core of the model. Weight: HIGH</div></div>
+        <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">HOME ADVANTAGE</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Real home / away split per club; flat +/-10% until 3 games each way. Weight: MED</div></div>
+        <div class="card cn" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--nc);margin-bottom:4px">SHOT AND POSSESSION FIELDS</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Possession, assists, shots, shots on target vs the league. Capped +/-6%. Weight: LOW</div></div>
+        <div class="card cm" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--mc);margin-bottom:4px">RECENT FORM</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Last-5 goal difference vs the club's own season average. Capped +/-6%. Weight: LOW</div></div>
+        <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">LEAGUE TABLE</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Points per game vs the league average. Capped +/-6%. Weight: LOW</div></div>
+        <div class="card ci" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--ic);margin-bottom:4px">HEAD-TO-HEAD</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Goal difference in earlier meetings (2+ needed). Capped +/-6%. Weight: LOW</div></div>
       </div>
+      <div style="font-family:var(--mono);font-size:15px;color:var(--t3);line-height:1.6;margin-bottom:8px">MARKET AND CALIBRATION: when all three moneylines are posted the home / draw / away probabilities are 85% model, 15% de-vigged market; they are then calibrated and always add up to 100%. Not used: Opta power rankings, style and advanced stats are loaded for the radar charts only (they are switched off in the model), and no injury, lineup, weather, referee or travel data feeds a soccer pick.</div>
       <div id="liga-model-weights"></div>
     </div>
     <div id="liga-tab-config" class="tab">
-      <div class="sh"><span class="i"></span> LA LIGA ENGINE CONFIG</div>
-      <div class="sg">
-        <div class="sgt">// MODEL WEIGHTS</div>
-        <div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="liga-mc-v">50%</span></div><input type="range" id="liga-w-mc" min="10" max="70" value="50" oninput="document.getElementById('liga-mc-v').textContent=this.value+'%';applySoccerWeights('liga')">
-        <div class="dv"></div>
-        <div class="rr"><span class="rrl">POISSON</span><span class="rrv" id="liga-poi-v">30%</span></div><input type="range" id="liga-w-poi" min="5" max="50" value="30" oninput="document.getElementById('liga-poi-v').textContent=this.value+'%';applySoccerWeights('liga')">
-        <div class="dv"></div>
-        <div class="rr"><span class="rrl">FORM/xG</span><span class="rrv" id="liga-form-v">20%</span></div><input type="range" id="liga-w-form" min="5" max="50" value="20" oninput="document.getElementById('liga-form-v').textContent=this.value+'%';applySoccerWeights('liga')">
-        <button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applySoccerWeights('liga')">APPLY</button>
-      </div>
-      <div class="sg">
-        <div class="sgt">// PICK THRESHOLDS</div>
-        <div class="rr"><span class="rrl">MIN EV %</span><span class="rrv" id="liga-ev-v">2%</span></div><input type="range" id="liga-ev-thresh" min="0" max="10" value="2" step="0.5" oninput="document.getElementById('liga-ev-v').textContent=this.value+'%'">
-        <div class="dv"></div>
-        <div class="rr"><span class="rrl">MIN WIN PROB</span><span class="rrv" id="liga-minp-v">55%</span></div><input type="range" id="liga-min-p" min="50" max="75" value="55" oninput="document.getElementById('liga-minp-v').textContent=this.value+'%'">
-        <button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applySoccerWeights('liga')">SAVE</button>
-      </div>
+      <div class="sh"><span class="i"></span> LA LIGA ENGINE SETTINGS</div>
+      <div style="font-family:var(--mono);font-size:15px;color:var(--t3);line-height:1.6;margin-bottom:8px">These are the values the engine really uses. They are fixed in the code; the old weight and threshold sliders were removed because nothing read them.</div>
       <div id="liga-model-weights-b"></div>
     </div>
   </div>
@@ -2058,39 +2016,25 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
     </div>    <div id="ita-tab-model" class="tab">
       <div class="sh"><span class="i"></span> SERIE A MODEL ARCHITECTURE</div>
       <div class="g3" style="margin-bottom:12px">
-        <div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">25K sims. xG differential + possession + home advantage. FBref calibration.</div></div>
-        <div class="card cp"><div class="ct">POISSON GOALS</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Bivariate Poisson scoreline model. Attack/defense strength ratings.</div></div>
-        <div class="card cn"><div class="ct">FORM + xG</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Rolling xG/xGA, shot quality, progressive passes. FBref advanced stats.</div></div>
+        <div class="card ci"><div class="ct">GOAL RATES</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Each club's goals for and against per game, split home and away from its own match log (3+ games at that venue, else a flat +/-10% home edge). Last season counts 15% once a club has played 10 games, more before that.</div></div>
+        <div class="card cp"><div class="ct">EXACT POISSON</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Both goal rates feed an exact independent-Poisson score grid with a Dixon-Coles low-score correction (rho -0.05). It is a calculation, not a simulation, so there is no sampling noise.</div></div>
+        <div class="card cn"><div class="ct">ADJUSTMENTS</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Small caps on top of the goal rates: possession / assists / shots fields (+/-6%), recent form (+/-6%), league-table points per game (+/-6%), head-to-head from 2+ meetings (+/-6%). Together they cannot move a side more than 35%.</div></div>
       </div>
       <div class="sh"><span class="i"></span> MODEL FACTORS</div>
       <div class="g3" style="margin-bottom:12px;gap:8px">
-        <div class="card ci" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--ic);margin-bottom:4px">xG DIFFERENTIAL</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Expected goals for minus against. Weight: HIGH</div><div style="height:3px;background:rgba(0,200,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:85%;background:var(--ic);border-radius:1px"></div></div></div>
-        <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">POSSESSION %</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Ball control share, style indicator. Weight: MED</div><div style="height:3px;background:rgba(240,0,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:60%;background:var(--pc);border-radius:1px"></div></div></div>
-        <div class="card cn" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--nc);margin-bottom:4px">HOME ADVANTAGE</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Venue-adjusted goal expectancy boost. Weight: MED</div><div style="height:3px;background:rgba(0,255,136,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:55%;background:var(--nc);border-radius:1px"></div></div></div>
-        <div class="card cm" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--mc);margin-bottom:4px">SHOT CONVERSION</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Goals per shot on target rate. Weight: MED</div><div style="height:3px;background:rgba(255,170,0,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:50%;background:var(--mc);border-radius:1px"></div></div></div>
-        <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">PROGRESSIVE PASSES</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Ball progression toward goal. Weight: LOW</div><div style="height:3px;background:rgba(240,0,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:35%;background:var(--pc);border-radius:1px"></div></div></div>
-        <div class="card ci" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--ic);margin-bottom:4px">RECENT FORM</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Recent goal differential vs season average. Weight: LOW</div><div style="height:3px;background:rgba(0,200,255,.15);border-radius:1px;margin-top:6px"><div style="height:100%;width:30%;background:var(--ic);border-radius:1px"></div></div></div>
+        <div class="card ci" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--ic);margin-bottom:4px">GOALS FOR / AGAINST</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">ESPN goals per game by venue. The core of the model. Weight: HIGH</div></div>
+        <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">HOME ADVANTAGE</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Real home / away split per club; flat +/-10% until 3 games each way. Weight: MED</div></div>
+        <div class="card cn" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--nc);margin-bottom:4px">SHOT AND POSSESSION FIELDS</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Possession, assists, shots, shots on target vs the league. Capped +/-6%. Weight: LOW</div></div>
+        <div class="card cm" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--mc);margin-bottom:4px">RECENT FORM</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Last-5 goal difference vs the club's own season average. Capped +/-6%. Weight: LOW</div></div>
+        <div class="card cp" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--pc);margin-bottom:4px">LEAGUE TABLE</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Points per game vs the league average. Capped +/-6%. Weight: LOW</div></div>
+        <div class="card ci" style="padding:10px"><div style="font-family:var(--mono);font-size:17px;letter-spacing:1px;color:var(--ic);margin-bottom:4px">HEAD-TO-HEAD</div><div style="font-family:var(--mono);font-size:16px;color:var(--t2)">Goal difference in earlier meetings (2+ needed). Capped +/-6%. Weight: LOW</div></div>
       </div>
+      <div style="font-family:var(--mono);font-size:15px;color:var(--t3);line-height:1.6;margin-bottom:8px">MARKET AND CALIBRATION: when all three moneylines are posted the home / draw / away probabilities are 85% model, 15% de-vigged market; they are then calibrated and always add up to 100%. Not used: Opta power rankings, style and advanced stats are loaded for the radar charts only (they are switched off in the model), and no injury, lineup, weather, referee or travel data feeds a soccer pick.</div>
       <div id="ita-model-weights"></div>
     </div>
     <div id="ita-tab-config" class="tab">
-      <div class="sh"><span class="i"></span> SERIE A ENGINE CONFIG</div>
-      <div class="sg">
-        <div class="sgt">// MODEL WEIGHTS</div>
-        <div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="ita-mc-v">50%</span></div><input type="range" id="ita-w-mc" min="10" max="70" value="50" oninput="document.getElementById('ita-mc-v').textContent=this.value+'%';applySoccerWeights('ita')">
-        <div class="dv"></div>
-        <div class="rr"><span class="rrl">POISSON</span><span class="rrv" id="ita-poi-v">30%</span></div><input type="range" id="ita-w-poi" min="5" max="50" value="30" oninput="document.getElementById('ita-poi-v').textContent=this.value+'%';applySoccerWeights('ita')">
-        <div class="dv"></div>
-        <div class="rr"><span class="rrl">FORM/xG</span><span class="rrv" id="ita-form-v">20%</span></div><input type="range" id="ita-w-form" min="5" max="50" value="20" oninput="document.getElementById('ita-form-v').textContent=this.value+'%';applySoccerWeights('ita')">
-        <button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applySoccerWeights('ita')">APPLY</button>
-      </div>
-      <div class="sg">
-        <div class="sgt">// PICK THRESHOLDS</div>
-        <div class="rr"><span class="rrl">MIN EV %</span><span class="rrv" id="ita-ev-v">2%</span></div><input type="range" id="ita-ev-thresh" min="0" max="10" value="2" step="0.5" oninput="document.getElementById('ita-ev-v').textContent=this.value+'%'">
-        <div class="dv"></div>
-        <div class="rr"><span class="rrl">MIN WIN PROB</span><span class="rrv" id="ita-minp-v">55%</span></div><input type="range" id="ita-min-p" min="50" max="75" value="55" oninput="document.getElementById('ita-minp-v').textContent=this.value+'%'">
-        <button class="btn btn-p btn-sm" style="margin-top:10px" onclick="applySoccerWeights('ita')">SAVE</button>
-      </div>
+      <div class="sh"><span class="i"></span> SERIE A ENGINE SETTINGS</div>
+      <div style="font-family:var(--mono);font-size:15px;color:var(--t3);line-height:1.6;margin-bottom:8px">These are the values the engine really uses. They are fixed in the code; the old weight and threshold sliders were removed because nothing read them.</div>
       <div id="ita-model-weights-b"></div>
     </div>
   </div>
@@ -3036,7 +2980,7 @@ const _SOC_LEAGUE_TAGS=new Set(['PL','LIGA','BUND','BL','CL','SERIEA','MLS']);
 const SPORT_CAL={
   NHL:{B:0.41,live:false},
   NBA:{B:0,live:false},
-  SOC:{B:0.3666,live:true}, // avg model 58.6% -> ~68.7% (actual 78.0%, 100-bet ML sample, 6 leagues); per-outcome lift, owned by the soccer engine
+  SOC:{B:0.3666,live:true}, // avg model 58.6% -> ~68.7% (actual 78.0%, 100-bet ML sample, 6 leagues); per-outcome lift, owned by the soccer engine (_socCal, then _socCal3 makes home / draw / away sum to 100%)
 };
 const CAL_BANDS=[[.50,.55],[.55,.60],[.60,.65],[.65,.70],[.70,.75],[.75,1.0]];
 const CAL_SPORTS=['NHL','NBA','NFL','CFB','SHL','LIIGA','NLA','EXTRALIGA','SOC'];
@@ -11898,7 +11842,7 @@ function _socCompareTabs(leagueKey,g,leagueName){
       _cmpRow('OPP SHOT CONVERSION %',od(g.away)&&od(g.away).shot_conv_against,od(g.home)&&od(g.home).shot_conv_against,F.p1,-1,4),
     ];
     const mp=r=>(r&&r.mp)||0;
-    const note=`${leagueName}: FBref team stats${opta?' + Opta pressing / shot-quality':''} (${mp(aRow)} / ${mp(hRow)} matches played)${leagueKey==='cl'?'. Record, form and points include each club\'s domestic league games.':'.'} Missing numbers are left out. The first record is the away side on the road, the second the home side at home.`;
+    const note=`${leagueName}: ESPN team stats${opta?' + Opta pressing / shot-quality':''} (${mp(aRow)} / ${mp(hRow)} matches played)${leagueKey==='cl'?'. Record, form and points include each club\'s domestic league games.':'.'} Missing numbers are left out. The first record is the away side on the road, the second the home side at home.`;
     return[
       {label:'STATS',svg:_cmpStatsHTML(g.away,g.home,rows,note)},
       {label:'FORM',svg:_cmpFormHTML(g.away,g.home,logOf(g.away).slice(-5).reverse().map(toRes),logOf(g.home).slice(-5).reverse().map(toRes),aS,hS,leagueKey==='cl'?'Last five games across the Champions League and domestic league; the home / road record is this season. Hover (or long-press) a bubble for the score. Display only.':'Last five league games (latest on the right); home / road record is this season. Hover (or long-press) a bubble for the score. Display only.',{gf:'GF',ga:'GA',dec:1,draws:true})},
@@ -12964,31 +12908,38 @@ function applyNHLWeightsModel(){
 }
 function applyNBAWeights(){const mc=+document.getElementById('nba-w-mc')?.value||50;const bay=+document.getElementById('nba-w-bay')?.value||20;const elo=+document.getElementById('nba-w-elo')?.value||30;const s=mc+bay+elo||100;NBA_ENS={mc:mc/s,bay:bay/s,elo:elo/s};S.s('nba_ens',NBA_ENS);try{renderNBAPicks();}catch(e){}toast('// NBA WEIGHTS LIVE — PICKS RECALCULATED');}
 
-// ═══ SOCCER LEAGUE MODEL/CONFIG (shared across cl/pl/liga/bl/mls) ══════════
-window.SOCCER_ENS=window.SOCCER_ENS||{};
+// ═══ SOCCER LEAGUE MODEL/CONFIG (cl / pl / liga / ita) ══════════════════════
+// 2026-12-01 soccer audit: the MONTE CARLO / POISSON / FORM weight sliders, applySoccerWeights() and the SOCCER_ENS map (saved as soc_ens_<league>) are gone -- nothing in the engine ever read them
+// (the model is one exact Poisson grid, not an ensemble), and so are the MIN EV % / MIN WIN PROB sliders (the real gates are tier() and the moneyline floor).  The panels now print the values the engine uses.
+function _socSettingsRows(league){
+  var L=String(league||'').toUpperCase(),f=function(p){return (p*100).toFixed(0)+'%';};
+  var floorOn=!!SOC_ML_FLOOR_LEAGUES[String(league||'').toLowerCase()];
+  var uc=(MARKET_P_UNDER_CEILING.byLeague[L]||{}).OU,oc=MARKET_P_CEILING.default.OU;
+  var blendW=(window.SOC_ENS&&window.SOC_ENS.market!=null)?window.SOC_ENS.market:0.15;
+  return [
+    ['MARKET BLEND',f(blendW)+' market / '+f(1-blendW)+' model','when all three moneylines are posted (de-vigged), before calibration'],
+    ['CALIBRATION','logit +'+SPORT_CAL.SOC.B.toFixed(2)+' + adaptive bands, then home / draw / away renormalised to 100%','the leading side keeps its calibrated number from '+f(SOC_NORM_HI)+' up'],
+    ['MONEYLINE FLOOR',floorOn?f(SOC_ML_FLOOR)+' (below it is SKIP, never auto-locked)':'none (Champions League is exempt)','tier bars still apply'],
+    ['TIERS','LEAN 55% / OPTIMAL 62% / PREMIUM 67%','also needs EV of 1% / 3% / 5% at the posted price'],
+    ['O/U AND SPREAD CEILING',f(oc)+(uc!=null?' (UNDER capped at '+f(uc)+')':''),'a stated probability above it is clamped'],
+    ['GOAL MODEL','exact Poisson + Dixon-Coles rho '+SOC_DC_RHO,'no simulation, no sampling noise'],
+    ['HOME EDGE FALLBACK','+/-'+f(_SOC_HOME_ADV.default),'used until a club has 3 games at each venue'],
+    ['OPTA INPUTS',_socOptaOn()?'ON':'OFF (radar charts only)','SOC_OPTA_ENABLED; the model gives the same number whichever tabs were opened'],
+    ['INJURIES / LINEUPS','not used','no soccer injury or lineup data exists in the pipeline']
+  ];
+}
+function _socSettingsHTML(league){
+  return '<div class="sg">'+_socSettingsRows(league).map(function(r){
+    return '<div class="rr"><span class="rrl">'+r[0]+'</span><span class="rrv" style="text-align:right">'+r[1]+'</span></div><div style="font-family:var(--mono);font-size:13px;color:var(--t3);margin:-2px 0 6px">'+r[2]+'</div>';
+  }).join('')+'</div>';
+}
 function renderSoccerLeagueModel(league){
-  // Static architecture/factor cards are already in the HTML — this just
-  // refreshes the weights readout below them from any saved config.
-  var ens=SOCCER_ENS[league]||S.g('soc_ens_'+league)||{mc:.5,poi:.3,form:.2};
   var el=document.getElementById(league+'-model-weights');
-  if(el)el.innerHTML=`<div style="font-family:var(--mono);font-size:15px;color:var(--t3);margin-top:8px">ACTIVE WEIGHTS — MC:${Math.round(ens.mc*100)}% · POISSON:${Math.round(ens.poi*100)}% · FORM:${Math.round(ens.form*100)}%</div>`;
+  if(el)el.innerHTML='<div style="font-family:var(--mono);font-size:15px;color:var(--t3);margin-top:8px">LIVE: '+_socSettingsRows(league).slice(0,3).map(function(r){return r[0]+' '+r[1];}).join(' · ')+'</div>';
 }
 function renderSoccerLeagueConfig(league){
-  var ens=SOCCER_ENS[league]||S.g('soc_ens_'+league)||{mc:.5,poi:.3,form:.2};
-  var mcEl=document.getElementById(league+'-w-mc'),poiEl=document.getElementById(league+'-w-poi'),formEl=document.getElementById(league+'-w-form');
-  if(mcEl){mcEl.value=Math.round(ens.mc*100);document.getElementById(league+'-mc-v').textContent=mcEl.value+'%';}
-  if(poiEl){poiEl.value=Math.round(ens.poi*100);document.getElementById(league+'-poi-v').textContent=poiEl.value+'%';}
-  if(formEl){formEl.value=Math.round(ens.form*100);document.getElementById(league+'-form-v').textContent=formEl.value+'%';}
-}
-function applySoccerWeights(league){
-  const mc=+document.getElementById(league+'-w-mc')?.value||50;
-  const poi=+document.getElementById(league+'-w-poi')?.value||30;
-  const form=+document.getElementById(league+'-w-form')?.value||20;
-  const s=mc+poi+form||100;
-  SOCCER_ENS[league]={mc:mc/s,poi:poi/s,form:form/s};
-  S.s('soc_ens_'+league,SOCCER_ENS[league]);
-  try{renderLeagueProps(league);}catch(e){}
-  toast(`// ${league.toUpperCase()} WEIGHTS LIVE — PICKS RECALCULATED`);
+  var el=document.getElementById(league+'-model-weights-b');
+  if(el)el.innerHTML=_socSettingsHTML(league);
 }
 // ═══ MINOR HOCKEY LEAGUE MODEL/CONFIG (shared across ncaah/khl/shl/liiga) ══
 window.HOCKEY_ENS=window.HOCKEY_ENS||{};
@@ -27786,6 +27737,9 @@ function computeInjuryImpact(teamAbbr,sport){
     const a=_nhlInjAdj(teamAbbr);
     return{penalty:0,flag:a.any,players:a.players.map(p=>({name:p.name,pos:p.pos,status:p.status,pen:p.pct}))};
   }
+  // Club soccer (cl/pl/liga/bl/ita/mls): NO injury or lineup data feeds the model -- ESPN's soccer injuries endpoint is empty for every league and the roster download is switched off
+  // (SOCCER_ROSTER_FETCH_ENABLED) -- so this is neutral by construction instead of depending on those arrays staying empty (2026-12-01 audit).
+  if({cl:1,pl:1,liga:1,bl:1,ita:1,mls:1}[String(sport).toLowerCase()])return{penalty:0,flag:false,players:[]};
   const injs=(window.__CV_DATA?.injuries||{})[sport.toLowerCase()]||[];
   if(!injs.length)return{penalty:0,flag:false,players:[]};
   const roster=window._injRoster||buildInjuryRoster();
@@ -29078,15 +29032,14 @@ function _socXGFromFBref(name,leagueKey){
   // static table.
   var fb=window.__CV_FBREF;
   if(!fb||!name)return null;
-  var k=name.toLowerCase().trim();
   var leagues=leagueKey?[leagueKey]:Object.keys(fb);
   for(var li=0;li<leagues.length;li++){
     var teams=fb[leagues[li]]&&fb[leagues[li]].teams;
     if(!teams)continue;
     var tkeys=Object.keys(teams);
-    for(var i=0;i<tkeys.length;i++){
-      var tk=tkeys[i].toLowerCase();
-      if(tk===k||tk.indexOf(k)>=0||k.indexOf(tk)>=0){
+    var i=_socFindIdx(name,tkeys);
+    {
+      if(i>=0){
         var t=teams[tkeys[i]];
         var mp=t.mp||34;
         var adv=_socHomeAdv(leagueKey);
@@ -29124,24 +29077,73 @@ function _socXGFromFBref(name,leagueKey){
 // boot, line ~19127) depending on which loader won the race, so check both.
 // Returns null if that team/league/data isn't available, letting callers
 // fall back to whatever base xG they already had.
-// Shared fuzzy team-name matcher — case-insensitive exact match first,
-// then substring match in either direction (the same convention every
-// soccer factor function below used to reimplement inline). `getName`
-// extracts the comparable string from each candidate: an object's field
-// (e.g. `function(t){return t.team;}`), or omit it to match against plain
-// string candidates directly (e.g. a list of team-name dict keys).
+// CLUB-NAME MATCHING (2026-12-01 soccer audit, A5 + A7).  Every soccer lookup (ESPN names against soccer_fbref.json, the standings rows, Opta rows, the static fallback table) now goes through ONE
+// matcher.  The old rule -- "one name contains the other" -- matched the WRONG club for 'Villarreal' (it hit the Opta row 'Villa', i.e. Aston Villa's rating and xG) and, for the static table, fell back
+// to the FIRST WORD ('Real Oviedo' -> the Real Madrid row), while it missed the same club under another spelling ('Manchester City' vs Opta's 'Man City', 'Bayern Munich' vs 'FC Bayern', ...).
+// Now: names are folded (lower case, accents and ø/æ/ß removed, punctuation dropped, club-type words like FC / AFC / SC / AS / RB and bare numbers ignored), mapped through a short alias table, and two
+// names match when their canonical forms are equal or one is a whole-word PREFIX of the other ('newcastle' -> 'newcastle united', 'psv' -> 'psv eindhoven').  Whole words only, so 'villa' never matches
+// 'villarreal'; an ambiguous prefix (two different candidates) matches nothing rather than guessing; there is no first-word fallback.
+var _SOC_NAME_NOISE={fc:1,afc:1,cf:1,sc:1,sv:1,fk:1,ac:1,as:1,vfb:1,tsg:1,rb:1,bsc:1,ssc:1,us:1,ud:1,cd:1,rc:1,rcd:1,ca:1,fsv:1,sl:1};
+var _SOC_ALIAS_GROUPS=[
+  ['man city','manchester city'],['man utd','manchester united','man united'],['spurs','tottenham','tottenham hotspur'],['forest','nottingham forest','nottm forest'],['palace','crystal palace'],['villa','aston villa'],
+  ['wolves','wolverhampton','wolverhampton wanderers'],['west ham','west ham united'],['brighton','brighton and hove albion'],['newcastle','newcastle united'],
+  ['betis','real betis'],['santander','racing santander'],['athletic','athletic club','athletic bilbao'],['alaves','deportivo alaves'],['atletico','atletico madrid','atletico de madrid'],
+  ['inter','internazionale','inter milan'],['verona','hellas verona'],
+  ['bayern','bayern munich','bayern munchen'],['bayer','bayer leverkusen','leverkusen'],['dortmund','borussia dortmund'],['mgladbach','borussia monchengladbach','monchengladbach','borussia mgladbach','gladbach'],
+  ['koln','cologne','koln','1 koln'],['frankfurt','eintracht frankfurt'],['bremen','werder bremen'],['hamburg','hamburger','hamburger sv','hamburg sv'],
+  ['paris sg','paris saint germain','psg','paris saint-germain'],['olympiakos','olympiacos'],['shakhtar d','shakhtar donetsk','shakhtar'],['union sg','union saint gilloise','royal union saint gilloise','r union sg'],
+  ['lyon','olympique lyonnais'],['marseille','olympique marseille'],['crvena zvezda','red star','red star belgrade'],['sporting','sporting cp','sporting lisbon']
+];
+var _SOC_ALIAS_CANON=null;
+function _socFold(s){
+  return String(s==null?'':s).toLowerCase().replace(/ø/g,'o').replace(/æ/g,'ae').replace(/œ/g,'oe').replace(/ß/g,'ss').replace(/đ/g,'d').replace(/ł/g,'l')
+    .normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&/g,' and ').replace(/['’.]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+}
+var _SOC_TOK_CACHE={};
+function _socNameToks(s){
+  var key=String(s==null?'':s),c=_SOC_TOK_CACHE[key];
+  if(c)return c;
+  c=_socFold(key).split(' ').filter(function(t){return t&&!_SOC_NAME_NOISE[t]&&!/^[0-9]+$/.test(t);});
+  return _SOC_TOK_CACHE[key]=c;
+}
+function _socNameCanon(s){
+  if(!_SOC_ALIAS_CANON){
+    _SOC_ALIAS_CANON={};
+    _SOC_ALIAS_GROUPS.forEach(function(g){var c=_socNameToks(g[0]).join(' ');g.forEach(function(v){_SOC_ALIAS_CANON[_socNameToks(v).join(' ')]=c;});});
+  }
+  var k=_socNameToks(s).join(' ');
+  return Object.prototype.hasOwnProperty.call(_SOC_ALIAS_CANON,k)?_SOC_ALIAS_CANON[k]:k;
+}
+function _socNamePrefix(a,b){          // one token list is a whole-word prefix of the other
+  var n=Math.min(a.length,b.length);if(!n)return false;
+  for(var i=0;i<n;i++)if(a[i]!==b[i])return false;
+  return true;
+}
+// -> index into `names` of the club `target` names, or -1 (not found / ambiguous)
+function _socFindIdx(target,names){
+  if(!target||!names||!names.length)return -1;
+  var kt=_socNameCanon(target);if(!kt)return -1;
+  var i;
+  for(i=0;i<names.length;i++)if(names[i]!=null&&_socNameCanon(names[i])===kt)return i;
+  var tt=_socNameToks(target),hit=-1,n=0;
+  for(i=0;i<names.length;i++){
+    if(names[i]==null)continue;
+    var ct=_socNameToks(names[i]);
+    if(_socNamePrefix(tt,ct)){if(hit<0||_socNameCanon(names[hit])!==_socNameCanon(names[i])){n++;}if(hit<0)hit=i;}
+  }
+  return n===1?hit:-1;
+}
+function _socNameEq(a,b){return _socFindIdx(a,[b])===0;}
+function _socFindKey(target,keys){var i=_socFindIdx(target,keys);return i<0?undefined:keys[i];}
+// Shared team-name finder. `getName` extracts the comparable string from each candidate (e.g. function(t){return t.team;}); omit it to match plain string candidates. Returns the candidate or undefined.
 function _socFuzzyFind(target,candidates,getName){
   if(!target||!candidates)return undefined;
-  var k=target.toLowerCase().trim();
-  for(var i=0;i<candidates.length;i++){
-    var c=candidates[i];
-    var name=getName?(getName(c)||''):(c||'');
-    var ck=String(name).toLowerCase();
-    if(ck===k||k.indexOf(ck)>=0||ck.indexOf(k)>=0)return c;
-  }
-  return undefined;
+  var names=candidates.map(function(c){return getName?(getName(c)||''):(c||'');});
+  var i=_socFindIdx(target,names);
+  return i<0?undefined:candidates[i];
 }
 function _optaBaseXG(name,leagueKey){
+  if(!_socOptaOn())return null;
   var d=window.__CV_OPTA&&window.__CV_OPTA[leagueKey];
   if(!d&&leagueKey==='mls')d=window.__CV_MLS_OPTA;
   if(!d||!name)return null;
@@ -29157,27 +29159,39 @@ function _optaBaseXG(name,leagueKey){
 // actually covers (pl/liga/ita/bl/mls — see _OPTA_LEAGUES); Champions
 // League isn't scraped by scrape_opta_stats.py, so _optaBaseXG correctly
 // resolves to null for that and this passes base through unchanged.
+// Opta's xG and the goal-rate proxy in soccer_fbref.json (ESPN goals per game) sit at different LEVELS (xG is a smoothed shot-quality number, the proxy is real goals), and averaging them put the
+// whole league's scoring on the blended level: when Opta was loaded, mean projected goals fell .13-.31 per game (in-sample total bias -.22, SE .08) while every split ratio was re-applied from the
+// old base.  The blend is now level-matched: Opta's per-game xG / xGA are first rescaled so their league mean equals the base source's league mean over the same clubs, so Opta only contributes the
+// RELATIVE strength of each club (the part it is good at), never a lower or higher scoring environment.  Only reached with SOC_OPTA_ENABLED on.
+var _OPTA_LEVEL_CACHE={};
+function _optaLevelScale(leagueKey){
+  var d=window.__CV_OPTA&&window.__CV_OPTA[leagueKey];
+  var fb=window.__CV_FBREF&&window.__CV_FBREF[leagueKey];var teams=fb&&fb.teams;
+  if(!d||!teams||!d.attacking||!d.defending)return{x:1,xa:1};
+  var ck=_OPTA_LEVEL_CACHE[leagueKey];
+  if(ck&&ck.d===d&&ck.t===teams)return ck.v;
+  var bx=0,bxa=0,ox=0,oxa=0,n=0;
+  Object.keys(teams).forEach(function(k){
+    var t=teams[k];if(!(t&&t.mp>0))return;
+    var a=_socFuzzyFind(k,d.attacking,function(r){return r.team;}),df=_socFuzzyFind(k,d.defending,function(r){return r.team;});
+    if(!a||!df||!a.played)return;
+    bx+=t.xg/t.mp;bxa+=t.xga/t.mp;ox+=a.xg/a.played;oxa+=df.xg_against/a.played;n++;
+  });
+  var v=(n>=6&&ox>0&&oxa>0)?{x:bx/ox,xa:bxa/oxa}:{x:1,xa:1};
+  _OPTA_LEVEL_CACHE[leagueKey]={d:d,t:teams,v:v};
+  return v;
+}
 function _blendLeagueOpta(name,base,leagueKey){
-  if(!base)return base;
+  if(!base||!_socOptaOn())return base;
   var opta=_optaBaseXG(name,leagueKey);
   if(!opta)return base;
-  var xg=(base.xg+opta.xg)/2, xga=(base.xga+opta.xga)/2;
-  // Preserve whatever home/away split ratio `base` already encoded --
-  // a real per-team split from _socTeamHomeAwaySplit, or just the flat
-  // league-wide _socHomeAdv() swing if no real split was available -- by
-  // reapplying that same ratio to the newly blended xg/xga, instead of
-  // always recomputing hxg/axg from the flat constant regardless of what
-  // base already had. That used to silently throw away the real
-  // team-specific split for every league this function runs for (i.e.
-  // every league except Champions League, since CL never reaches here).
-  var adv=_socHomeAdv(leagueKey);
-  var hRatio=base.xg?base.hxg/base.xg:(1+adv);
-  var hgaRatio=base.xga?base.hxga/base.xga:(1-adv);
-  var aRatio=base.xg?base.axg/base.xg:(1-adv);
-  var agaRatio=base.xga?base.axga/base.xga:(1+adv);
+  var sc=_optaLevelScale(leagueKey);
+  var xg=(base.xg+opta.xg*sc.x)/2, xga=(base.xga+opta.xga*sc.xa)/2;
+  // Every venue rate of `base` (real per-team split or the flat league-wide _socHomeAdv() swing) is scaled by the SAME factor as its overall rate, so the split already in `base` is kept exactly.
+  var fx=base.xg?xg/base.xg:1, fxa=base.xga?xga/base.xga:1;
   return{xg:xg,xga:xga,
-         hxg:+(xg*hRatio).toFixed(3),hxga:+(xga*hgaRatio).toFixed(3),
-         axg:+(xg*aRatio).toFixed(3),axga:+(xga*agaRatio).toFixed(3),
+         hxg:+(base.hxg*fx).toFixed(3),hxga:+(base.hxga*fxa).toFixed(3),
+         axg:+(base.axg*fx).toFixed(3),axga:+(base.axga*fxa).toFixed(3),
          gf:base.gf,ga:base.ga,mp:base.mp,
          poss:base.poss,xag:base.xag,shotsPg:base.shotsPg,sotPg:base.sotPg,
          recentForm:base.recentForm,homeSplit:base.homeSplit,awaySplit:base.awaySplit,matchLog:base.matchLog,
@@ -29187,7 +29201,7 @@ function _blendLeagueOpta(name,base,leagueKey){
 function _socXG(name,leagueKey){
   if(!name)return null;
   var result=_socXGRaw(name,leagueKey);
-  if(_OPTA_LEAGUES.indexOf(leagueKey)>=0)result=_blendLeagueOpta(name,result,leagueKey);
+  if(_socOptaOn()&&_OPTA_LEAGUES.indexOf(leagueKey)>=0)result=_blendLeagueOpta(name,result,leagueKey);
   return result;
 }
 // Champions League draws its 36 teams from ~15 different domestic
@@ -29231,11 +29245,45 @@ function _clDomesticContext(name){
   var wCL=_CL_WEIGHT_MAX*Math.min(clGames,_CL_WEIGHT_RAMP_GAMES)/_CL_WEIGHT_RAMP_GAMES;
   return{domKey:domKey,wCL:wCL,wDom:1-wCL};
 }
+// CL-ONLY CLUBS (2026-12-01 soccer audit): the 18 clubs with no tracked domestic league (PSG, Sporting CP, Club Brugge, Galatasaray, Fenerbahce, Bodo/Glimt, LASK, Porto, Shakhtar, Viking, Lille, PSV, AEK,
+// Feyenoord, Sabah, Lens, Slavia, Slovan) ran on their ~5 Champions League games alone, with no prior and no shrinkage -- PSG showed 4.4 goals a game.  Their rates are now pulled toward the mean of
+// every club in the CL file with _CL_ONLY_PRIOR_K=4 pseudo-games (n real CL games -> weight n/(n+K) on the club's own rate), so a 5-0 / 5-1 run does not read as a 4-goal-a-game team.  As-of backtest, CL matches with one of these clubs (n=69): total RMSE 2.31 -> 2.10, O/U 2.5 Brier .227 -> .207, 1X2 Brier .521 -> .512 (K=3..5 all within noise of each other; K=12 gives most of it back).
+// Measured on the as-of backtest (scripts/test_soccer_engine_audit.py documents the numbers in the PR).  Clubs that DO have a domestic league keep the existing CL / domestic blend untouched.
+var _CL_ONLY_PRIOR_K=4;
+var _CL_PRIOR_CACHE=null;
+function _clPriorMean(){
+  var fb=window.__CV_FBREF&&window.__CV_FBREF.cl;var teams=fb&&fb.teams;if(!teams)return null;
+  if(_CL_PRIOR_CACHE&&_CL_PRIOR_CACHE.t===teams)return _CL_PRIOR_CACHE.v;
+  var f=['xg','xga','hxg','hxga','axg','axga','gf','ga'],acc={},n=0;
+  Object.keys(teams).forEach(function(k){
+    var x=_socXGFromFBref(k,'cl');if(!x)return;
+    n++;f.forEach(function(q){acc[q]=(acc[q]||0)+(x[q]||0);});
+  });
+  var v=null;
+  if(n>=8){v={};f.forEach(function(q){v[q]=acc[q]/n;});}
+  _CL_PRIOR_CACHE={t:teams,v:v};
+  return v;
+}
+function _socCurSeasonGames(x){
+  var log=(x&&x.matchLog)||[],mx=0,c=0;
+  log.forEach(function(g){if(g.season>mx)mx=g.season;});
+  log.forEach(function(g){if(g.season===mx)c++;});
+  return Math.max(c,(x&&x.gamesPlayedThisSeason)||0);
+}
+function _clOnlyShrink(clD){
+  var pm=_clPriorMean();
+  if(!clD||!pm||!(_CL_ONLY_PRIOR_K>0))return clD;
+  var n=_socCurSeasonGames(clD),K=_CL_ONLY_PRIOR_K,w=n/(n+K),o={};
+  Object.keys(clD).forEach(function(q){o[q]=clD[q];});
+  ['xg','xga','hxg','hxga','axg','axga','gf','ga'].forEach(function(q){if(clD[q]!=null)o[q]=clD[q]*w+pm[q]*(1-w);});
+  o.src=(clD.src||'fbref')+'+cl-prior(n='+n+')';
+  return o;
+}
 function _socXGBlendCLDomestic(name){
   var clD=_socXGFromFBref(name,'cl');
   var ctx=_clDomesticContext(name);
   if(!clD&&!ctx)return null;
-  if(!ctx)return clD;
+  if(!ctx)return _clOnlyShrink(clD);
   var domD=_socXGFromFBref(name,ctx.domKey);
   if(!clD)return domD;
   var wCL=ctx.wCL,wDom=ctx.wDom,domKey=ctx.domKey;
@@ -29259,13 +29307,10 @@ function _socXGRaw(name,leagueKey){
   if(!name)return null;
   var live=leagueKey==='cl'?_socXGBlendCLDomestic(name):_socXGFromFBref(name,leagueKey);
   if(live)return live;
-  var k=name.toLowerCase().trim();
-  if(_SOC_XG[k])return _SOC_XG[k];
-  var keys=Object.keys(_SOC_XG);
-  for(var i=0;i<keys.length;i++){if(k.indexOf(keys[i])>=0||keys[i].indexOf(k)>=0)return _SOC_XG[keys[i]];}
-  var fw=k.split(' ')[0];
-  for(var i=0;i<keys.length;i++){if(keys[i].indexOf(fw)>=0)return _SOC_XG[keys[i]];}
-  return null;
+  // Static fallback table: exact / alias / whole-word-prefix match only (see the club-name matching note above).  It used to fall back to the FIRST WORD of the name ('Real Oviedo' -> Real Madrid's row)
+  // and to any substring, so an unknown club silently got another club's numbers; now an unknown club has no model (callers treat null as 'no team model').
+  var sk=_socFindKey(name,Object.keys(_SOC_XG));
+  return sk?_SOC_XG[sk]:null;
 }
 
 // ── MLS Opta style factors (passing/pressing/sequences) ──────────────────
@@ -29302,6 +29347,14 @@ function loadMLSOptaStats(){
 window.__CV_OPTA=window.__CV_OPTA||{};
 var _leagueOptaLoading={};
 var _OPTA_LEAGUES=['pl','liga','ita','bl','mls','cl'];
+// OPTA SWITCH (2026-12-01 soccer audit, A1).  The Opta inputs -- the 50% Opta xG blend in _socXG, the style (+-15%), advanced (+-8%) and power-rank (+-15%) multipliers in _socExpectedGoals -- only ever
+// existed in a page where someone had opened that league's MATCHES tab (loadLeagueOptaStats runs there and nowhere else): the Scores tab and the lock bot never load it, so the SAME game was priced
+// 4-5 points differently (up to 26, favourite flipped in ~8% of fixtures) depending on who rendered it, and the ledger (1,286 stored factor values: style / power / advanced differ from 1.0 only 0.2%
+// of the time) was validated entirely on the Opta-free model.  The switch makes EVERY model path ignore Opta even when its data is loaded; the code stays behind it (display-only Opta radar / compare
+// tabs are unaffected).  Turning it on would need a fresh as-of backtest of the loaded model first (name matching, the xG level blend and the games-played inputs are fixed so that is safe to try).
+// Checked by scripts/test_soccer_engine_audit.py (same fixture, tab history irrelevant, byte-identical numbers).
+window.SOC_OPTA_ENABLED=false;
+function _socOptaOn(){return window.SOC_OPTA_ENABLED===true;}
 // The leagues Opta also publishes rolling Power Rankings for (a 0-100
 // team-strength rating, same signal their own Supercomputer predictor
 // uses to seed match probabilities before simulating a season — see
@@ -29335,13 +29388,7 @@ var _OPTA_ALIASES={'manchester city':'man city','manchester united':'man utd','t
   'internazionale':'inter','inter milan':'inter','ac milan':'milan','atletico madrid':'atletico','athletic club':'athletic','real betis':'betis','celta vigo':'celta','rayo vallecano':'rayo','bodo/glimt':'bodo','fenerbahce':'fenerbahce'};
 function _optaFindTeam(rows,name){
   if(!rows||!name)return null;
-  var nm=function(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();};
-  var k=nm(name);
-  var hit=rows.find(function(t){var tk=nm(t.team);return tk===k||k.indexOf(tk)>=0||tk.indexOf(k)>=0;});
-  if(hit)return hit;
-  var al=_OPTA_ALIASES[k];
-  if(al){var a=nm(al);hit=rows.find(function(t){var tk=nm(t.team);return tk===a||tk.indexOf(a)>=0;});}
-  return hit||null;
+  return _socFuzzyFind(name,rows,function(t){return t.team;})||null;
 }
 // Real per-team offense-side signals from Opta's attacking/passing/
 // sequences categories, normalized 0-100. Missing data (league not
@@ -29437,6 +29484,7 @@ function _optaLeagueAverages(key){
 // estimate rather than overriding it — MC still runs on real xG/xGA at
 // its core, this just accounts for more of what a team's data actually says.
 function _optaStyleFactor(name,key){
+  if(!_socOptaOn())return 1;
   var d=window.__CV_OPTA&&window.__CV_OPTA[key];if(!d||!name)return 1;
   var avgS=_optaLeagueAverages(key);if(!avgS)return 1;
   function find(arr){return _socFuzzyFind(name,arr,function(t){return t.team;});}
@@ -29470,13 +29518,11 @@ function _mlsStyleFactor(name){return _optaStyleFactor(name,'mls');}
 // multiplicative adjustments compose predictably instead of one dwarfing
 // the other.
 function _optaPowerRankFactors(homeName,awayName,leagueKey){
+  if(!_socOptaOn())return{home:1,away:1};
   var d=window.__CV_OPTA&&window.__CV_OPTA[leagueKey];
   var pr=d&&d.powerRankings;
   if(!pr||!pr.length||!homeName||!awayName)return{home:1,away:1};
-  var find=function(name){
-    var k=(name||'').toLowerCase().trim();
-    return pr.find(function(t){var tk=(t.team||'').toLowerCase();return tk===k||k.indexOf(tk)>=0||tk.indexOf(k)>=0;});
-  };
+  var find=function(name){return _socFuzzyFind(name,pr,function(t){return t.team;});};
   var h=find(homeName),a=find(awayName);
   if(!h||!a||h.rating==null||a.rating==null)return{home:1,away:1};
   var adj=Math.max(-0.15,Math.min(0.15,(h.rating-a.rating)/100));
@@ -29531,6 +29577,7 @@ function _optaAdvancedLeagueAverages(key){
 // service quality into the box (crosses + through balls + final-third
 // passes, upstream of the shot itself). +/-8% clamp.
 function _optaAdvancedFactor(name,key){
+  if(!_socOptaOn())return 1;
   var d=window.__CV_OPTA&&window.__CV_OPTA[key];if(!d||!name)return 1;
   var avgS=_optaAdvancedLeagueAverages(key);if(!avgS)return 1;
   function find(arr){return _socFuzzyFind(name,arr,function(t){return t.team;});}
@@ -29672,8 +29719,7 @@ function _socFormFactor(name,leagueKey){
 function _socStandingsFactorRaw(name,leagueKey){
   var rows=(typeof _leagueStandCache!=='undefined')&&_leagueStandCache[leagueKey];
   if(!rows||!rows.length||!name)return null;
-  var k=name.toLowerCase().trim();
-  var row=rows.find(function(r){var rn=(r.name||'').toLowerCase();return rn===k||rn.indexOf(k)>=0||k.indexOf(rn)>=0;});
+  var row=_socFuzzyFind(name,rows,function(r){return r.name;});
   if(!row||!row.mp)return null;
   var ppg=row.pts/row.mp;
   var avgPpg=rows.reduce(function(s,r){return s+(r.mp?r.pts/r.mp:0);},0)/rows.length;
@@ -29712,8 +29758,7 @@ function _socH2HFactor(homeName,awayName,leagueKey){
   var htk=_socFuzzyFind(homeName,Object.keys(teams));
   if(!htk)return{home:1,away:1};
   var log=teams[htk].matchLog;if(!log||!log.length)return{home:1,away:1};
-  var ak=awayName.toLowerCase().trim();
-  var meetings=log.filter(function(g){var o=(g.opponent||'').toLowerCase();return o===ak||o.indexOf(ak)>=0||ak.indexOf(o)>=0;});
+  var meetings=log.filter(function(g){return _socNameEq(awayName,g.opponent);});
   if(meetings.length<2)return{home:1,away:1};
   var gdAvg=meetings.reduce(function(s,g){return s+(g.gf-g.ga);},0)/meetings.length;
   var adj=Math.max(-0.06,Math.min(0.06,gdAvg*0.04));
@@ -29760,7 +29805,7 @@ function _socExpectedGoals(homeXG,awayXG,leagueKey,homeName,awayName){
   // own raw JSON -- no new Supabase column needed, it just rides along
   // in the same blob every other field already lives in.
   const factors={style:{home:1,away:1},power:{home:1,away:1},advanced:{home:1,away:1},fbref:{home:1,away:1},form:{home:1,away:1},standings:{home:1,away:1},h2h:{home:1,away:1}};
-  if(_OPTA_LEAGUES.indexOf(leagueKey)>=0&&homeName&&awayName&&window.__CV_OPTA&&window.__CV_OPTA[leagueKey]){
+  if(_socOptaOn()&&_OPTA_LEAGUES.indexOf(leagueKey)>=0&&homeName&&awayName&&window.__CV_OPTA&&window.__CV_OPTA[leagueKey]){
     factors.style.home=_optaStyleFactor(homeName,leagueKey);
     factors.style.away=_optaStyleFactor(awayName,leagueKey);
     hxg*=factors.style.home;
@@ -29770,7 +29815,7 @@ function _socExpectedGoals(homeXG,awayXG,leagueKey,homeName,awayName){
     hxg*=factors.advanced.home;
     axg*=factors.advanced.away;
   }
-  if(_POWER_RANK_LEAGUES.indexOf(leagueKey)>=0&&homeName&&awayName){
+  if(_socOptaOn()&&_POWER_RANK_LEAGUES.indexOf(leagueKey)>=0&&homeName&&awayName){
     var _pf=_optaPowerRankFactors(homeName,awayName,leagueKey);
     factors.power.home=_pf.home;factors.power.away=_pf.away;
     hxg*=_pf.home;
@@ -29840,46 +29885,42 @@ function _poissonOverProb(lambda,line){
 // with no Opta/Power-Rankings coverage) rather than overriding a
 // well-supported model view.
 window.SOC_ENS=window.SOC_ENS||(typeof S!=='undefined'?S.g('soc_ens'):null)||{model:.85,market:.15};
-// Applies SPORT_CAL.SOC + the per-sport band adjustment (see renderOverall's
-// 'SOC' bucket) to one side's probability -- called on hP/dP/aP independently,
-// not jointly renormalized afterward, same as every other market pair in
-// this app (e.g. TEN's ML vs sets/games O/U) that's graded side-by-side
-// rather than reconciled to one coherent joint distribution.
+// Applies SPORT_CAL.SOC + the per-sport band adjustment (see renderOverall's 'SOC' bucket) to ONE outcome's probability.  On its own this is applied to home, draw and away separately, which printed
+// home/draw/away summing to 106-134% (mean ~128%; calibrated draw 31% against 24% raw and 21% actual).  _socCal3 below makes the three coherent.
 function _socCal(p){
   p=typeof sportCalibrate==='function'?sportCalibrate(p,'SOC'):p;
   return Math.min(0.96,Math.max(0.02,p));
 }
+// COHERENT 3-WAY (2026-12-01 soccer audit, A4).  The calibration lift is real for the side that gets picked (ledger: stated >= 65% moneylines 73.9% won vs 73.8% stated, n=188; as-of unselected
+// 73.4% vs 72.5%, n=169-175) and wrong for everything else (draws, outsiders and toss-up sides were stated 5-10 points high).  So the leading side KEEPS the number the ledger validated whenever it is in
+// the range that qualifies (>= SOC_NORM_HI, the 62% OPTIMAL bar) and blends down to the plain proportional renormalisation for weaker leads (from SOC_NORM_LO); the other two outcomes share what is
+// left in proportion to their own calibrated values.  Result: home + draw + away = 100%, mean draw 20.6% (actual 21.3%), 1X2 Brier .5878 -> .5731 on the as-of backtest, and EVERY side that could
+// qualify as a moneyline (floor 65% / tier bars / 75% high-hit) has exactly the stated probability it had before, so the 65% floor and the tier bars need no retune and the set of qualifying legs is unchanged.
+var SOC_NORM_LO=0.55,SOC_NORM_HI=0.62;
+function _socCal3(h,d,a){
+  var c=[_socCal(h),_socCal(d),_socCal(a)],s=c[0]+c[1]+c[2];
+  var i=c[0]>=c[2]?0:2,j=i===0?2:0;
+  var w=Math.max(0,Math.min(1,(c[i]-SOC_NORM_LO)/(SOC_NORM_HI-SOC_NORM_LO)));
+  var top=Math.min(0.96,w*c[i]+(1-w)*c[i]/s),rest=1-top,ss=c[1]+c[j],out=[0,0,0];
+  out[i]=top;out[1]=rest*c[1]/ss;out[j]=rest*c[j]/ss;
+  return out;
+}
 function _socMarketBlend(hP,dP,aP,hML,dML,aML){
-  if(hML==null||dML==null||aML==null)return{hP:_socCal(hP),dP:_socCal(dP),aP:_socCal(aP),blended:false};
+  function plain(){var t=_socCal3(hP,dP,aP);return{hP:t[0],dP:t[1],aP:t[2],blended:false};}
+  if(hML==null||dML==null||aML==null)return plain();
   var hD=ml2d(hML),dD=ml2d(dML),aD=ml2d(aML);
-  if(!(hD>1)||!(dD>1)||!(aD>1))return{hP:_socCal(hP),dP:_socCal(dP),aP:_socCal(aP),blended:false};
+  if(!(hD>1)||!(dD>1)||!(aD>1))return plain();
   var ih=1/hD,id=1/dD,ia=1/aD,over=ih+id+ia;
-  if(!(over>0))return{hP:_socCal(hP),dP:_socCal(dP),aP:_socCal(aP),blended:false};
+  if(!(over>0))return plain();
   var mh=ih/over,md=id/over,ma=ia/over; // devigged market-implied probabilities
   var w=window.SOC_ENS.market,mw=window.SOC_ENS.model;
   var bh=mw*hP+w*mh,bd=mw*dP+w*md,ba=mw*aP+w*ma;
   var s=bh+bd+ba||1;
-  return{hP:_socCal(bh/s),dP:_socCal(bd/s),aP:_socCal(ba/s),blended:true,marketH:mh,marketD:md,marketA:ma};
+  var t=_socCal3(bh/s,bd/s,ba/s);
+  return{hP:t[0],dP:t[1],aP:t[2],blended:true,marketH:mh,marketD:md,marketA:ma};
 }
-// Single shared iteration count for every _soccerMC() call site. Used to
-// range from 2,000 (Simulator tab) to 25,000 (main match card) depending
-// on where the call happened to be added — no accuracy reasoning behind
-// the spread, just inconsistent defaults, so the same fixture could show
-// slightly different probabilities depending on which tab rendered it.
-// Standardized at the main card's original 25,000 (not the 15,000 this
-// briefly ran at) — measured empirically: run-to-run spread on the same
-// true inputs was 1.81pp at 15k vs 1.10pp at 25k across 12 runs, and the
-// 95% CI is +/-0.78pp at 15k vs +/-0.60pp at 25k. That doesn't move a
-// clear PREMIUM or a clear SKIP, but it's exactly the margin that can
-// flip a pick sitting right on a tier boundary (EV~=0.03 at the OPTIMAL
-// cutoff), which is disproportionately the close calls actually worth a
-// second look. Safe at every call site including the today-only batch
-// gatherers (_socGatherLegs-style loops) -- the earlier main-thread-
-// blocking incident above _fetchLeagueScoreboard was specifically a
-// many-fixture ROLLING WINDOW (weeks of games at once), already fixed
-// separately by restricting those loops to today-only; a single
-// league-day's worth of fixtures at 25k is not in that regime.
-var _SOC_MC_N=25000;
+// _soccerMC below is EXACT (an independent-Poisson score grid with the Dixon-Coles low-score correction), not a sampled simulation: there is no iteration count.  The old 25,000-sample constant
+// was a leftover from the sampling version (nothing reads it) and every '25k sims' line on the soccer cards was removed with it.
 // DRAW INFLATION (Dixon-Coles low-score correction, 2026-10-29, owner): independent Poisson goals understate 0-0 and 1-1 (and overstate 1-0 / 0-1).  Multiplying the four low-score cells by
 // tau(0,0)=1-lh*la*rho, tau(0,1)=1+lh*rho, tau(1,0)=1+la*rho, tau(1,1)=1-rho (rho < 0) keeps total probability and every total of 2+ goals exactly as they were (so over 2.5 / 3.5 do not move), lifts draws by
 // 2|rho|*lh*la*e^-(lh+la) (~1.1 points at rho -0.05) and BTTS slightly.  rho -0.05: this season's 864 finished matches across the six leagues draw 24.4% against 23.0% for independent Poisson
@@ -29889,8 +29930,7 @@ function _socDcTau(h,a,lh,la,rho){
   if(!rho||h>1||a>1)return 1;
   return h===0?(a===0?1-lh*la*rho:1+lh*rho):(a===0?1+la*rho:1-rho);
 }
-function _soccerMC(hxg,axg,n,rho){
-  if(!n)n=_SOC_MC_N;
+function _soccerMC(hxg,axg,n,rho){            // n: ignored (kept so older callers still work)
   // Every other sport's MC function clamps its input (mlbMC's ERA-based
   // lambda, nhlMC's Math.max(.4,...), nbaMC/wnbaMC's Math.max(70/55,...))
   // so a bad/missing team lookup upstream can never simulate a literal
@@ -29969,9 +30009,8 @@ async function _fetchLeagueScoreboard(leagueKey){
     // WINDOW previously loaded here could return dozens of fixtures at
     // once, each getting a fresh 25k-iteration Monte Carlo sim
     // synchronously on render -- real multi-second main-thread blocking.
-    // That regime doesn't apply here: _SOC_MC_N's own comment already
-    // establishes "a single league-day's worth of fixtures at 25k is not
-    // in that regime" -- the blocking case was specifically many fixtures
+    // That regime doesn't apply here (and the soccer engine is now an exact Poisson grid,
+    // not a sampled simulation) -- the blocking case was specifically many fixtures
     // rendered in ONE pass, and renderLeagueMatches (below) still only
     // ever renders ONE selected day's games at a time, exactly like NHL/
     // CFB/LIIGA's own schedule browsers. What changes here is only the
@@ -30171,8 +30210,8 @@ function _renderSocMatchCardRaw(g,leagueKey){
   // Same "gc" card system MLB (mlbCard) and World Cup (_renderWCMatchCard)
   // use — 3-way ML chip row, adjustable O/U line, O/U analysis grid, tiered
   // engine-reasoning footer — powered by the xG-based
-  // _soccerMC() Monte Carlo engine (_SOC_MC_N sims) instead of WC's ELO model,
-  // since league matches source real xG from FBref/ESPN/mlssoccer.com.
+  // exact-Poisson _soccerMC() engine instead of WC's ELO model,
+  // since league matches take their goal rates from ESPN (match log + season totals) and mlssoccer.com (MLS, retired).
   var hXG=_socXG(g.home,leagueKey),aXG=_socXG(g.away,leagueKey);
   var _eg=_socExpectedGoals(hXG,aXG,leagueKey,g.home,g.away);
   var hxg=_eg.hxg,axg=_eg.axg;
@@ -30187,7 +30226,7 @@ function _renderSocMatchCardRaw(g,leagueKey){
     var aInj=computeInjuryImpact(g.aAbbr||g.away,leagueKey);
     hxg=hxg*(1-hInj.penalty);axg=axg*(1-aInj.penalty);
   }catch(e){}
-  var mc=_soccerMC(hxg,axg,_SOC_MC_N);
+  var mc=_soccerMC(hxg,axg);
   // Blend the pure model output with the real market's devigged implied
   // probability (see _socMarketBlend's docstring) — no-ops back to the
   // raw model probability when real odds aren't available for this match.
@@ -30428,7 +30467,7 @@ function _renderSocMatchCardRaw(g,leagueKey){
       tabs=tabs.concat(_socCompareTabs(leagueKey,g,leagueName));
       var hasOpta=!!(window.__CV_OPTA&&window.__CV_OPTA[leagueKey]);
       var socNote=!hasOptaLg
-        ?'Radar: xG / xGA / actual goals. Opta detail (OFFENSE / DEFENSE axes) is not scraped for '+leagueName+'; the STATS and FORM tabs use FBref team stats and match logs.'
+        ?'Radar: xG / xGA / actual goals. Opta detail (OFFENSE / DEFENSE axes) is not scraped for '+leagueName+'; the STATS and FORM tabs use ESPN team stats and match logs.'
         :(hasOpta?'':'Offense/defense tabs are loading real Opta data for '+leagueName+' -- showing the 50 midpoint per axis until it lands (reopen COMPARE after the match list refreshes).');
       return _radarTabPanelHTML(socUid,tabs)+(socNote?'<div style="font-family:var(--mono);font-size:11px;color:var(--t3);text-align:center;margin-top:2px">'+socNote+'</div>':'');
     }catch(e){return'';}})()
@@ -30475,13 +30514,13 @@ function _renderSocMatchCardRaw(g,leagueKey){
     +'<span style="font-family:var(--mono);font-size:15px;font-weight:700;color:'+ouCol+'">OVER '+ouL+'</span>'
     +'<span style="font-family:var(--mono);font-size:14px;padding:1px 4px;border:1px solid '+ouCol+';color:'+ouCol+';border-radius:2px">'+ouLabel+'</span>'
     +'</div>'
-    +'<div style="font-family:var(--mono);font-size:14px;color:var(--t3);line-height:1.5">'+(ouTier>=2?'MC projects '+mc.avgT.toFixed(2)+' goals — '+(mc.avgT-ouL>=0?'+':'')+(mc.avgT-ouL).toFixed(2)+' above '+ouL+' line (25k sims). '+g.home+' xG '+hxg.toFixed(2)+' / '+g.away+' xG '+axg.toFixed(2)+'. Over '+Math.round(ouP*100)+'%.':'MC projects '+mc.avgT.toFixed(2)+' goals vs '+ouL+' line. Over at '+Math.round(ouP*100)+'% — below threshold.')+'</div></div>'
+    +'<div style="font-family:var(--mono);font-size:14px;color:var(--t3);line-height:1.5">'+(ouTier>=2?'MC projects '+mc.avgT.toFixed(2)+' goals — '+(mc.avgT-ouL>=0?'+':'')+(mc.avgT-ouL).toFixed(2)+' above '+ouL+' line. '+g.home+' xG '+hxg.toFixed(2)+' / '+g.away+' xG '+axg.toFixed(2)+'. Over '+Math.round(ouP*100)+'%.':'MC projects '+mc.avgT.toFixed(2)+' goals vs '+ouL+' line. Over at '+Math.round(ouP*100)+'% — below threshold.')+'</div></div>'
     +'<div style="background:rgba(255,32,144,.05);border:1px solid '+unCol+';border-radius:3px;padding:7px 9px">'
     +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">'
     +'<span style="font-family:var(--mono);font-size:15px;font-weight:700;color:'+unCol+'">UNDER '+ouL+'</span>'
     +'<span style="font-family:var(--mono);font-size:14px;padding:1px 4px;border:1px solid '+unCol+';color:'+unCol+';border-radius:2px">'+unLabel+'</span>'
     +'</div>'
-    +'<div style="font-family:var(--mono);font-size:14px;color:var(--t3);line-height:1.5">'+(unTier>=2?'MC projects '+mc.avgT.toFixed(2)+' goals — '+(ouL-mc.avgT).toFixed(2)+' below '+ouL+' line (25k sims). Under '+Math.round(unP*100)+'%.':'MC projects '+mc.avgT.toFixed(2)+' total vs '+ouL+' line. Under at '+Math.round(unP*100)+'% — below threshold.')+'</div></div>'
+    +'<div style="font-family:var(--mono);font-size:14px;color:var(--t3);line-height:1.5">'+(unTier>=2?'MC projects '+mc.avgT.toFixed(2)+' goals — '+(ouL-mc.avgT).toFixed(2)+' below '+ouL+' line. Under '+Math.round(unP*100)+'%.':'MC projects '+mc.avgT.toFixed(2)+' total vs '+ouL+' line. Under at '+Math.round(unP*100)+'% — below threshold.')+'</div></div>'
     +'</div></div>'
     +'<div style="padding:8px 10px;background:rgba(4,0,12,.5);border-top:1px solid rgba(255,255,255,.05);margin-top:2px">'
     +'<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">'
@@ -30710,19 +30749,19 @@ async function renderLeagueProps(key){
      {team:g.away,abbr:g.aAbbr,xg:aXG?(aXG.axg||aXG.xg):1.1,opp:g.home}].forEach(function(t){
       var line=t.xg>=1.6?1.5:0.5;
       var mcP=propMC(t.xg,Math.max(0.5,t.xg*0.65),line,5000);
-      if(mcP.overP>=0.55){var tier=_socTier(mcP.overP);if(tier.g!=='SKIP')props.push({label:t.abbr+' OVER '+line+' GOALS',sublabel:matchLabel,prob:mcP.overP,conf:mcP.hitRate,grade:tier.g,color:tier.c,basis:t.team+' · '+t.xg.toFixed(2)+' xG/G (FBref) · MC: '+mcP.hitRate+'% over '+line+' goals'});}
+      if(mcP.overP>=0.55){var tier=_socTier(mcP.overP);if(tier.g!=='SKIP')props.push({label:t.abbr+' OVER '+line+' GOALS',sublabel:matchLabel,prob:mcP.overP,conf:mcP.hitRate,grade:tier.g,color:tier.c,basis:t.team+' · '+t.xg.toFixed(2)+' goals/G (ESPN) · exact Poisson: '+mcP.hitRate+'% over '+line+' goals'});}
       var shots=t.xg/0.11;var sot=shots*0.35;var sotLine=sot>=4?3.5:2.5;
       var sotMC=propMC(sot,Math.max(1,sot*0.35),sotLine,5000);
       if(sotMC.overP>=0.57){var st=_socTier(sotMC.overP);if(st.g!=='SKIP')props.push({label:t.abbr+' OVER '+sotLine+' SHOTS ON TARGET',sublabel:matchLabel,prob:sotMC.overP,conf:sotMC.hitRate,grade:st.g,color:st.c,basis:t.team+' · '+sot.toFixed(1)+' SoT/G est. ('+t.xg.toFixed(2)+' xG) · MC: '+sotMC.hitRate+'% over '+sotLine});}
     });
     var _eg2=_socExpectedGoals(hXG,aXG,key,g.home,g.away);
-    var mc=_soccerMC(_eg2.hxg,_eg2.axg,_SOC_MC_N);
+    var mc=_soccerMC(_eg2.hxg,_eg2.axg);
     var btT=_socTier(mc.btts);
-    if(btT.g!=='SKIP')props.push({label:'BOTH TEAMS TO SCORE',sublabel:matchLabel,prob:mc.btts,conf:Math.round(mc.btts*100),grade:btT.g,color:btT.c,basis:g.home+' '+mc.hxg.toFixed(2)+'xG · '+g.away+' '+mc.axg.toFixed(2)+'xG · MC btts: '+(mc.btts*100).toFixed(0)+'%'});
+    if(btT.g!=='SKIP')props.push({label:'BOTH TEAMS TO SCORE',sublabel:matchLabel,prob:mc.btts,conf:Math.round(mc.btts*100),grade:btT.g,color:btT.c,basis:g.home+' '+mc.hxg.toFixed(2)+' goals/G · '+g.away+' '+mc.axg.toFixed(2)+' goals/G · BTTS (exact Poisson): '+(mc.btts*100).toFixed(0)+'%'});
   });
   props.sort(function(a,b){return b.prob-a.prob;});
   if(!props.length){el.innerHTML='<div class="empty">NO PROPS GENERATED — XG DATA PENDING</div>';return;}
-  el.innerHTML='<div style="font-family:var(--mono);font-size:14px;color:var(--t3);margin-bottom:8px">'+props.length+' PROPS · FBref xG + MC sims</div>'
+  el.innerHTML='<div style="font-family:var(--mono);font-size:14px;color:var(--t3);margin-bottom:8px">'+props.length+' PROPS · ESPN goal rates + exact Poisson</div>'
     +props.map(function(p){
       return'<div class="card" style="margin-bottom:8px;border-left:3px solid '+p.color+'">'
         +'<div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:4px">'
@@ -33907,13 +33946,13 @@ function _simEngine(sport,home,away,flags,posted){
     }
     else if(cfg.soccer){
       var sk=_simSocKey(sport),hX=_socXG(home,sk),aX=_socXG(away,sk);
-      if(hX||aX){
+      if(hX&&aX){           // both clubs must resolve: with only one, the other silently ran on the default 1.35 / 1.15 goals (2026-12-01 audit) -> no team model instead
         var eg=_socExpectedGoals(hX,aX,sk,home,away),hx=eg.hxg,ax=eg.axg;
         if(flags.injury!==false){try{var hI=computeInjuryImpact(home,sk),aI=computeInjuryImpact(away,sk);hx*=(1-hI.penalty);ax*=(1-aI.penalty);}catch(e2){}}
         if(neutral){ // neutral venue = average of the two orientations the xG tables give (team A hosting / team B hosting)
           var eg2=_socExpectedGoals(aX,hX,sk,away,home);hx=(hx+eg2.axg)/2;ax=(ax+eg2.hxg)/2;}
         m.ok=true;m.lamH=hx;m.lamA=ax;m.modelT=hx+ax;
-        m.src=cfg.label+' xG model (_socXG/_socExpectedGoals: FBref/Opta xG, style, power ranks, form, standings, H2H)';
+        m.src=cfg.label+' goal-rate model (_socXG/_socExpectedGoals: ESPN goals for/against by venue, FBref-style possession/assist/shot fields, form, standings, H2H; exact Poisson with Dixon-Coles)';
       }
     }
   }catch(err){console.warn('[CV] sim engine call failed for',sport,err);m.ok=false;}
