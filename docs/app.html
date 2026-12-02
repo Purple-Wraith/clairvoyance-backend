@@ -1451,17 +1451,17 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
     <div id="cfb-tab-model" class="subp" style="display:none"><div class="sa">
       <div class="sh"><span class="p"></span> MODEL ARCHITECTURE</div>
       <div class="g3" style="margin-bottom:12px">
-        <div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Exact normal model (no sampling noise). FPI margin + capped yards/turnover/weather adjustments. Real per-venue forecast.</div></div>
+        <div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Exact normal model (no sampling noise). Margin = ESPN FPI gap (the one input that proved predictive in the as-of backtest) + a small Top-25 nudge and a 2025-history prior that fades out over the first 8 games, plus one flat home-field figure. A box-score margin is computed but carries 0% weight. Total = each side's scoring against the other's defense, with a real per-venue weather forecast.</div></div>
         <div class="card cp"><div class="ct">BAYESIAN</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Beta-binomial prior on this season's actual W-L record. Posterior updates per result.</div></div>
         <div class="card cn"><div class="ct">ELO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">K=20, MOV-multiplier, built from real final scores (not FPI-derived). Ramps in as games are played.</div></div>
       </div>
       <div class="sh"><span class="p"></span> WEIGHTS</div>
       <div class="card" style="margin-bottom:10px">
-        <div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="cfb-wmc">65%</span></div><input type="range" id="cfb-w-mc" min="10" max="85" value="65" oninput="document.getElementById('cfb-wmc').textContent=this.value+'%';renderCFBEW()">
+        <div class="rr"><span class="rrl">MONTE CARLO</span><span class="rrv" id="cfb-wmc">70%</span></div><input type="range" id="cfb-w-mc" min="10" max="85" value="70" oninput="document.getElementById('cfb-wmc').textContent=this.value+'%';renderCFBEW()">
         <div class="dv"></div>
-        <div class="rr"><span class="rrl">BAYESIAN</span><span class="rrv" id="cfb-wbay">20%</span></div><input type="range" id="cfb-w-bay" min="5" max="60" value="20" oninput="document.getElementById('cfb-wbay').textContent=this.value+'%';renderCFBEW()">
+        <div class="rr"><span class="rrl">BAYESIAN</span><span class="rrv" id="cfb-wbay">18%</span></div><input type="range" id="cfb-w-bay" min="5" max="60" value="18" oninput="document.getElementById('cfb-wbay').textContent=this.value+'%';renderCFBEW()">
         <div class="dv"></div>
-        <div class="rr"><span class="rrl">ELO</span><span class="rrv" id="cfb-welo">15%</span></div><input type="range" id="cfb-w-elo" min="0" max="40" value="15" oninput="document.getElementById('cfb-welo').textContent=this.value+'%';renderCFBEW()">
+        <div class="rr"><span class="rrl">ELO</span><span class="rrv" id="cfb-welo">12%</span></div><input type="range" id="cfb-w-elo" min="0" max="40" value="12" oninput="document.getElementById('cfb-welo').textContent=this.value+'%';renderCFBEW()">
         <div style="font-family:var(--mono);font-size:18px;margin-top:7px" id="cfb-ews">SUM: 100%</div>
         <div style="font-family:var(--mono);font-size:13px;color:var(--t3);margin-top:4px">Elo's actual contribution ramps in with real games played per matchup (0% preseason) regardless of this slider — see any game card's ENSEMBLE line for the effective weight used.</div>
         <button class="btn btn-p btn-sm" style="margin-top:7px" onclick="applyCFBWeights()">APPLY</button>
@@ -1469,8 +1469,8 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
       <div id="cfb-model-weights"></div>
       <div class="sh" style="margin-top:14px"><span class="p"></span> HOME FIELD ADVANTAGE</div>
       <div class="card" style="margin-bottom:10px">
-        <div class="rr"><span class="rrl">HFA (points)</span><span class="rrv" id="cfb-whfa">2.2</span></div><input type="range" id="cfb-w-hfa" min="0" max="6" step="0.1" value="2.2" oninput="document.getElementById('cfb-whfa').textContent=this.value">
-        <div style="font-family:var(--mono);font-size:13px;color:var(--t3);margin-top:4px">Added directly to the FPI-based margin for non-neutral-site games only (neutral-site games get 0 regardless of this slider). Only applies when the model is FPI-driven — market-fallback games (FCS opponents) already have HFA priced into the book's own spread, so this isn't added on top of those.</div>
+        <div class="rr"><span class="rrl">HFA (points)</span><span class="rrv" id="cfb-whfa">3.5</span></div><input type="range" id="cfb-w-hfa" min="0" max="6" step="0.1" value="3.5" oninput="document.getElementById('cfb-whfa').textContent=this.value">
+        <div style="font-family:var(--mono);font-size:13px;color:var(--t3);margin-top:4px">One flat figure for every home team, added once to the finished neutral-field margin for non-neutral-site games only (neutral-site games get 0 regardless of this slider). Default 3.5 points = the 2026 as-of fit on FBS-v-FBS games. For market-fallback games (FCS opponents) the posted spread already has home-field priced in: it is converted to its neutral-field equivalent and this same figure goes back on, so the posted margin is never given home-field twice.</div>
         <button class="btn btn-p btn-sm" style="margin-top:7px" onclick="applyCFBHFA()">APPLY</button>
       </div>
       <div id="cfb-model-hfa"></div>
@@ -1500,7 +1500,7 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
     <div id="nfl2-tab-model" class="subp" style="display:none"><div class="sa">
       <div class="sh"><span class="p"></span> MODEL ARCHITECTURE</div>
       <div class="g3" style="margin-bottom:12px">
-        <div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Exact normal model (no sampling noise). Point-differential margin + capped yards/turnover/weather adjustments. Real per-venue forecast.</div></div>
+        <div class="card ci"><div class="ct">MONTE CARLO</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Exact normal model (no sampling noise). Point-differential margin + a capped takeaway term, injuries and weather. Real per-venue forecast.</div></div>
         <div class="card cp"><div class="ct">BAYESIAN</div><div style="font-size:19px;color:var(--t2);line-height:1.7;margin-top:3px;font-family:var(--mono)">Beta-binomial prior on this season's actual W-L record from real standings.</div></div>
       </div>
       <div class="sh"><span class="p"></span> WEIGHTS</div>
@@ -8958,12 +8958,10 @@ function loadCFBData(){
   ]).then(([teams,power,stats,schedule,stats2025])=>{
     const conferences=teams?.conferences||{};
     const teamConf={};
-    const venueCapacity={},venueName={},venueIndoorByAbbr={};
+    // (venueCapacity / venueName / venueIndoor were read here until 2026-12-01: ESPN's team record has carried no venue for any team in any commit, so they were null for all 138 teams and the capacity
+    // home-field prior built on them never fired. Removed with the per-team HFA -- see _CFB_HFA_DEFAULT.)
     Object.entries(conferences).forEach(([conf,list])=>{(list||[]).forEach(t=>{
       teamConf[t.abbr]=conf;
-      if(t.venueCapacity!=null)venueCapacity[t.abbr]=t.venueCapacity;
-      if(t.venueName)venueName[t.abbr]=t.venueName;
-      if(t.venueIndoor!=null)venueIndoorByAbbr[t.abbr]=t.venueIndoor;
     });});
     const fpiByAbbr={};
     (power?.power?.fpi?.rows||[]).forEach(r=>{fpiByAbbr[r.abbr]=r.stats;});
@@ -8975,7 +8973,7 @@ function loadCFBData(){
     (power?.rankings||[]).forEach(r=>{rankByAbbr[r.abbr]=r;});
     const weeks=schedule?.weeks||{};
     _CFB_DATA={
-      conferences, teamConf, venueCapacity, venueName, venueIndoorByAbbr,
+      conferences, teamConf,
       fpi:fpiByAbbr, resume:resumeByAbbr, efficiency:efficiencyByAbbr,
       rankings:power?.rankings||[], rankByAbbr, rankingsPoll:power?.rankingsPoll||'AP',
       stats:stats?.teams||{},
@@ -8998,19 +8996,21 @@ function loadCFBData(){
 // for everyone and is honestly a no-op; it differentiates as real results
 // come in, which is disclosed in the reasoning text rather than presented
 // as if it already reflects a full season of form.
+const _CFB_ELO_HFA=65; // Elo points a home team gets in the rating update AND in cfbEns's Elo win probability (~65 Elo = a 59% home win rate at equal ratings; the 2026 FBS home win rate is 59.4%)
 function _cfbBuildElo(weeks){
-  const elo={},gamesPlayed={},records={},homeAway={};
+  const elo={},gamesPlayed={},records={};
   const rating=abbr=>elo[abbr]??(elo[abbr]=1500);
   const rec=abbr=>records[abbr]??(records[abbr]={w:0,l:0});
-  const ha=abbr=>homeAway[abbr]??(homeAway[abbr]={homeMarginSum:0,homeN:0,awayMarginSum:0,awayN:0});
   const games=[];
+  // FINAL games only (2026-12-01 audit): the schedule file carries 0-0 placeholders for games not yet played (and partial scores for games in progress); counting them was 59 phantom ties that moved Elo,
+  // games played and the win-loss records for 22 teams.
   Object.values(weeks||{}).forEach(list=>(list||[]).forEach(g=>{
-    if(g.homeScore!=null&&g.awayScore!=null&&g.date)games.push(g);
+    if(g.state==='post'&&g.homeScore!=null&&g.awayScore!=null&&isFinite(g.homeScore)&&isFinite(g.awayScore)&&g.date)games.push(g);
   }));
   games.sort((a,b)=>new Date(a.date)-new Date(b.date));
   games.forEach(g=>{
     const hR=rating(g.home),aR=rating(g.away);
-    const hfaElo=g.neutralSite?0:65; // ~65 Elo pts ≈ this model's HFA at K=20/MOV=1
+    const hfaElo=g.neutralSite?0:_CFB_ELO_HFA;
     const hExp=1/(1+Math.pow(10,(aR-(hR+hfaElo))/400));
     const margin=g.homeScore-g.awayScore;
     const hWon=margin>0?1:margin<0?0:.5;
@@ -9025,61 +9025,14 @@ function _cfbBuildElo(weeks){
     gamesPlayed[g.away]=(gamesPlayed[g.away]||0)+1;
     if(margin>0){rec(g.home).w++;rec(g.away).l++;}
     else if(margin<0){rec(g.away).w++;rec(g.home).l++;}
-    // Track each team's actual home-margin vs away-margin split (neutral
-    // site games don't count toward either side — they're not "home"
-    // for anyone). This is the real signal team-specific HFA is derived
-    // from: not every stadium provides the same edge, so a team that
-    // consistently blows opponents out at home but plays close on the
-    // road has a real, measurable home-field effect beyond the model's
-    // flat default — and a team with no real split shouldn't get one
-    // manufactured for it.
-    if(!g.neutralSite){
-      const hh=ha(g.home);hh.homeMarginSum+=margin;hh.homeN++;
-      const aa=ha(g.away);aa.awayMarginSum+=(-margin);aa.awayN++;
-    }
   });
-  return{ratings:elo,gamesPlayed,records,homeAway};
+  return{ratings:elo,gamesPlayed,records};
 }
 function cfbEloWP(eA,eB){return 1/(1+Math.pow(10,(eB-eA)/400));}
-// Team-specific home-field advantage: starts at the MODEL tab's
-// configured base HFA for every team (honest default, no data yet), then
-// nudges toward that specific team's own observed home-margin-minus-
-// away-margin split as real results accumulate -- capped so one wild
-// early-season blowout can't swing it to an implausible extreme, and
-// requiring games on BOTH sides (home and away) before nudging at all,
-// since a team with only home games played has no away baseline to
-// compare against yet.
-// FBS median capacity is roughly 50,000 seats — used only as the
-// centering point for the capacity nudge below, not claimed as a
-// precise league constant.
-const _CFB_MEDIAN_CAPACITY=50000;
-function _cfbTeamHFA(abbr){
-  const D=_CFB_DATA;
-  const base=_cfbHFA();
-  // Capacity-based prior: real, scraped stadium capacity (ESPN's venue
-  // data), not fabricated. A bigger stadium plausibly means a louder
-  // crowd and more road-team disruption, but seat count is a coarse
-  // proxy for that, not measured crowd noise or actual attendance (a
-  // 100k-capacity stadium that's half-empty isn't louder than a sold-out
-  // 40k one) -- so this stays a small, capped nudge on top of the base,
-  // available immediately (even preseason, unlike the observed-split
-  // signal below which needs real games played).
-  const cap=D?.venueCapacity?.[abbr];
-  const capAdj=cap!=null?Math.max(-1.5,Math.min(1.5,(cap-_CFB_MEDIAN_CAPACITY)/1000*0.02)):0;
-  const prior=base+capAdj;
-  const ha=D?.elo?.homeAway?.[abbr];
-  if(!ha||ha.homeN<1||ha.awayN<1)return+prior.toFixed(2);
-  const observedEdge=(ha.homeMarginSum/ha.homeN)-(ha.awayMarginSum/ha.awayN);
-  const clampedEdge=Math.max(-2,Math.min(9,observedEdge));
-  // Ramps from 0 (1 home + 1 away game, bare minimum sample) toward a cap
-  // of 70% weight on the team's own observed split by ~4 games each way
-  // -- never fully replaces the capacity-adjusted prior, since even a
-  // several-game sample is noisy relative to a season-long true talent
-  // gap. Once real results exist, they take priority over the capacity
-  // proxy, which is exactly backwards from guessing off seat count alone.
-  const ramp=Math.min(.7,Math.min(ha.homeN,ha.awayN)/4*.7);
-  return+(prior*(1-ramp)+clampedEdge*ramp).toFixed(2);
-}
+// Home-field advantage (2026-12-01 audit): ONE flat league figure, _cfbHFA() -- see _CFB_HFA_DEFAULT below for the evidence.  The per-team figure this function used to compute (the MODEL tab base nudged by stadium
+// capacity and then by each team's own home-minus-away margin split) is gone: the capacity prior never fired (no venue data for any team), and the observed split was a margin DIFFERENCE (= 2 x HFA) blended in as if it
+// were HFA, inflated by FCS blowouts at home (league mean "edge" +14.5 against +5.1 +-0.7 in FBS-v-FBS games) -- 99 of 138 teams sat on the +6.96 clamp.  Kept as a function (abbr ignored) so every caller still goes through one entry point.
+function _cfbTeamHFA(abbr){return _cfbHFA();}
 // Beta-binomial posterior on this season's actual W-L record, same family
 // as MLB's getBayes/NBA's nbaGetBayes — Beta(1,1) uniform prior so a
 // winless/lossless team (preseason, 0 games) sits exactly at .5 rather
@@ -9096,19 +9049,24 @@ loadCFBData();
 // allowed-points figure isn't available yet (e.g. a team with no 2025
 // data). ~52 matches real FBS-wide scoring averages.
 const _CFB_LG_TOTAL=52;
-const _CFB_HFA_DEFAULT=2.2; // typical college home-field edge, in points — default/fallback
+// The league home-field edge in points of FINAL margin (added after the blend, so it is the real applied figure -- before 2026-12-01 it was added to the FPI half only and then scaled by the 55% / 97% / 85% blend
+// weights, so the "base 2.2" shown here was an applied ~1.1 on top of the per-team figures that averaged 6.0).  3.5 is the as-of fit: on the 750 finished FBS-v-FBS home games of 2026, with the FPI snapshot that existed
+// before each kickoff (git history of docs/cfb_power.json), actual margin = 0.97 x FPI-gap + 3.47 (se 0.57) at home; flat 3.5 gives the lowest as-of RMSE of the flat values tried (3.0 / 3.5 / 4.0: 15.41 / 15.41 / 15.42).
+const _CFB_HFA_DEFAULT=3.5;
 // User-adjustable via the MODEL tab's HOME FIELD ADV slider (a point
 // value, not a percentage weight like MC/BAY/ELO — home-field advantage
 // is a margin adjustment, not a blend-share). Persisted the same way as
-// CFB_ENS. _cfbHFA() is the live getter every margin calc should call
+// CFB_ENS (key cfb_hfa_v2: the old cfb_hfa key held values chosen against the retired per-team scheme).
+// _cfbHFA() is the live getter every margin calc should call
 // instead of reading a bare constant, so an in-session slider change
 // takes effect on the next render without a page reload.
-window.CFB_HFA_PTS=window.CFB_HFA_PTS??(typeof S!=='undefined'?S.g('cfb_hfa'):null)??_CFB_HFA_DEFAULT;
+window.CFB_HFA_PTS=window.CFB_HFA_PTS??(typeof S!=='undefined'?S.g('cfb_hfa_v2'):null)??_CFB_HFA_DEFAULT;
 function _cfbHFA(){return window.CFB_HFA_PTS;}
 // LIGHT MARKET ANCHOR ON THE CFB TOTAL (owner 2026-10-29): with a posted total, the model keeps CFB_MKT_ANCHOR.total.keep (70%) of its disagreement with it and gives up 30% -- the projection, the over/under probability and
 // the projected scores all use the anchored mean.  NFL anchors far harder (it keeps at most 10%, scaled by games played, NFL_MKT_ANCHOR); CFB is light on purpose: the corrected two-sided total is unbiased (+0.6 on 448
 // finished games) but its error is 13.9 points, and finished CFB games do not keep their posted totals, so the weight cannot be fitted yet.  Revisit once logged lines exist.  No posted total -> no anchor (the card then has nothing to grade against).
 const CFB_MKT_ANCHOR={on:true,total:{keep:.70}};
+const CFB_BOX_WEIGHT=0,CFB_HIST_WEIGHT=0.15,CFB_HIST_FADE_GAMES=8,_CFB_PACE_GAMES=10; // share of the margin blend on the box-score estimate; last-season history weight and the games over which it fades to 0; game pace season totals are scaled to
 const _CFB_SIGMA_MARGIN=16.5,_CFB_SIGMA_TOTAL=14.0; // CFB's real game-to-game variance is high (total sigma 13 -> 14 with the two-sided total, 2026-10-29: its error on the 448 finished games is 13.9 in-sample, a little more out of it)
 function _boxMullerZ(){
   const u1=Math.random()||1e-10,u2=Math.random();
@@ -9121,6 +9079,7 @@ function _boxMullerZ(){
 // uses both teams' own points-allowed (proxy for what a similarly-rated
 // opponent tends to score against them), which is independent of FPI on
 // purpose — it's a real, separate signal from actual defensive output.
+// `n` is IGNORED (the engine is exact, nothing is sampled; it is zeroed and echoed back as n:0).  Kept in the signature so every existing caller and test that passes a sample count keeps working.
 function cfbMC(hA,awA,n,ouLine,g){
   const D=_CFB_DATA;if(!D)return null;
   const fpiH=parseFloat(D.fpi[hA]?.fpi),fpiA=parseFloat(D.fpi[awA]?.fpi);
@@ -9157,15 +9116,10 @@ function cfbMC(hA,awA,n,ouLine,g){
   const hOff=D.stats[hA]?.offense||{},aOff=D.stats[awA]?.offense||{};
   const hDefAllowed=D.stats[hA]?.defenseAllowed||{},aDefAllowed=D.stats[awA]?.defenseAllowed||{};
 
-  // ARCHITECTURE (per explicit direction: FPI should carry real weight but
-  // not dominate outright): the margin is now a weighted BLEND of two
-  // independent estimates -- FPI (ESPN's opponent-adjusted composite) at
-  // 55%, and a from-scratch "box score margin" built directly from real
-  // season stats at 45% -- rather than the old "FPI + small capped
-  // nudges" shape. Special teams and 2025 history are each blended in on
-  // top at their own fixed weights (3% and 15% respectively); ranking
-  // stays a small flat nudge. When there's no FPI, market margin fills
-  // the same 55% slot instead.
+  // ARCHITECTURE: the margin is a weighted BLEND of two estimates -- FPI (ESPN's opponent-adjusted composite) and a from-scratch "box score margin" built directly from real season stats at CFB_BOX_WEIGHT.
+  // That weight started at 45% (per explicit direction that FPI should not dominate outright); the 2026-12-01 as-of backtest (see the fit note further down) found the box score margin adds noise to FPI
+  // at any weight, so it is now 0 and the margin is the FPI gap.  Special teams (3%) and 2025 history (15%, fading to 0 over the first 8 games) are blended in on top; ranking stays a small flat nudge.
+  // When there's no FPI, the market margin (home-field removed) fills the FPI slot instead.
   //
   // Box score margin covers every category below -- passing, rushing,
   // receiving, miscellaneous, scoring, defense passing, defense rushing.
@@ -9179,29 +9133,36 @@ function cfbMC(hA,awA,n,ouLine,g){
   // completions, two category labels) -- only yards/reception (a
   // genuinely distinct explosiveness signal) is unique to receiving.
   const hDefAllowedYds=_n(hDefAllowed.yardsPerGame),aDefAllowedYds=_n(aDefAllowed.yardsPerGame);
+  // SEASON TOTALS vs PER-GAME (2026-12-01 audit): ESPN reports yardage as per-game figures but touchdowns, interceptions, first downs, possession seconds, turnover differential, kicking points and punts inside
+  // the 20 as SEASON TOTALS, so the old sums grew about 12x from week 1 to week 12 (and a team with a bye or an extra game looked better).  Every season total below goes through _pace(): scaled to a
+  // _CFB_PACE_GAMES-game pace by that team's own games played (rushing yards / rushing yards per game).  Same coefficients as before, so a 10-game team reads exactly as it used to.
+  const _gpOf=o=>{const a=_n(o.rushingYards),b=_n(o.rushingYardsPerGame);if(a!=null&&b>0)return Math.round(a/b);const c=_n(o.passingYards),d=_n(o.passingYardsPerGame);return(c!=null&&d>0)?Math.round(c/d):null;};
+  const hGp=_gpOf(hOff),aGp=_gpOf(aOff);
+  const _pace=(v,gp)=>{const x=_n(v);return(x!=null&&gp>0)?x*_CFB_PACE_GAMES/gp:null;};
+  const _tot=(ho,ao,k)=>{const a=_pace(ho[k],hGp),b=_pace(ao[k],aGp);return(a!=null&&b!=null)?a-b:null;}; // home minus away, season-total stat on a common game pace
 
   let passingMargin=0;
   if(_n(hOff.completionPct)!=null&&_n(aOff.completionPct)!=null)passingMargin+=(_n(hOff.completionPct)-_n(aOff.completionPct))*0.08;
   if(_n(hOff.passingYardsPerGame)!=null&&_n(aOff.passingYardsPerGame)!=null)passingMargin+=(_n(hOff.passingYardsPerGame)-_n(aOff.passingYardsPerGame))/16;
-  if(_n(hOff.passingTouchdowns)!=null&&_n(aOff.passingTouchdowns)!=null)passingMargin+=(_n(hOff.passingTouchdowns)-_n(aOff.passingTouchdowns))*0.3;
-  if(_n(hOff.interceptions)!=null&&_n(aOff.interceptions)!=null)passingMargin+=(_n(aOff.interceptions)-_n(hOff.interceptions))*0.3; // fewer INTs = advantage
+  if(_tot(hOff,aOff,'passingTouchdowns')!=null)passingMargin+=_tot(hOff,aOff,'passingTouchdowns')*0.3;
+  if(_tot(hOff,aOff,'interceptions')!=null)passingMargin+=-_tot(hOff,aOff,'interceptions')*0.3; // fewer INTs = advantage
   if(_n(hOff.QBRating)!=null&&_n(aOff.QBRating)!=null)passingMargin+=(_n(hOff.QBRating)-_n(aOff.QBRating))*0.02;
 
   let rushingMargin=0;
   if(_n(hOff.rushingYardsPerGame)!=null&&_n(aOff.rushingYardsPerGame)!=null)rushingMargin+=(_n(hOff.rushingYardsPerGame)-_n(aOff.rushingYardsPerGame))/16;
   if(_n(hOff.yardsPerRushAttempt)!=null&&_n(aOff.yardsPerRushAttempt)!=null)rushingMargin+=(_n(hOff.yardsPerRushAttempt)-_n(aOff.yardsPerRushAttempt))*0.5;
-  if(_n(hOff.rushingTouchdowns)!=null&&_n(aOff.rushingTouchdowns)!=null)rushingMargin+=(_n(hOff.rushingTouchdowns)-_n(aOff.rushingTouchdowns))*0.3;
-  if(_n(hOff.rushingFirstDowns)!=null&&_n(aOff.rushingFirstDowns)!=null)rushingMargin+=(_n(hOff.rushingFirstDowns)-_n(aOff.rushingFirstDowns))*0.05;
+  if(_tot(hOff,aOff,'rushingTouchdowns')!=null)rushingMargin+=_tot(hOff,aOff,'rushingTouchdowns')*0.3;
+  if(_tot(hOff,aOff,'rushingFirstDowns')!=null)rushingMargin+=_tot(hOff,aOff,'rushingFirstDowns')*0.05;
 
   let receivingMargin=0;
   if(_n(hOff.yardsPerReception)!=null&&_n(aOff.yardsPerReception)!=null)receivingMargin+=(_n(hOff.yardsPerReception)-_n(aOff.yardsPerReception))*0.15;
 
   let miscMargin=0;
-  if(_n(hOff.firstDowns)!=null&&_n(aOff.firstDowns)!=null)miscMargin+=(_n(hOff.firstDowns)-_n(aOff.firstDowns))*0.05;
+  if(_tot(hOff,aOff,'firstDowns')!=null)miscMargin+=_tot(hOff,aOff,'firstDowns')*0.05;
   if(_n(hOff.thirdDownConvPct)!=null&&_n(aOff.thirdDownConvPct)!=null)miscMargin+=(_n(hOff.thirdDownConvPct)-_n(aOff.thirdDownConvPct))*0.06;
   if(_n(hOff.fourthDownConvPct)!=null&&_n(aOff.fourthDownConvPct)!=null)miscMargin+=(_n(hOff.fourthDownConvPct)-_n(aOff.fourthDownConvPct))*0.02;
-  if(_n(hOff.possessionTimeSeconds)!=null&&_n(aOff.possessionTimeSeconds)!=null)miscMargin+=((_n(hOff.possessionTimeSeconds)-_n(aOff.possessionTimeSeconds))/60)*0.05;
-  if(_n(hOff.turnOverDifferential)!=null&&_n(aOff.turnOverDifferential)!=null)miscMargin+=(_n(hOff.turnOverDifferential)-_n(aOff.turnOverDifferential))*0.15;
+  if(_tot(hOff,aOff,'possessionTimeSeconds')!=null)miscMargin+=(_tot(hOff,aOff,'possessionTimeSeconds')/60)*0.05;
+  if(_tot(hOff,aOff,'turnOverDifferential')!=null)miscMargin+=_tot(hOff,aOff,'turnOverDifferential')*0.15;
 
   // Scoring + defense points-allowed together form a real points-for-
   // minus-points-against margin, same shape as hist2025Margin below, just
@@ -9217,18 +9178,15 @@ function cfbMC(hA,awA,n,ouLine,g){
   let defPassMargin=0;
   if(hDefAllowedYds!=null&&aDefAllowedYds!=null)defPassMargin+=-(hDefAllowedYds-aDefAllowedYds)/16;
   if(_n(hDefAllowed.passingYardsPerGame)!=null&&_n(aDefAllowed.passingYardsPerGame)!=null)defPassMargin+=-(_n(hDefAllowed.passingYardsPerGame)-_n(aDefAllowed.passingYardsPerGame))/20;
-  if(_n(hDefAllowed.passingTouchdowns)!=null&&_n(aDefAllowed.passingTouchdowns)!=null)defPassMargin+=-(_n(hDefAllowed.passingTouchdowns)-_n(aDefAllowed.passingTouchdowns))*0.2;
+  if(_tot(hDefAllowed,aDefAllowed,'passingTouchdowns')!=null)defPassMargin+=-_tot(hDefAllowed,aDefAllowed,'passingTouchdowns')*0.2;
 
   let defRushMargin=0;
   if(_n(hDefAllowed.rushingYardsPerGame)!=null&&_n(aDefAllowed.rushingYardsPerGame)!=null)defRushMargin+=-(_n(hDefAllowed.rushingYardsPerGame)-_n(aDefAllowed.rushingYardsPerGame))/20;
   if(_n(hDefAllowed.yardsPerRushAttempt)!=null&&_n(aDefAllowed.yardsPerRushAttempt)!=null)defRushMargin+=-(_n(hDefAllowed.yardsPerRushAttempt)-_n(aDefAllowed.yardsPerRushAttempt))*0.4;
-  if(_n(hDefAllowed.rushingTouchdowns)!=null&&_n(aDefAllowed.rushingTouchdowns)!=null)defRushMargin+=-(_n(hDefAllowed.rushingTouchdowns)-_n(aDefAllowed.rushingTouchdowns))*0.2;
+  if(_tot(hDefAllowed,aDefAllowed,'rushingTouchdowns')!=null)defRushMargin+=-_tot(hDefAllowed,aDefAllowed,'rushingTouchdowns')*0.2;
 
-  // Sanity-bounded to a realistic FPI-like range (+/-30) so the 45%
-  // weight below is meaningful rather than either side accidentally
-  // dwarfing the other numerically -- this is a real margin estimate now,
-  // not a small nudge, so it needs its own realistic ceiling the way FPI
-  // itself naturally has one.
+  // Sanity-bounded to a realistic FPI-like range (+/-30), so a blown-out box score margin cannot dwarf
+  // the FPI half whatever weight CFB_BOX_WEIGHT carries (still sits on the clamp for ~39% of games, one more reason it carries no weight).
   const boxScoreMarginRaw=passingMargin+rushingMargin+receivingMargin+miscMargin+scoringMargin+defPassMargin+defRushMargin;
   const hasBoxScore=(hPtsFor!=null&&aPtsFor!=null); // scoring is the one component every real game has; treat as the completeness gate
   const boxScoreMargin=hasBoxScore?Math.max(-30,Math.min(30,boxScoreMarginRaw)):null;
@@ -9248,10 +9206,8 @@ function cfbMC(hA,awA,n,ouLine,g){
   if(hPunt!=null&&aPunt!=null){stMarginRaw+=(hPunt-aPunt)*0.06;hasST=true;}
   const hXP=_n(hST.extraPointPct),aXP=_n(aST.extraPointPct);
   if(hXP!=null&&aXP!=null)stMarginRaw+=(hXP-aXP)*0.02;
-  const hKP=_n(hST.totalKickingPoints),aKP=_n(aST.totalKickingPoints);
-  if(hKP!=null&&aKP!=null)stMarginRaw+=(hKP-aKP)*0.016;
-  const hP20=_n(hST.puntsInside20),aP20=_n(aST.puntsInside20);
-  if(hP20!=null&&aP20!=null)stMarginRaw+=(hP20-aP20)*0.08;
+  if(_tot(hST,aST,'totalKickingPoints')!=null)stMarginRaw+=_tot(hST,aST,'totalKickingPoints')*0.016;
+  if(_tot(hST,aST,'puntsInside20')!=null)stMarginRaw+=_tot(hST,aST,'puntsInside20')*0.08;
   const stMargin=hasST?Math.max(-10,Math.min(10,stMarginRaw)):null; // loosely bounded, not tightly capped -- the 3% blend weight is what keeps this small, not a point cap
 
   // Top 25 ranking (College Football Playoff committee rankings since 2026-11-21, AP Poll only until the committee's first release / in the offseason -- D.rankingsPoll
@@ -9295,22 +9251,23 @@ function cfbMC(hA,awA,n,ouLine,g){
     }
   }
 
-  // FPI is explicitly "vs an average opponent on a neutral field" (ESPN's
-  // own definition), so home-field still needs to be added on top of an
-  // FPI-based margin. A market spread, by contrast, is a sportsbook's
-  // final number and already has HFA priced into it — adding it again on
-  // top would double-count it. Neutral-site games get no HFA either way.
+  // FPI is explicitly "vs an average opponent on a neutral field" (ESPN's own definition), so home-field is added ONCE, to the finished blend, as the real league figure (_cfbHFA(); neutral site: 0).  A market spread,
+  // by contrast, is a sportsbook's final number and already has HFA priced into it: it is converted to its neutral-field equivalent (market - HFA) so it fills the FPI slot of the blend, and the same single HFA goes
+  // back on at the end -- the posted margin is therefore never given home-field twice (2026-12-01 audit: it used to be marketMargin + HFA).  The blend's box-score half and the history half are neutral-field figures too.
   const hfaApplied=g?.neutralSite?0:_cfbTeamHFA(hA);
-  // Primary quality estimate (FPI or market) at 55%, box score margin at
-  // 45% -- falls back to the primary estimate alone only when box score
-  // data isn't available for this matchup (e.g. an FCS opponent with no
-  // stats pipeline coverage), same "never block the card" philosophy as
-  // the FPI/market fallback above.
-  const primaryMargin=hasFpi?((fpiH-fpiA)+hfaApplied):(marketMargin+hfaApplied);
-  const coreMargin=(boxScoreMargin!=null)?(primaryMargin*0.55+boxScoreMargin*0.45):primaryMargin;
-  const mainMargin=coreMargin+rankAdjPts;
-  const currentMargin=(stMargin!=null)?(mainMargin*0.97+stMargin*0.03):mainMargin;
-  const margin0=hist2025Margin!=null?(currentMargin*0.85+hist2025Margin*0.15):currentMargin;
+  const primaryNeutral=hasFpi?(fpiH-fpiA):(marketMargin-hfaApplied);
+  const primaryMargin=primaryNeutral+hfaApplied; // FPI + HFA, or the posted margin as posted
+  // Quality estimate (FPI or market) with the box score margin at CFB_BOX_WEIGHT (0%; was 45%: 15% in the tested range cost +0.28 RMSE (95% CI 0.11-0.43), 5% cost +0.06) -- falls back to the primary estimate alone only when box score data isn't available for this matchup (e.g. an FCS
+  // opponent with no stats pipeline coverage), same "never block the card" philosophy as the FPI/market fallback above.  2026-12-01 as-of fit, 759 finished FBS-v-FBS games scored with the FPI / stats snapshot that
+  // existed before each kickoff: FPI gap coefficient 0.97 (se 0.04), box score margin -0.04 (se 0.04), 2025 history 0.00 (se 0.05) -- FPI carries all of the signal.
+  const coreNeutral=(boxScoreMargin!=null)?(primaryNeutral*(1-CFB_BOX_WEIGHT)+boxScoreMargin*CFB_BOX_WEIGHT):primaryNeutral;
+  const coreMargin=coreNeutral+hfaApplied;
+  const mainNeutral=coreNeutral+rankAdjPts;
+  const currentNeutral=(stMargin!=null)?(mainNeutral*0.97+stMargin*0.03):mainNeutral;
+  // Last season's margin is a pre-season prior: full weight (CFB_HIST_WEIGHT) with no games played, fading to zero over CFB_HIST_FADE_GAMES games of the LESSER team (by then this season's FPI and results say it all).
+  const _gpMin=Math.min(D.elo?.gamesPlayed?.[hA]||0,D.elo?.gamesPlayed?.[awA]||0);
+  const histW=hist2025Margin!=null?CFB_HIST_WEIGHT*Math.max(0,1-_gpMin/CFB_HIST_FADE_GAMES):0;
+  const margin0=(histW>0?(currentNeutral*(1-histW)+hist2025Margin*histW):currentNeutral)+hfaApplied;
   const hAllowed=_n(hDefAllowed.totalPointsPerGame);
   const aAllowed=_n(aDefAllowed.totalPointsPerGame);
   // FCS opponents have no defenseAllowed entry (FBS-only stats pipeline) —
@@ -9351,7 +9308,7 @@ function cfbMC(hA,awA,n,ouLine,g){
     n,exact:true,dist:'normal', // n = 0: no sampling any more; exact/dist label the model for the UI
     baseTotal:+baseTotal.toFixed(2),anchor:{totalA:+totalA.toFixed(2),keep:CFB_MKT_ANCHOR.total.keep,total:anchoredT}, // the raw model total and the anchored one the projection / probabilities use
     wx,wxImpact,hasFpi,marketMargin,
-    rankAdjPts,hist2025Margin,boxScoreMargin,stMargin,primaryMargin,coreMargin,
+    rankAdjPts,hist2025Margin,histW,boxScoreMargin,stMargin,primaryMargin,coreMargin,hfa:hfaApplied,
     passingMargin,rushingMargin,receivingMargin,miscMargin,scoringMargin,defPassMargin,defRushMargin, // exposed for debugging/transparency, same convention as the other adjustment terms above
   };
 }
@@ -9376,9 +9333,10 @@ function cfbEns(hA,awA,ouLine,g){
   const D=_CFB_DATA;
   const eloR=D?.elo?.ratings||{},gp=D?.elo?.gamesPlayed||{};
   const hElo=eloR[hA]??1500,aElo=eloR[awA]??1500;
-  const eloP=cfbEloWP(hElo,aElo);
+  const neutral=!!(g&&g.neutralSite); // neutral site: no home-field edge anywhere in the blend (2026-12-01 audit: Elo had none even at home; the Bayesian nudge was applied at neutral sites too)
+  const eloP=cfbEloWP(hElo+(neutral?0:_CFB_ELO_HFA),aElo); // the same home edge the Elo builder uses when it updates ratings
   const hBay=_cfbBayes(hA),aBay=_cfbBayes(awA);
-  const bayP=Math.min(.92,Math.max(.08,hBay.m/(hBay.m+aBay.m)+.02)); // +2pp home-field nudge, same shape as MLB's getBayes hfa bump
+  const bayP=Math.min(.92,Math.max(.08,hBay.m/(hBay.m+aBay.m)+(neutral?0:.02))); // +2pp home-field nudge, same shape as MLB's getBayes hfa bump
   const W=window.CFB_ENS||{mc:.70,bay:.18,elo:.12};
   // Elo's configured weight still ramps in with how many real games have
   // actually fed it -- 0 games played means Elo sits flat at 1500 for
@@ -9800,12 +9758,6 @@ function _cfbAnalysisFacts(g,mc,ens){
 
   facts.neutralSite=!!g.neutralSite;
   facts.hfa=_cfbTeamHFA(h);
-  facts.hfaBase=_cfbHFA();
-  facts.hfaIsTeamSpecific=facts.hfa!==facts.hfaBase;
-  facts.hfaCapacity=D.venueCapacity?.[h]??null;
-  facts.hfaVenueName=D.venueName?.[h]??null;
-  const _hHa=D.elo?.homeAway?.[h];
-  facts.hfaHasObservedSplit=!!(_hHa&&_hHa.homeN>=1&&_hHa.awayN>=1);
 
   const _eloR=D.elo?.ratings||{},_eloGp=D.elo?.gamesPlayed||{};
   facts.hElo=Math.round(_eloR[h]??1500);facts.aElo=Math.round(_eloR[a]??1500);
@@ -9868,13 +9820,7 @@ function _cfbPickReasoning(g,mc,f,focus){
     if(f.neutralSite){
       sents.push(`Neutral site (${g.venue||'no home team'}) — no home-field adjustment applied, so this is closer to a pure power-rating matchup than a typical campus game.`);
     }else{
-      if(f.hfaHasObservedSplit){
-        sents.push(`${h} is home — this model uses a team-specific ${f.hfa}-point home-field edge here (vs the ${f.hfaBase}-pt default), derived from ${h}'s own actual home-vs-away scoring margin split this season, not a flat league-wide assumption.`);
-      }else if(f.hfaIsTeamSpecific&&f.hfaCapacity!=null){
-        sents.push(`${h} is home — no home-vs-away results yet to derive a real split, so this uses a capacity-adjusted ${f.hfa}-point edge (vs the ${f.hfaBase}-pt default) based on ${f.hfaVenueName||"its stadium"}'s real ${f.hfaCapacity.toLocaleString()}-seat capacity. A bigger venue is a coarse proxy for crowd impact, not measured noise or actual attendance, so this stays a small nudge — it'll be replaced by ${h}'s own observed split once real home/away results exist.`);
-      }else{
-        sents.push(`${h} is home, so the model applies its ${f.hfa}-point default home-field adjustment — no stadium capacity data or home/away split available yet for ${h}, so this stays the flat default rather than guessing.`);
-      }
+      sents.push(`${h} is home, so the model adds its flat ${f.hfa}-point home-field edge (one league-wide figure fitted on this season's FBS-v-FBS results, not a per-stadium number).`);
     }
     if(f.hSosRank!=null&&f.aSosRank!=null){
       sents.push(`Strength of schedule: ${h} ranks #${f.hSosRank} nationally, ${a} #${f.aSosRank} — ${Math.abs(f.hSosRank-f.aSosRank)<=15?'comparable schedule difficulty so far':(f.hSosRank<f.aSosRank?h+' has faced the tougher slate':a+' has faced the tougher slate')}.`);
@@ -9925,7 +9871,7 @@ function _cfbPickReasoning(g,mc,f,focus){
       sents.push(`No forecast loaded yet for this matchup's venue (either too far out for a 16-day forecast window, or the game's location hasn't resolved) — total is weather-neutral for now.`);
     }
     if(mc.anchor&&mc.anchor.total&&Math.abs(mc.baseTotal-mc.ouLine)>=0.5)sents.push(`Light market anchor: the raw model total was ${mc.baseTotal} against the posted ${mc.ouLine}; ${Math.round(mc.anchor.keep*100)}% of that gap is kept.`);
-    sents.push(`The model projects ${mc.avgTotal} combined points (an exact normal distribution, not a simulation), built from each team's points scored against the other's points allowed plus the capped yardage/turnover/weather adjustments above — independent of the FPI-based margin used for the moneyline/spread side.`);
+    sents.push(`The model projects ${mc.avgTotal} combined points (an exact normal distribution, not a simulation), built from each team's points scored against the other's points allowed plus the real weather adjustment above — independent of the FPI-based margin used for the moneyline/spread side.`);
   }
 
   return sents.filter(Boolean).join(' ');
@@ -9996,7 +9942,7 @@ function _cfbRadarAxisValues(abbr,f,side){
     stScore,
     clamp(toDiff,-12,12),
     sosRank!=null?100-clamp(sosRank,1,134):50,
-    clamp(_cfbTeamHFA(abbr),0,7),   // the model's team home-field points run up to ~7 (most large-stadium teams sit at the cap)
+    clamp(_cfbTeamHFA(abbr),0,7),   // the flat league home-field figure (same for every team since 2026-12-01, as the NFL radar's axis already is)
   ];
 }
 // Finer-grained breakdown than the combined matchup radar's single
@@ -10402,14 +10348,14 @@ function renderCFBModelWeights(){
 function applyCFBHFA(){
   const v=parseFloat(document.getElementById('cfb-w-hfa')?.value);
   window.CFB_HFA_PTS=isNaN(v)?_CFB_HFA_DEFAULT:v;
-  if(typeof S!=='undefined')S.s('cfb_hfa',window.CFB_HFA_PTS);
+  if(typeof S!=='undefined')S.s('cfb_hfa_v2',window.CFB_HFA_PTS);
   toast('// CFB HFA APPLIED');
   renderCFBModelHFA();
   if(window._cfbActiveTab==='games')renderCFBGames();
 }
 function renderCFBModelHFA(){
   const el=document.getElementById('cfb-model-hfa');if(!el)return;
-  el.innerHTML=`<div style="font-family:var(--mono);font-size:15px;color:var(--t3);margin-top:8px">ACTIVE BASE HFA — ${_cfbHFA()} pts (per-team figure shown on each game card's SPREAD reasoning may differ — nudged by real stadium capacity and, once games are played, that team's own observed home-vs-away split)</div>`;
+  el.innerHTML=`<div style="font-family:var(--mono);font-size:15px;color:var(--t3);margin-top:8px">ACTIVE HFA — ${_cfbHFA()} pts for every home team (default ${_CFB_HFA_DEFAULT}); neutral-site games get 0</div>`;
 }
 function renderCFBModel(){
   const el=document.getElementById('cfb-model-content');if(!el)return;
@@ -10452,9 +10398,9 @@ function renderCFBConfig(){
   <div style="font-family:var(--mono);font-size:14px;color:var(--t3);line-height:1.8">
     Refresh cadence: rankings/FPI weekly (Mon/Tue/Wed) · team stats Sunday evening + Monday morning · schedule/lines daily.<br><br>
     Win probability: MC/Bayesian/Elo blend, currently weighted MC ${Math.round(W.mc*100)}% / BAY ${Math.round(W.bay*100)}% / ELO ${Math.round(W.elo*100)}% (adjustable on the MODEL tab). Elo's actual weight ramps in with real games played per matchup rather than applying the full slider value before there's any signal.<br><br>
-    MC sim margin: FPI-driven (ESPN's expected-margin-vs-average-opponent-on-a-neutral-field rating) plus capped matchup-specific yardage, turnover, and real per-venue weather adjustments. When a team has no FPI (an FCS "buy game" opponent), the model falls back to the market's own spread instead of guessing.<br><br>
-    Home-field advantage is team-specific, not one flat number for every stadium: base ${_cfbHFA()} pts (MODEL tab), nudged by that team's real scraped stadium capacity (bigger venue = small capped bump, a coarse crowd-impact proxy, not measured noise), and once real games are played, replaced by that team's own observed home-vs-away scoring margin split.<br><br>
-    Totals: each team's own points-allowed average, independent of the FPI-based margin, then adjusted for the real forecast at the actual game venue (wind, rain, snow, cold — snow capped at -6.5 pts, the largest single weather effect modeled).<br><br>
+    MC sim margin: ESPN's FPI gap (expected margin vs an average opponent on a neutral field) is the margin. Added on top: a small Top-25 ranking nudge (up to +-5), special teams at 3%, last season's points margin as a pre-season prior (15% with no games played, fading to 0 over the first ${CFB_HIST_FADE_GAMES} games), and the flat home-field figure. A box-score margin built from season stats is computed but carries ${Math.round(CFB_BOX_WEIGHT*100)}% weight (as-of backtest: it added noise). When a team has no FPI (an FCS "buy game" opponent), the model starts from the market's own spread (home-field removed, then added back once) instead of guessing.<br><br>
+    Home-field advantage is one flat league figure, ${_cfbHFA()} pts (MODEL tab) for every home team, 0 at neutral sites. Per-team figures were retired on 2026-12-01: there was no stadium data behind them and the observed home/away split was inflated by FCS blowouts.<br><br>
+    Totals: each team's scoring against the other's defense, (own points for + opponent points allowed) averaged both ways, independent of the FPI-based margin, then adjusted for the real forecast at the actual game venue (wind, rain, snow, cold — snow capped at -6.5 pts, the largest single weather effect modeled) and lightly anchored to the posted total (70% model).<br><br>
     Model-recommended spread/O-U lines (shown on each game card) are the sim's own numbers, forced to a half-point — they intentionally may differ from the market line, since books sometimes shade a posted number for liability/juice reasons rather than pure model agreement.
   </div>`;
 }
@@ -10886,7 +10832,7 @@ function _nflHFA(){return window.NFL_HFA_PTS;}
 // O/U sigma (13.0, scripts/auto_lock_settle.py), so every O/U probability the card printed was too confident. 13.0 = that same empirical figure. Margin sigma 13.5 is inside its interval: unchanged.
 const _NFL_SIGMA_MARGIN=13.5,_NFL_SIGMA_TOTAL=13.0;
 // ── NFL MARKET ANCHOR (2026-10-11, NFL ENGINE AUDIT; Python mirror + backtest: scripts/nfl_engine.py, scripts/backtest_nfl_engine.py, parity: scripts/test_nfl_engine_anchor.py) ──────────────
-// The model margin is each team's season point differential per game (raw, no shrinkage) + HFA + capped yardage/turnover/injury terms; the model total is the mean of the two teams' average game totals.
+// The model margin is each team's season point differential per game (raw, no shrinkage) + HFA + a capped takeaway term and the injury terms (a yards term was deleted 2026-12-01); the model total is the mean of the two teams' average game totals.
 // Against the 49 completed games that had a rating (weeks 2-5, as-of point differentials, closing spread/total from the committed schedule snapshots):
 //   * the model's margin disagreed with the posted spread by sd 15.6 pts (week 2: 22.8, week 4: 7.9) and its error vs the final margin was sd 20.7 against the market's 11.9;
 //   * regression of (final margin - spread) on (model margin - spread): slope -0.10, bootstrap 95% CI [-0.31, +0.11] -- the disagreement carries no usable information beyond the line;
@@ -10910,8 +10856,8 @@ function _nflAnchorW(kind,nGames){
 window.NFL_ENS=window.NFL_ENS||(typeof S!=='undefined'?S.g('nfl_ens'):null)||{mc:.75,bay:.25};
 // NFL margin driver: each team's own point-differential-per-game (a real,
 // honest power-rating proxy -- not FPI, but not a guess either), plus
-// capped matchup-specific yardage/turnover adjustments (same technique
-// CFB's cfbMC uses), plus a real per-venue weather adjustment via CFB's
+// a capped takeaway adjustment (the old capped yardage term was deleted
+// 2026-12-01), plus a real per-venue weather adjustment via CFB's
 // shared weather functions. Falls back to the market spread when a
 // team has no standings entry yet (very early season / bye-week gaps),
 // same "never block the card, use real market data instead" principle
@@ -10967,6 +10913,7 @@ function _nflInjNote(mc,g){
       :`Injury note: ${parts} -- margin NOT adjusted (this projection is anchored to the market spread, which already prices it); total ${a.total.toFixed(1)}. `;
   }catch(e){return'';}
 }
+// `n` is IGNORED (exact engine, nothing is sampled); kept in the signature for existing callers (scripts/test_injury_wiring.py extracts this declaration verbatim).
 function nflMC(hA,awA,n,ouLine,g){
   const D=_NFL_DATA;if(!D)return null;
   const hS=D.standings[hA],aS=D.standings[awA];
@@ -10980,15 +10927,9 @@ function nflMC(hA,awA,n,ouLine,g){
   if(!hasDiff&&marketMargin==null)return null;
   const hOff=D.stats[hA]?.offense||{},aOff=D.stats[awA]?.offense||{};
   const hDefAllowed=D.stats[hA]?.defenseAllowed||{},aDefAllowed=D.stats[awA]?.defenseAllowed||{};
-  let yardsAdjPts=0;
-  const hOffYds=(_n(hOff.netPassingYardsPerGame)??0)+(_n(hOff.rushingYardsPerGame)??0);
-  const aDefYdsAllowed=(_n(aDefAllowed.yardsPerGame)??0);
-  const aOffYds=(_n(aOff.netPassingYardsPerGame)??0)+(_n(aOff.rushingYardsPerGame)??0);
-  const hDefYdsAllowed=(_n(hDefAllowed.yardsPerGame)??0);
-  if(hOffYds&&aDefYdsAllowed&&aOffYds&&hDefYdsAllowed){
-    const hEdgeYds=hOffYds-aDefYdsAllowed,aEdgeYds=aOffYds-hDefYdsAllowed;
-    yardsAdjPts=Math.max(-3,Math.min(3,(hEdgeYds-aEdgeYds)/16));
-  }
+  // (A yards-per-game "edge" term of (home offense - away defence allowed - away offense + home defence allowed) / 16, capped +-3, used to sit here.  2026-12-01 audit: it carried the wrong sign on the defence half --
+  // (hOff - aOff + hDef - aDef) rewards the team whose defence allows MORE -- and corrected it is redundant with the point-differential margin anyway: in-sample RMSE over 179 finished games, no term 10.82,
+  // shipped 11.31, sign-corrected 11.46, takeaways alone 10.76.  Deleted rather than repaired.)
   let toAdjPts=0;
   const hTO=_n(hDefAllowed.totalTakeaways),aTO=_n(aDefAllowed.totalTakeaways);
   if(hTO!=null&&aTO!=null)toAdjPts=Math.max(-1.5,Math.min(1.5,(hTO-aTO)*0.15));
@@ -10996,7 +10937,7 @@ function nflMC(hA,awA,n,ouLine,g){
   // Injuries (see the NFL injury adjustment block above): home-perspective margin shift, model-derived margin ONLY (see its note).
   const injH=_nflInjAdj(hA,g),injA=_nflInjAdj(awA,g);
   const injMargin=hasDiff?(injA.pts-injH.pts):0;
-  const margin0=hasDiff?((hDiffPg-aDiffPg)+hfaApplied+yardsAdjPts+toAdjPts+injMargin):(marketMargin+yardsAdjPts+toAdjPts);
+  const margin0=hasDiff?((hDiffPg-aDiffPg)+hfaApplied+toAdjPts+injMargin):(marketMargin+toAdjPts);
   // Real bug, found auditing why every single player prop across a real
   // slate came back UNDER (30 of 31 rows on one real game): this summed
   // BOTH teams' own points-ALLOWED (defense) and called that the game's
@@ -11072,7 +11013,7 @@ function nflEns(hA,awA,ouLine,g){
   // at 25k in a live browser -- a full NFL Sunday slate is well under 150ms.
   const mc=nflMC(hA,awA,25000,ouLine,g);if(!mc)return{p:.5,mc:.5,bay:.5,mcD:null};
   const hBay=_nflBayes(hA),aBay=_nflBayes(awA);
-  const bayP=Math.min(.92,Math.max(.08,hBay.m/(hBay.m+aBay.m)+.015));
+  const bayP=Math.min(.92,Math.max(.08,hBay.m/(hBay.m+aBay.m)+(g&&g.neutralSite?0:.015))); // no home nudge at a neutral site (London games, the Super Bowl)
   const W=window.NFL_ENS||{mc:.75,bay:.25};
   let p=mc.hwP*W.mc+bayP*W.bay;
   p=Math.min(.92,Math.max(.08,p));
@@ -11438,7 +11379,7 @@ function renderNFLConfig2(){
   <div style="font-family:var(--mono);font-size:14px;color:var(--t3);margin-top:12px;line-height:1.8">
     Refresh cadence: team stats + standings every Tuesday (right after Monday Night Football closes the week) · schedule/lines daily · injuries/transactions daily · roster/divisions weekly.<br><br>
     Win probability: MC/Bayesian blend, weighted MC ${Math.round(W.mc*100)}% / BAY ${Math.round(W.bay*100)}% (adjustable on the MODEL tab).<br><br>
-    MC sim margin: each team's own point-differential-per-game (PF-PA from real standings) -- NFL has no ESPN-published power index the way CFB has FPI, so this is the honest substitute, not a downgrade dressed up as equivalent -- plus capped matchup-specific yardage/turnover and real per-venue weather adjustments. Falls back to the market spread when a team has no standings entry yet.<br><br>
+    MC sim margin: each team's own point-differential-per-game (PF-PA from real standings) -- NFL has no ESPN-published power index the way CFB has FPI, so this is the honest substitute, not a downgrade dressed up as equivalent -- plus a capped takeaway adjustment, injuries and real per-venue weather adjustments. Falls back to the market spread when a team has no standings entry yet.<br><br>
     Totals: each team's own points-allowed average, adjusted for the real forecast at the actual game venue.<br><br>
     Player props: the PROPS tab has two sections -- live Linemate-sourced sportsbook lines, and a separate MODEL PROPS section that generates its own passing/rushing/receiving/TD lines from real season-to-date player stats adjusted for the specific opponent's defense. The model section doesn't yet factor in head-to-head or division-rival history (needs a per-player game-log scrape not built yet) -- it says so on the panel rather than pretending otherwise.
   </div>`;
