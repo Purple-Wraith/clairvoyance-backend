@@ -204203,10 +204203,10 @@
     "ml": "-251",
     "decOdds": 1.399,
     "wager": 0,
-    "outcome": "pending",
+    "outcome": "win",
     "lockedAt": 1796212158544,
-    "hScore": null,
-    "aScore": null,
+    "hScore": 116,
+    "aScore": 101,
     "source": "manual",
     "lockOrigin": "auto",
     "reasoning": "PICK: OVER 215.5 \u2014 ADJUSTED LINE (67.0% estimated win prob at this line)\nADJUSTED LINE: moved 8 pts from the posted OVER 223.5 to OVER 215.5 for a safer cover. The price is an estimate (fair price + vig), not a bookmaker quote, so no edge or EV is claimed.\nWHY: at the posted line the model rated this side 59.8%; the 8-pt cushion is priced from the historical margin curve for this market (about 67% to cover).\nMODEL: Projected 107.0\u2013121.1 (total 228.1), from an exact normal distribution (not a simulation).",
@@ -204222,41 +204222,43 @@
     },
     "startMs": 1796263200000,
     "leadMin": 851,
-    "lockTiming": "pre"
+    "lockTiming": "pre",
+    "settledAt": 1796275337102
   },
   {
-    "id": "2026-12-02_PHX_SAC_NBA_PHX-4.5",
-    "date": "2026-12-02",
     "hA": "PHX",
-    "awA": "SAC",
-    "sport": "NBA",
-    "league": "NBA",
-    "betType": "SPREAD",
-    "betOn": "PHX -4.5",
-    "winProb": 0.682,
+    "id": "2026-12-02_PHX_SAC_NBA_PHX-4.5",
     "ml": "-266",
-    "decOdds": 1.376,
+    "awA": "SAC",
+    "date": "2026-12-02",
+    "betOn": "PHX -4.5",
+    "sport": "NBA",
     "wager": 0,
-    "outcome": "pending",
-    "lockedAt": 1796212158363,
-    "hScore": null,
-    "aScore": null,
+    "aScore": 101,
+    "hScore": 116,
+    "league": "NBA",
     "source": "manual",
-    "lockOrigin": "auto",
-    "reasoning": "PICK: PHX -4.5 \u2014 ADJUSTED LINE (68.2% estimated win prob at this line)\nADJUSTED LINE: moved 6 pts from the posted PHX -10.5 to PHX -4.5 for a safer cover. The price is an estimate (fair price + vig), not a bookmaker quote, so no edge or EV is claimed.\nWHY: at the posted line the model rated this side 61.8%; the 6-pt cushion is priced from the historical margin curve for this market (about 68% to cover).\nMODEL: Projected 107.0\u2013121.1 (total 228.1), from an exact normal distribution (not a simulation).",
-    "priceSource": "estimated",
     "altLine": {
-      "posted": -10.5,
       "line": -4.5,
       "shift": 6,
-      "postedLabel": "PHX -10.5",
-      "postedProb": 0.6177646604366491,
+      "posted": -10.5,
+      "postedMl": null,
       "postedDec": null,
-      "postedMl": null
+      "postedProb": 0.6177646604366491,
+      "postedLabel": "PHX -10.5"
     },
-    "startMs": 1796263200000,
+    "betType": "SPREAD",
+    "decOdds": 1.376,
     "leadMin": 851,
-    "lockTiming": "pre"
+    "outcome": "win",
+    "startMs": 1796263200000,
+    "winProb": 0.682,
+    "lockedAt": 1796212158363,
+    "reasoning": "PICK: PHX -4.5 \u2014 ADJUSTED LINE (68.2% estimated win prob at this line)\nADJUSTED LINE: moved 6 pts from the posted PHX -10.5 to PHX -4.5 for a safer cover. The price is an estimate (fair price + vig), not a bookmaker quote, so no edge or EV is claimed.\nWHY: at the posted line the model rated this side 61.8%; the 6-pt cushion is priced from the historical margin curve for this market (about 68% to cover).\nMODEL: Projected 107.0\u2013121.1 (total 228.1), from an exact normal distribution (not a simulation).",
+    "lockOrigin": "auto",
+    "lockTiming": "pre",
+    "priceSource": "estimated",
+    "settledAt": 1796275337103
   },
   {
     "hA": "Real Sociedad",
@@ -219882,6 +219884,104 @@
     "playerMin": 32
   },
   {
+    "id": "prop_2026-12-02_NBA_AJDybantsa_REB_4.5_O",
+    "team": "WSH",
+    "player": "AJ Dybantsa",
+    "line": 4.5,
+    "over": true,
+    "conf": 0.68,
+    "ml": "-246",
+    "lockedAt": 1796275348997,
+    "outcome": "pending",
+    "date": "2026-12-02",
+    "sport": "NBA",
+    "league": "NBA",
+    "betType": "PROP",
+    "betOn": "AJ Dybantsa OVER REB 4.5",
+    "winProb": 0.68,
+    "hA": "WSH",
+    "awA": "MIA",
+    "decOdds": 1.4065040650406504,
+    "wager": 0,
+    "altLine": {
+      "posted": 6.5,
+      "line": 4.5,
+      "shift": 2,
+      "postedLabel": "AJ Dybantsa OVER REB 6.5",
+      "postedProb": 0.6644647753739196,
+      "postedMl": "-198",
+      "postedDec": null,
+      "estimatedPrice": true
+    },
+    "priceSource": "estimated",
+    "pstats": {
+      "gp": 17,
+      "mpg": 34.4,
+      "s": {
+        "PTS": 16.7,
+        "REB": 7.1,
+        "AST": 3.1
+      },
+      "l5": {
+        "n": 5,
+        "cur": 5,
+        "PTS": 17.8,
+        "REB": 8.2,
+        "AST": 5.2
+      }
+    },
+    "reasoning": "PICK: AJ Dybantsa OVER REB 6.5 \u2014 OPTIMAL (66% model hit rate)\nMODEL: projection 7.58 REB (season average 7.1, last-5 form 8.2, opponent adjustment +0.5) vs the 6.5 line, spread \u03c3 2.54, from an exact normal distribution (not a simulation).\nWHY: AJ Dybantsa averages 7.1 rpg across 17 games this season. Opp MIA DRtg 115.7 vs a 114.4 league average computed from every currently-loaded team, a 1% boost folded into the projection. Game pace 99.3 (+1.6%), WSH offense 111.3 vs a 114.3 league average. No head-to-head history vs MIA this season or historically is factored in yet \u2014 likelihood is directional (modeled variance assumption), not a market-calibrated probability.\nPRICE: the line is the player's own season average rounded to a half point (about where a book would post it) and the price is derived from the model's probability -- no sportsbook prop line or price is captured, so no edge or EV is claimed."
+  },
+  {
+    "id": "prop_2026-12-02_NBA_AnthonyDavis_REB_7.5_O",
+    "team": "WSH",
+    "player": "Anthony Davis",
+    "line": 7.5,
+    "over": true,
+    "conf": 0.68,
+    "ml": "-246",
+    "lockedAt": 1796275349673,
+    "outcome": "pending",
+    "date": "2026-12-02",
+    "sport": "NBA",
+    "league": "NBA",
+    "betType": "PROP",
+    "betOn": "Anthony Davis OVER REB 7.5",
+    "winProb": 0.68,
+    "hA": "WSH",
+    "awA": "MIA",
+    "decOdds": 1.4065040650406504,
+    "wager": 0,
+    "altLine": {
+      "posted": 9.5,
+      "line": 7.5,
+      "shift": 2,
+      "postedLabel": "Anthony Davis OVER REB 9.5",
+      "postedProb": 0.6356761118292908,
+      "postedMl": "-174",
+      "postedDec": null,
+      "estimatedPrice": true
+    },
+    "priceSource": "estimated",
+    "pstats": {
+      "gp": 18,
+      "mpg": 34.2,
+      "s": {
+        "PTS": 25.3,
+        "REB": 10.1,
+        "AST": 2.3
+      },
+      "l5": {
+        "n": 5,
+        "cur": 5,
+        "PTS": 27.2,
+        "REB": 11,
+        "AST": 2.8
+      }
+    },
+    "reasoning": "PICK: Anthony Davis OVER REB 9.5 \u2014 OPTIMAL (64% model hit rate)\nMODEL: projection 10.61 REB (season average 10.1, last-5 form 11, opponent adjustment +0.5) vs the 9.5 line, spread \u03c3 3.2, from an exact normal distribution (not a simulation).\nWHY: Anthony Davis averages 10.1 rpg across 18 games this season. Opp MIA DRtg 115.7 vs a 114.4 league average computed from every currently-loaded team, a 1% boost folded into the projection. Game pace 99.3 (+1.6%), WSH offense 111.3 vs a 114.3 league average. No head-to-head history vs MIA this season or historically is factored in yet \u2014 likelihood is directional (modeled variance assumption), not a market-calibrated probability.\nPRICE: the line is the player's own season average rounded to a half point (about where a book would post it) and the price is derived from the model's probability -- no sportsbook prop line or price is captured, so no edge or EV is claimed."
+  },
+  {
     "id": "prop_2026-12-02_NBA_AustinReaves_PTS_18.5_O",
     "team": "LAL",
     "player": "Austin Reaves",
@@ -219932,6 +220032,55 @@
     "settledAt": 1796270524766,
     "playerResult": 19,
     "playerMin": 38
+  },
+  {
+    "id": "prop_2026-12-02_NBA_DeniAvdija_REB_4.5_O",
+    "team": "POR",
+    "player": "Deni Avdija",
+    "line": 4.5,
+    "over": true,
+    "conf": 0.68,
+    "ml": "-246",
+    "lockedAt": 1796275349307,
+    "outcome": "pending",
+    "date": "2026-12-02",
+    "sport": "NBA",
+    "league": "NBA",
+    "betType": "PROP",
+    "betOn": "Deni Avdija OVER REB 4.5",
+    "winProb": 0.68,
+    "hA": "POR",
+    "awA": "UTAH",
+    "decOdds": 1.4065040650406504,
+    "wager": 0,
+    "altLine": {
+      "posted": 6.5,
+      "line": 4.5,
+      "shift": 2,
+      "postedLabel": "Deni Avdija OVER REB 6.5",
+      "postedProb": 0.6365740378053906,
+      "postedMl": "-175",
+      "postedDec": null,
+      "estimatedPrice": true
+    },
+    "priceSource": "estimated",
+    "pstats": {
+      "gp": 19,
+      "mpg": 32.1,
+      "s": {
+        "PTS": 23.7,
+        "REB": 7.1,
+        "AST": 5.9
+      },
+      "l5": {
+        "n": 5,
+        "cur": 5,
+        "PTS": 23.4,
+        "REB": 8.8,
+        "AST": 5.6
+      }
+    },
+    "reasoning": "PICK: Deni Avdija OVER REB 6.5 \u2014 OPTIMAL (64% model hit rate)\nMODEL: projection 7.61 REB (season average 7.1, last-5 form 8.8, opponent adjustment +0.5) vs the 6.5 line, spread \u03c3 3.19, from an exact normal distribution (not a simulation).\nWHY: Deni Avdija averages 7.1 rpg across 19 games this season. Opp UTAH DRtg 115.5 vs a 114.4 league average computed from every currently-loaded team, a 1% boost folded into the projection. Game pace 98.8 (+0.2%), POR offense 116.9 vs a 114.3 league average. No head-to-head history vs UTAH this season or historically is factored in yet \u2014 likelihood is directional (modeled variance assumption), not a market-calibrated probability.\nPRICE: the line is the player's own season average rounded to a half point (about where a book would post it) and the price is derived from the model's probability -- no sportsbook prop line or price is captured, so no edge or EV is claimed."
   },
   {
     "id": "prop_2026-12-02_NBA_IsaiahHartenstein_REB_8.5_O",
@@ -220193,7 +220342,7 @@
     "conf": 0.68,
     "ml": "-213",
     "lockedAt": 1796212159736,
-    "outcome": "pending",
+    "outcome": "loss",
     "date": "2026-12-02",
     "sport": "NBA",
     "league": "NBA",
@@ -220220,7 +220369,10 @@
         "AST": 2.8
       }
     },
-    "reasoning": "PICK: Miles Bridges OVER REB 6.5 \u2014 PREMIUM (68% model hit rate)\nMODEL: projection 7.84 REB (season average 7.2, last-5 form 8, opponent adjustment +0.6) vs the 6.5 line, spread \u03c3 2.59, from an exact normal distribution (not a simulation).\nWHY: Miles Bridges averages 7.2 rpg across 19 games this season. Opp SAC DRtg 120.8 vs a 114.4 league average computed from every currently-loaded team, a 6% boost folded into the projection. Game pace 98.0 (+0.3%), PHX offense 115.2 vs a 114.4 league average. No head-to-head history vs SAC this season or historically is factored in yet \u2014 likelihood is directional (modeled variance assumption), not a market-calibrated probability.\nPRICE: the line is the player's own season average rounded to a half point (about where a book would post it) and the price is derived from the model's probability -- no sportsbook prop line or price is captured, so no edge or EV is claimed."
+    "reasoning": "PICK: Miles Bridges OVER REB 6.5 \u2014 PREMIUM (68% model hit rate)\nMODEL: projection 7.84 REB (season average 7.2, last-5 form 8, opponent adjustment +0.6) vs the 6.5 line, spread \u03c3 2.59, from an exact normal distribution (not a simulation).\nWHY: Miles Bridges averages 7.2 rpg across 19 games this season. Opp SAC DRtg 120.8 vs a 114.4 league average computed from every currently-loaded team, a 6% boost folded into the projection. Game pace 98.0 (+0.3%), PHX offense 115.2 vs a 114.4 league average. No head-to-head history vs SAC this season or historically is factored in yet \u2014 likelihood is directional (modeled variance assumption), not a market-calibrated probability.\nPRICE: the line is the player's own season average rounded to a half point (about where a book would post it) and the price is derived from the model's probability -- no sportsbook prop line or price is captured, so no edge or EV is claimed.",
+    "settledAt": 1796275338528,
+    "playerResult": 4,
+    "playerMin": 28
   },
   {
     "hA": "NY",
