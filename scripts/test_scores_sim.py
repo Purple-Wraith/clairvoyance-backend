@@ -2,10 +2,11 @@
 """SIM + LINES on the SCORES tab's UPCOMING cards (owner requests 2026-12-01: "show the sims info for games that haven't started yet ..."; then "make it uniform so total and spread lines [are] on same spot,
 and also indicate best adjusted lines ... regardless of if they are included on the locked locks for game").
 
-Every upcoming card carries the same rows in the same order -- PROJ, SPREAD, TOTAL, ADJ SPR, ADJ TOT (soccer adds DRAW) -- so a line is always in the same place; "—" where a league has none.  The numbers come from the
-seeded simulation the SIMULATIONS tab runs (_simRun) and from the adjusted lines the league cards register (window._altReg, the same registry TOP ADJUSTED LINES reads), whether or not anything was locked.
-Same fixtures as test_scores_tab.py (ESPN stubbed, Date.now() pinned to 2026-10-14 12:00 MDT).  _simRun / _simEnsureData / computeTopPicksToday are stubbed so the numbers are known; the real simulator and card
-builders were checked against the live schedules by hand (every NBA / NHL / CFB / soccer / European-hockey game on a real slate got a simulation, and adjusted lines appeared wherever a posted line existed).
+Every upcoming card carries the same rows in the same order -- PROJ, SPREAD, TOTAL, ADJ SPR, ADJ TOT (soccer adds DRAW) -- so a line is always in the same place; "—" where a league has none.  The numbers are the
+league card's own (_simEngine calls each ensemble exactly as the game card does; test_sim_card_parity.py checks every upcoming game against the real card builders) and the adjusted lines the league cards
+register (window._altReg, the same registry TOP ADJUSTED LINES reads), whether or not anything was locked.
+Same fixtures as test_scores_tab.py (ESPN stubbed, Date.now() pinned to 2026-10-14 12:00 MDT).  _simEngine / _simPosted / _simEnsureData / computeTopPicksToday are stubbed here so the numbers are known; this file
+tests the rows, the layout and the wiring, the parity test the numbers.
 
     python3 scripts/test_scores_sim.py
 """
@@ -15,20 +16,16 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_scores_tab as T  # noqa: E402
 
-# six runs: the favourite (BOS, home) wins by 10 in 6 of 10 and by 2 in 4 -> covers a 5.5-point spread in 60% (the cover share leaves pushes out)
-HS = [110] * 6 + [104] * 4
-AS = [100] * 6 + [102] * 4
 STUB = """(()=>{
-  const HS=%s,AS=%s;
   window.__calls=[];window.__adjCalls=[];
   window._simEnsureData=async()=>null;
-  window._simRun=function(k,h,a,N,flags){
-    window.__calls.push([k,h,a,N,flags]);
-    if(a==='MTL'||h==='MTL')return{hasModel:false};                       // a matchup the engine has no team model for
-    var soc=k==='pl',pts=k==='nba'||k==='cfb';
-    var posted=k==='nba'?{game:{home:h,away:a,spread:-5.5,spreadFav:h},line:214.5}:null;
-    return{hasModel:true,N:10,hS:HS,aS:AS,hP:soc?.52:.6,aP:soc?.25:.4,dP:soc?.23:0,hMean:pts?110.2:2.6,aMean:pts?104.7:1.9,totMean:pts?214.9:4.5,
-      line:pts?214.5:5.5,lineSrc:k==='nhl'&&h==='SEA'?'model':'posted',overNP:k==='nba'?.55:.4,overP:.5,posted:posted,cfg:{soccer:soc,unit:pts?'pts':'goals'}};
+  window._simPosted=function(){return null;};
+  window._simEngine=function(k,h,a,flags,posted,whenMs){                   // what the league card states: win %, projection, the posted total and spread with their chances
+    window.__calls.push([k,h,a,flags,whenMs]);
+    if(a==='MTL'||h==='MTL')return{ok:false,card:null};                   // a matchup the engine has no team model for
+    var soc=k==='pl',pts=k==='nba'||k==='cfb',posted=k==='nba'||(k==='nhl'&&h!=='SEA');
+    return{ok:true,card:{hP:soc?.52:.6,aP:soc?.25:.4,dP:soc?.23:0,hM:pts?110.2:2.6,aM:pts?104.7:1.9,tM:pts?214.9:4.5,
+      line:k==='nba'?214.5:posted?5.5:null,overP:k==='nba'?.55:posted?.4:null,sp:k==='nba'?{fav:'h',pts:5.5,p:.6}:null,soccer:soc,goals:!pts}};
   };
   window.computeTopPicksToday=async function(day){                          // what the league card builders do: register each game's adjusted lines
     window.__adjCalls.push(day===undefined?null:day);
@@ -39,7 +36,7 @@ STUB = """(()=>{
     window._altReg['SOC_PL|2026-10-15|Liverpool|Man City|OU']={sport:'SOC_PL',hA:'Liverpool',awA:'Man City',date:'2026-10-15',alt:{mkt:'OU',label:'OVER 1.5',prob:.74}};
     return[];
   };
-})()""" % (json.dumps(HS), json.dumps(AS))
+})()"""
 
 ROWS = ["PROJ", "SPREAD", "TOTAL", "ADJ SPR", "ADJ TOT"]
 
@@ -92,7 +89,7 @@ class SimCards(unittest.TestCase):
         pg = self.tab()
         r = self.rows(self.card(pg, "LAL"))
         self.assertEqual(r["PROJ"], "105–110 · 215")
-        self.assertEqual(r["SPREAD"], "BOS -5.5 · 60%")                         # the favourite and the simulated chance it covers 5.5
+        self.assertEqual(r["SPREAD"], "BOS -5.5 · 60%")                         # the favourite and the chance it covers 5.5, as the card states it
         self.assertEqual(r["TOTAL"], "214.5 · O 55%")                           # posted O/U + the lean and its chance
         pg.close()
 
@@ -125,12 +122,12 @@ class SimCards(unittest.TestCase):
         self.assertEqual([c for c in pg.evaluate("__calls") if c[1] == "BOS" and c[2] == "NYR"], [])      # the live game was never simulated
         pg.close()
 
-    def test_the_simulator_gets_the_cards_teams_and_the_default_switches_once_each(self):
+    def test_the_engine_gets_the_cards_teams_start_time_and_the_cards_own_switches_once_each(self):
         pg = self.tab()
         calls = pg.evaluate("__calls")
         self.assertEqual(sorted((c[0], c[1], c[2]) for c in calls), [("nba", "BOS", "LAL"), ("nhl", "MTL", "TOR")])
-        self.assertTrue(all(c[3] == 4000 for c in calls))
-        self.assertEqual(calls[0][4], {"injury": True, "home": True, "neutral": False, "playoff": False, "form": True, "weather": False})
+        self.assertTrue(all(isinstance(c[4], (int, float)) and c[4] > 0 for c in calls))                  # the card's own start time picks the right fixture of a rematch
+        self.assertEqual(calls[0][3], {"injury": True, "home": True, "neutral": False, "playoff": False, "form": True, "weather": True})   # weather on like the card (the forecast is used when it is loaded)
         pg.evaluate("_scPaint(true);_scPaint(true)")                                              # repaints reuse the cached results
         pg.wait_for_timeout(400)
         self.assertEqual(len(pg.evaluate("__calls")), len(calls))
