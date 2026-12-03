@@ -13,6 +13,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import log_closing_lines as L  # noqa: E402
 import closing_lines_join as J  # noqa: E402
+import backfill_closing_lines as B  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 NOW = L.parse_ms("2026-12-02T00:00Z")
@@ -452,6 +453,59 @@ class RealFilesAndWiring(unittest.TestCase):
                 recs.append(json.loads(line))
         self.assertEqual(recs, sorted(recs, key=lambda r: (r["startMs"], str(r["id"]), str(r.get("league")))))
         self.assertEqual(len({(r["sport"], r["league"], r["id"]) for r in recs}), len(recs))
+
+
+class Backfill(Base):
+    """scripts/backfill_closing_lines.py: finished hockey games with a line and no record get one, marked backfilled, never touching a live record."""
+
+    def games(self):
+        return list(L.iter_games(self.docs))
+
+    def test_finished_hockey_games_with_a_line_are_added_with_their_result(self):
+        self.put_games(nhl_games=[nhl("n1", -3000, state="post", homeScore=4, awayScore=2), nhl("n2", 600)],
+                       euro_games=[dict(euro("e1", -2000, state="post"), homeScore=3, awayScore=1)])
+        recs = {}
+        self.assertEqual(B.backfill(recs, self.games(), NOW), 2)
+        n1 = recs[("nhl", "nhl", "n1")]
+        self.assertTrue(n1["backfilled"]); self.assertEqual(n1["final"], {"home": 4, "away": 2})
+        self.assertNotIn("oddsAt", n1); self.assertNotIn("late", n1)                    # never invent a timestamp
+        self.assertEqual(n1["ml"], {"home": -135, "away": 114, "fmt": "american"})
+        self.assertIn(("euhockey", "liiga", "e1"), recs)
+        self.assertNotIn(("nhl", "nhl", "n2"), recs)                                      # an upcoming game is the live logger's job
+
+    def test_other_sports_unscored_and_lineless_games_are_skipped(self):
+        self.put_games(nba_games=[nba("b1", -3000, state="post", homeScore=100, awayScore=90)],
+                       nhl_games=[nhl("n3", -3000, state="post", homeScore=None, awayScore=None),
+                                  nhl("n4", -3000, state="post", homeScore=1, awayScore=0, hml=None, aml=None, spread=None, overUnder=None, ouOver=None, ouUnder=None, odds=None)])
+        recs = {}
+        self.assertEqual(B.backfill(recs, self.games(), NOW), 0)
+
+    def test_an_existing_record_is_never_touched_and_a_rerun_adds_nothing(self):
+        self.put_games(nhl_games=[nhl("n5", -3000, state="post", homeScore=2, awayScore=1)])
+        live = {"sport": "nhl", "league": "nhl", "id": "n5", "date": at(-3000), "startMs": NOW - 3000 * MIN, "home": "UTA", "away": "WPG", "source": "nhl_schedule.json",
+                "oddsAt": "2026-11-29T22:00:00Z", "ml": {"home": -150, "away": 125, "fmt": "american"}}
+        recs = {("nhl", "nhl", "n5"): dict(live)}
+        self.assertEqual(B.backfill(recs, self.games(), NOW), 0)
+        self.assertEqual(recs[("nhl", "nhl", "n5")], live)
+        fresh = {}
+        self.assertEqual(B.backfill(fresh, self.games(), NOW), 1)
+        self.assertEqual(B.backfill(fresh, self.games(), NOW), 0)                          # idempotent
+
+    def test_cli_writes_the_logger_format_and_dry_run_writes_nothing(self):
+        self.put_games(nhl_games=[nhl("n6", -3000, state="post", homeScore=3, awayScore=2), nhl("n7", -4000, state="post", homeScore=0, awayScore=1)])
+        self.assertEqual(B.main(["--docs-dir", self.docs, "--out", self.out, "--dry-run"]), 0)
+        self.assertFalse(os.path.exists(self.out))
+        with redirect_stdout(io.StringIO()) as buf:
+            B.main(["--docs-dir", self.docs, "--out", self.out])
+        self.assertIn("2 record(s) added", buf.getvalue())
+        recs = self.records()
+        self.assertEqual(len(recs), 2)
+        self.assertEqual(open(self.out).read(), L.serialize(recs))                         # same bytes the logger would write (sorted, compact)
+        again = io.StringIO()
+        with redirect_stdout(again):
+            B.main(["--docs-dir", self.docs, "--out", self.out])
+        self.assertIn("0 record(s) added", again.getvalue())
+        self.assertEqual(open(self.out).read(), L.serialize(recs))
 
 
 if __name__ == "__main__":
