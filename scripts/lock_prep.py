@@ -203,6 +203,46 @@ def freshness_report(jobs: list[str]) -> None:
             + ("  <-- STALE (> 18h cap)" if newest and (now - newest).total_seconds() > 18 * 3600 else ""))
 
 
+# job -> schedule file whose games decide whether that scraper is worth running right now (the odds scrapers only)
+NEAR_FILES = {"shl": "shl_schedule.json", "liiga": "liiga_schedule.json", "nla": "nla_schedule.json", "extraliga": "extraliga_schedule.json",
+              "nhl": "nhl_schedule.json", "nba": "nba_schedule.json"}
+
+
+def jobs_near(jobs: list[str], ahead_h: float, behind_h: float = 3.0, now: float | None = None, docs: Path | None = None) -> tuple[list[str], list[str]]:
+    """-> (kept, skipped).  Owner 2026-12-03 (the FLA @ NYI +1.5 miss, 2026-12-01): every pre-kickoff watchdog run first refreshed all four European leagues' odds, and those scrapers were killed at
+    240 s each time, so the watchdog started ~5 minutes after its dispatch -- on the last pass that left under the 10-minute start guard.  A scraper whose league has no unfinished game starting within
+    [now - behind_h, now + ahead_h] cannot change anything the watchdog is about to decide, so it is skipped; a job with no schedule file entry here (data-nhl ...) is always kept, and an unreadable
+    schedule file keeps its job (fail-open: never skip a scraper because of a read error)."""
+    now = datetime.now(timezone.utc).timestamp() if now is None else now
+    lo, hi = now - behind_h * 3600, now + ahead_h * 3600
+    docs = docs or (ROOT / "docs")
+    kept: list[str] = []
+    skipped: list[str] = []
+    for j in jobs:
+        fn = NEAR_FILES.get(j)
+        if not fn:
+            kept.append(j)
+            continue
+        try:
+            games = json.loads((docs / fn).read_text()).get("games", [])
+        except Exception:
+            kept.append(j)
+            continue
+        near = False
+        for g in games:
+            if g.get("state") == "post":
+                continue
+            try:
+                t = datetime.fromisoformat(str(g.get("date")).replace("Z", "+00:00")).timestamp()
+            except Exception:
+                continue
+            if lo <= t <= hi:
+                near = True
+                break
+        (kept if near else skipped).append(j)
+    return kept, skipped
+
+
 def kickoff_in_window(ahead_h: float, behind_h: float) -> tuple[bool, str]:
     """-> (any game starts within [now - behind_h, now + ahead_h], description). Reads the committed schedule JSON only (no network,
     no browser) so a watchdog slot can decide in bash-cost whether a full pass is worth running. Unreadable files are skipped."""
@@ -258,6 +298,8 @@ def main() -> int:
     ap.add_argument("--jobs", default="", help="comma list of jobs/groups: " + ", ".join(list(JOBS) + list(GROUPS)))
     ap.add_argument("--per-job-timeout", type=int, default=420, help="seconds before one scraper is killed")
     ap.add_argument("--total-timeout", type=int, default=540, help="seconds for the whole scrape batch")
+    ap.add_argument("--only-near", type=float, default=None, metavar="AHEAD_H",
+                    help="Skip the odds scrapers (shl/liiga/nla/extraliga/nhl/nba) whose league has no unfinished game starting within [now - 3h, now + AHEAD_H h]; other jobs always run.")
     ap.add_argument("--no-push", action="store_true", help="refresh the local files only (skip the commit/push)")
     ap.add_argument("--no-sync", action="store_true", help="skip the git pull")
     ap.add_argument("--dry-run", action="store_true")
@@ -267,6 +309,10 @@ def main() -> int:
         log(("kickoff in window: " if found else "") + why)
         return 0 if found else 1
     jobs = expand(a.jobs)
+    if a.only_near is not None:
+        jobs, skipped = jobs_near(jobs, a.only_near)
+        if skipped:
+            log(f"skipped (no game in the next {a.only_near:g}h): {skipped}")
     log(f"jobs: {jobs}")
     if a.dry_run or not jobs:
         for j in jobs:

@@ -1,6 +1,6 @@
 // node scheduler/test_scheduler.mjs -- offline: slot matching, weekday filters, dedupe, dispatch, failure reporting (GitHub API faked)
 import assert from "node:assert/strict";
-import worker, { dueWorkflows, dueEntries, runTick, SCHEDULE, TICK_MIN, handleTrigger, handleProfit, safeEqual, TRIGGERS, ALLOWED_ORIGINS, sweepsDue, KICKOFFS_URL, SWEEP_LEAD_MIN, GAME_MINUTES, SETTLE_MIN_SPACING_MIN, SETTLE_CFB_SPACING_MIN, DEFAULT_GAME_MIN, SETTLE_OFFSETS_MIN, SETTLE_ENTRY, expectedEndMs, settleSweepsDue, upcomingSettleSweeps, mountain } from "./worker.js";
+import worker, { dueWorkflows, dueEntries, runTick, SCHEDULE, TICK_MIN, handleTrigger, handleProfit, safeEqual, TRIGGERS, ALLOWED_ORIGINS, sweepsDue, sweepsDueAll, SWEEP_LEADS_MIN, KICKOFFS_URL, SWEEP_LEAD_MIN, GAME_MINUTES, SETTLE_MIN_SPACING_MIN, SETTLE_CFB_SPACING_MIN, DEFAULT_GAME_MIN, SETTLE_OFFSETS_MIN, SETTLE_ENTRY, expectedEndMs, settleSweepsDue, upcomingSettleSweeps, mountain } from "./worker.js";
 import { readFileSync, readdirSync } from "node:fs";
 
 const at = (iso) => Date.parse(iso);
@@ -141,7 +141,22 @@ let res = await runTick({ GH_TOKEN: "t" }, at("2026-10-10T10:50:30Z"), kg.fetchI
 assert.deepEqual(res.map((e) => [e.wf, e.result]), [["lock-watchdog.yml", "dispatched"]]);
 assert.deepEqual(JSON.parse(kg.calls.find((c) => c.method === "POST").body), { ref: "main", inputs: { gated: "true" } });
 kg = kickoffGitHub(starts);
-assert.deepEqual(await runTick({ GH_TOKEN: "t" }, at("2026-10-10T11:20:00Z"), kg.fetchImpl), []);        // no start 40 min away -> nothing
+assert.deepEqual(await runTick({ GH_TOKEN: "t" }, at("2026-10-10T11:20:00Z"), kg.fetchImpl), []);        // no start 40 or 20 min away -> nothing
+// ── the second sweep, 20 minutes before each start (2026-12-03, the FLA @ NYI +1.5 miss) ──
+assert.deepEqual(SWEEP_LEADS_MIN, [40, 20]);
+assert.equal(sweepsDueAll(at("2026-10-10T10:50:30Z"), starts).length, 1);                                   // the 40-minute sweep still fires: PL 11:30Z -> 10:50 tick
+assert.equal(sweepsDueAll(at("2026-10-10T11:10:30Z"), starts).length, 1);                                   // ... and the 20-minute one: 11:30Z - 20 min = the 11:10 tick (runs 20-30 min before)
+assert.equal(sweepsDueAll(at("2026-10-10T11:00:00Z"), starts).length, 0);                                  // nothing in between
+assert.equal(sweepsDueAll(at("2026-10-10T11:20:00Z"), starts).length, 0);                                  // and nothing inside the 10-minute start guard
+// two starts whose different leads share a tick are both listed (one dispatch); a start repeated in the file counts once
+assert.equal(sweepsDueAll(at("2026-10-10T10:50:30Z"), [{ t: "2026-10-10T11:30Z" }, { t: "2026-10-10T11:10Z" }]).length, 2);
+assert.equal(sweepsDueAll(at("2026-10-10T10:50:30Z"), ["2026-10-10T11:30Z", "2026-10-10T11:30Z"]).length, 1);                // the same start listed twice is one sweep entry
+kg = kickoffGitHub(starts);
+res = await runTick({ GH_TOKEN: "t" }, at("2026-10-10T11:10:30Z"), kg.fetchImpl);
+assert.deepEqual(res.map((e) => [e.wf, e.result]), [["lock-watchdog.yml", "dispatched"]]);                 // the 20-minute sweep dispatches the watchdog, once
+assert.equal(kg.calls.filter((c) => c.method === "POST").length, 1);
+// a NHL puck drop at 00:00Z: sweeps at 23:20 (40) and 23:40 (20), none at 23:50 from the kickoff file
+for (const [t, n] of [["2026-12-01T23:20:30Z", 1], ["2026-12-01T23:40:30Z", 1], ["2026-12-01T23:30:30Z", 0], ["2026-12-01T23:50:30Z", 0]]) assert.equal(sweepsDueAll(at(t), [{ t: "2026-12-02T00:00Z", sports: ["NHL"] }]).length, n, t);
 // a fixed sweep tick that ALSO has a kickoff sweep dispatches the watchdog once, not twice
 kg = kickoffGitHub([{ t: "2026-10-08T23:00Z", sports: ["NHL"] }]);
 res = await runTick({ GH_TOKEN: "t" }, at("2026-10-08T22:20:30Z"), kg.fetchImpl);
