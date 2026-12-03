@@ -64,12 +64,23 @@ export function dueWorkflows(when) {
 // (the app + this file are served by GitHub Pages at purple-wraith.github.io/clairvoyance-backend; clairvoyanceengine.info does not point at this site)
 export const KICKOFFS_URL = "https://purple-wraith.github.io/clairvoyance-backend/kickoffs.json";
 export const SWEEP_LEAD_MIN = 40;          // the 10-minute tick that contains (start - 40 min) fires, so a sweep runs 40-50 min before the start; the lock guard still refuses anything inside 10 min
+// 2026-12-03 (owner: the FLA @ NYI +1.5 miss): a SECOND sweep 20 minutes before each start.  A leg that qualifies only on the last odds readings used to get one real chance (the 40-minute sweep) and then a
+// final pass that began inside the 10-minute start guard; the 20-minute sweep (tick containing start - 20 min, so it runs 20-30 min before the start, evaluated ~2-3 min after dispatch) is a second chance that still
+// fits before the guard.  A duplicate run is harmless (lock dedupe; the watchdog workflow's concurrency group runs them one after the other).
+export const SWEEP_LEADS_MIN = [40, 20];
 export const SWEEP_ENTRY = { wf: "lock-watchdog.yml", inputs: { gated: "true" } };
 
 /** Starts ({t: ISO, sports}) whose sweep falls in the tick that contains `when`. */
 export function sweepsDue(when, starts, leadMin = SWEEP_LEAD_MIN) {
   const tickMs = TICK_MIN * 60000, slot = Math.floor(new Date(when).getTime() / tickMs);
   return (starts || []).filter((x) => { const t = Date.parse(x && (x.t || x)); return Number.isFinite(t) && Math.floor((t - leadMin * 60000) / tickMs) === slot; });
+}
+
+/** Starts due for ANY sweep lead (SWEEP_LEADS_MIN), each start once. */
+export function sweepsDueAll(when, starts, leads = SWEEP_LEADS_MIN) {
+  const seen = new Set(), out = [];
+  for (const lead of leads) for (const x of sweepsDue(when, starts, lead)) { const k = String(x && (x.t || x)); if (!seen.has(k)) { seen.add(k); out.push(x); } }
+  return out;
 }
 
 /** kickoffs.json -> {starts, games}. `starts` feeds the pre-kickoff lock sweeps, `games` ([{t, sport}], any state, last 8 h + next 72 h) the end-of-game settle sweeps. An older file without `games` just has none. */
@@ -204,7 +215,7 @@ export async function runTick(env, when, fetchImpl = fetch) {
   if (env.GH_TOKEN) {
     const kick = await loadKickoffs(fetchImpl);
     games = kick.games;
-    const due = sweepsDue(when, kick.starts);
+    const due = sweepsDueAll(when, kick.starts);
     const have = entries.some((e) => e.wf === SWEEP_ENTRY.wf && JSON.stringify(e.inputs || {}) === JSON.stringify(SWEEP_ENTRY.inputs));
     if (due.length && !have) entries.push({ ...SWEEP_ENTRY, kickoff: due.map((x) => x.t).join(",") });
   }
@@ -319,7 +330,7 @@ export default {
     const { starts, games } = await loadKickoffs(fetch);
     const kickoffSweeps = [];
     for (let i = 0; i < 6 * 24 * 2 && kickoffSweeps.length < 10; i++) {          // next 48 h of kickoff-aware sweeps
-      const t = now + i * TICK_MIN * 60000, due = sweepsDue(t, starts);
+      const t = now + i * TICK_MIN * 60000, due = sweepsDueAll(t, starts);
       if (due.length) kickoffSweeps.push({ at: new Date(t).toISOString(), atMT: mountain(t), forStarts: due.map((x) => x.t), sports: [...new Set(due.flatMap((x) => x.sports || []))] });
     }
     const settleSweeps = upcomingSettleSweeps(now, games).map((x) => ({ ...x, atMT: mountain(x.at), forGames: x.forGames.map((g) => ({ ...g, endsAtMT: mountain(g.endsAt) })) }));
