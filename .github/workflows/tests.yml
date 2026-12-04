@@ -3,6 +3,9 @@ name: Tests
 # Runs validate.py + every scripts/test_*.py (scripts/run_tests.py) on each push or PR that touches code the engine runs, so a regression
 # is caught when it is pushed instead of when a scheduled workflow breaks hours later. GitHub emails the repo owner when a run fails.
 # The relay bot's manual_locks.json / relay_ping.json commits (every few minutes) are excluded: each one used to cancel the in-flight run, so no run ever finished.
+# 2026-12-04: the files run in 4 parallel jobs (scripts/run_tests.py --shard i/4, balanced by scripts/test_weights.json): ~26 min -> ~8 min.  Each job is its own machine, so tests that touch repo files or
+# fixed ports cannot collide.  On pull_request only, a PR that edits plain scripts/*.py files runs just the tests that reach them (--changed); app.html, data, workflows, relay/scheduler, validate.py or
+# anything unrecognised runs the full suite, and main pushes / manual dispatches always run everything.
 # Read-only: no secrets, no Supabase writes (the browser tests run the app with ?nosb=1 against a local server).
 
 on:
@@ -22,13 +25,19 @@ concurrency:
 
 jobs:
   tests:
+    name: tests (${{ matrix.shard }}/4)
     runs-on: ubuntu-24.04
-    # 2026-11-02: the suite is ~129 files run one after another (~21.5 min of test time on the runner, plus setup).  At 25 min the job was cut off by GitHub and shown as 'cancelled' (no result at all):
-    # runs of 26-27 min on 11-02 never finished.  45 leaves room to grow; running the files in parallel would be faster but some tests share repo files, so it is not done blindly.
-    timeout-minutes: 45
+    strategy:
+      fail-fast: false          # every shard reports, so one failure never hides another
+      matrix:
+        shard: [1, 2, 3, 4]
+    # Was one job of ~129 files in a row (21.5 min of test time; cut off at 25).  A shard is ~6.5 min of tests plus ~1 min setup; 20 leaves room for a slow runner and for the suite to grow.
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # --changed diffs against the PR's base branch
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -46,4 +55,24 @@ jobs:
           for i in 1 2 3; do playwright install --with-deps chromium && break; echo "Playwright install attempt $i failed -- retrying in 20s..."; sleep 20; done
 
       - name: Run tests
-        run: python3 scripts/run_tests.py
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            git fetch --no-tags origin "$BASE"
+            python3 scripts/run_tests.py --changed "origin/$BASE" --shard ${{ matrix.shard }}/4
+          else
+            python3 scripts/run_tests.py --shard ${{ matrix.shard }}/4
+          fi
+
+  # One result for the whole suite (what to look at, or to require, instead of four shard names).
+  tests-result:
+    name: tests
+    needs: tests
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          echo "shards: ${{ needs.tests.result }}"
+          [ "${{ needs.tests.result }}" = "success" ]
