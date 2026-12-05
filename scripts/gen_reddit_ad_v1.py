@@ -19,8 +19,7 @@ CorrectPinnedCard2.0.png) -- so the two variants can never drift out of
 sync with each other the way two separate scripts did.
 
 Output:
-  ~/Desktop/ClairvoyanceRedditAd.png                                (covers_card bg)
-  /Volumes/Tron Disc/Clairvoyance/Advertising/ClairvoyanceRedditAd.png (void bg)
+  ~/Desktop/Clairvoyance Ads/ClairvoyanceRedditAd_carbon.png  (carbon bg; mirrored to Proton Drive 'Tron Disk Transfer/Clairvoyance Ads')
 """
 import argparse
 import json
@@ -157,7 +156,6 @@ def build_card(background_fn):
     return base
 
 
-TRON_ADS = Path('/Volumes/Tron Disc/Clairvoyance/Advertising')
 CARDS = [(make_background_carbon, Path.home() / 'Desktop' / 'ClairvoyanceRedditAd_carbon.png')]       # carbon only since 2026-11-17
 
 if __name__ == '__main__':
@@ -169,7 +167,7 @@ if __name__ == '__main__':
             name = 'ClairvoyanceRedditAd_carbon.png'
             out = Path(args.out_dir).expanduser() / name
         elif not out.parent.exists():
-            print(f'SKIP {out} (folder not available -- Tron Disc not mounted?)')
+            print(f'SKIP {out} (folder not available)')
             continue
         card = build_card(background_fn)
         card.convert('RGB').save(out, quality=97)

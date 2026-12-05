@@ -1,7 +1,7 @@
 """
 gen_reddit_ad_videos.py -- the Reddit ad + league scorecard as glitch-reveal videos (1080x1080 MP4, 9 s), numbers read live from
 ad_perf.py (the same files the PNG cards and the landing page use) and league rows from ad_coverage.py, so a video can never
-quote a different record from its card.  Replaces the two hand-edited HTML templates that used to live on the Tron Disc
+quote a different record from its card.  Replaces the two hand-edited HTML templates that used to live on the old Tron Disc
 (they still said "71.7% WIN RATE", Bundesliga and MLS).
 
 Both videos render on the carbon weave background only (the app's twill; owner 2026-11-17), matching the PNGs.

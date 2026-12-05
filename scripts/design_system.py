@@ -52,17 +52,17 @@ scripts/test_ad_coverage.py pins to the real engine.  The older Tron-Disc-only g
 (they still listed Bundesliga/MLS) -- use these:
   gen_pinned_card.py          → scripts/assets/covers_card.png (the 5-day "What We Cover" rotation card, void bg)
                                  + --out-dir: CorrectPinnedCard2.0.png (void bg) + CorrectPinnedCard6.0.png (covers bg)
-  gen_reddit_ad_v1.py         → ~/Desktop/ClairvoyanceRedditAd.png (covers bg) + Tron Disc Advertising/ClairvoyanceRedditAd.png (void bg)
+  gen_reddit_ad_v1.py         → ~/Desktop/ClairvoyanceRedditAd.png (covers bg) (carbon bg since 2026-11-17)
   gen_subscription_card.py    → --out-dir: Clairvoyance_Subscription_Card_Black.png (void bg) + _Grey.png (covers bg)
   refresh_pinned_card_images.py → repaints the coverage block of docs/pinned_card_{carbon,purplecarbon,whitecarbon,plaid}.png
-Tron Disc (/Volumes/Tron Disc/Clairvoyance/Python Scripts/) still holds:
+The Tron Disc died 2026-12-04; Proton Drive ('Tron Disk Transfer/Clairvoyance/Python Scripts/') now holds the old scripts:
   gen_grading_card.py         → ~/Desktop/Clairvoyance-Grading-Card.png
   (gen_launch_card_v2.py retired 2026-09-09 -- pre-launch teaser card, obsolete once the
    product was actually live; do not resurrect without explicit request)
 
-LOGO SCRIPTS (Tron Disc)
+LOGO SCRIPTS (Proton Drive)
   rebg_logos.py               → applies background to all 7 logo PNGs, which live at
-                                 Tron Disc "Clairvoyance Logos/Style 3/" (NOT Desktop)
+                                 Proton Drive "Tron Disk Transfer/Clairvoyance/Clairvoyance Logos/Style 3/" (NOT Desktop)
     bannerlogo1.png   1500×500
     bannerlogo2.png   1500×500
     TextLogo.png       500×500
