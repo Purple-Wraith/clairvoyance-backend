@@ -2896,10 +2896,39 @@ async function api(method, path, body) {
 }
 
 // ═══ LOCAL STORAGE (fallback when no backend) ════════════════
+// COMPRESSED LEDGER (2026-12-04): by Dec 4 the ledger no longer fit an iPhone/iPad even fully slimmed (2.93M chars; 2.61M at the last slimming level; the limit is ~2.6M), so setItem threw on every save and those devices froze
+// (Home TODAY/YESTERDAY/THIS MONTH 0-0). When the plain write fails, 'preds' is now stored LZ-compressed (lz-string 1.4.4, MIT, inlined unchanged: 0.10x the size, so ~0.4M chars). Stored form: "\u0001Z" + chunks joined
+// by "\u0001", each chunk = 200 consecutive picks compressed on its own, so a save only recompresses the chunks that changed (_zMemo) instead of the whole ledger. Every reader goes through S.g('preds') / _predsDecode,
+// which also reads the old plain-JSON form. Desktop and automation (CI never hits the quota) keep the plain form.
+const _LZ=function(){function o(o,r){if(!t[o]){t[o]={};for(var n=0;n<o.length;n++)t[o][o.charAt(n)]=n}return t[o][r]}var r=String.fromCharCode,n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",e="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",t={},i={compressToBase64:function(o){if(null==o)return"";var r=i._compress(o,6,function(o){return n.charAt(o)});switch(r.length%4){default:case 0:return r;case 1:return r+"===";case 2:return r+"==";case 3:return r+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(e){return o(n,r.charAt(e))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(o){return null==o?"":""==o?null:i._decompress(o.length,16384,function(r){return o.charCodeAt(r)-32})},compressToUint8Array:function(o){for(var r=i.compress(o),n=new Uint8Array(2*r.length),e=0,t=r.length;t>e;e++){var s=r.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null===o||void 0===o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;t>e;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(o){return null==o?"":i._compress(o,6,function(o){return e.charAt(o)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(n){return o(e,r.charAt(n))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(o,r,n){if(null==o)return"";var e,t,i,s={},p={},u="",c="",a="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<o.length;i+=1)if(u=o.charAt(i),Object.prototype.hasOwnProperty.call(s,u)||(s[u]=f++,p[u]=!0),c=a+u,Object.prototype.hasOwnProperty.call(s,c))a=c;else{if(Object.prototype.hasOwnProperty.call(p,a)){if(a.charCodeAt(0)<256){for(e=0;h>e;e++)m<<=1,v==r-1?(v=0,d.push(n(m)),m=0):v++;for(t=a.charCodeAt(0),e=0;8>e;e++)m=m<<1|1&t,v==r-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;h>e;e++)m=m<<1|t,v==r-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=a.charCodeAt(0),e=0;16>e;e++)m=m<<1|1&t,v==r-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}l--,0==l&&(l=Math.pow(2,h),h++),delete p[a]}else for(t=s[a],e=0;h>e;e++)m=m<<1|1&t,v==r-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;l--,0==l&&(l=Math.pow(2,h),h++),s[c]=f++,a=String(u)}if(""!==a){if(Object.prototype.hasOwnProperty.call(p,a)){if(a.charCodeAt(0)<256){for(e=0;h>e;e++)m<<=1,v==r-1?(v=0,d.push(n(m)),m=0):v++;for(t=a.charCodeAt(0),e=0;8>e;e++)m=m<<1|1&t,v==r-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;h>e;e++)m=m<<1|t,v==r-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=a.charCodeAt(0),e=0;16>e;e++)m=m<<1|1&t,v==r-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}l--,0==l&&(l=Math.pow(2,h),h++),delete p[a]}else for(t=s[a],e=0;h>e;e++)m=m<<1|1&t,v==r-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;l--,0==l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;h>e;e++)m=m<<1|1&t,v==r-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==r-1){d.push(n(m));break}v++}return d.join("")},decompress:function(o){return null==o?"":""==o?null:i._decompress(o.length,32768,function(r){return o.charCodeAt(r)})},_decompress:function(o,n,e){var t,i,s,p,u,c,a,l,f=[],h=4,d=4,m=3,v="",w=[],A={val:e(0),position:n,index:1};for(i=0;3>i;i+=1)f[i]=i;for(p=0,c=Math.pow(2,2),a=1;a!=c;)u=A.val&A.position,A.position>>=1,0==A.position&&(A.position=n,A.val=e(A.index++)),p|=(u>0?1:0)*a,a<<=1;switch(t=p){case 0:for(p=0,c=Math.pow(2,8),a=1;a!=c;)u=A.val&A.position,A.position>>=1,0==A.position&&(A.position=n,A.val=e(A.index++)),p|=(u>0?1:0)*a,a<<=1;l=r(p);break;case 1:for(p=0,c=Math.pow(2,16),a=1;a!=c;)u=A.val&A.position,A.position>>=1,0==A.position&&(A.position=n,A.val=e(A.index++)),p|=(u>0?1:0)*a,a<<=1;l=r(p);break;case 2:return""}for(f[3]=l,s=l,w.push(l);;){if(A.index>o)return"";for(p=0,c=Math.pow(2,m),a=1;a!=c;)u=A.val&A.position,A.position>>=1,0==A.position&&(A.position=n,A.val=e(A.index++)),p|=(u>0?1:0)*a,a<<=1;switch(l=p){case 0:for(p=0,c=Math.pow(2,8),a=1;a!=c;)u=A.val&A.position,A.position>>=1,0==A.position&&(A.position=n,A.val=e(A.index++)),p|=(u>0?1:0)*a,a<<=1;f[d++]=r(p),l=d-1,h--;break;case 1:for(p=0,c=Math.pow(2,16),a=1;a!=c;)u=A.val&A.position,A.position>>=1,0==A.position&&(A.position=n,A.val=e(A.index++)),p|=(u>0?1:0)*a,a<<=1;f[d++]=r(p),l=d-1,h--;break;case 2:return w.join("")}if(0==h&&(h=Math.pow(2,m),m++),f[l])v=f[l];else{if(l!==d)return null;v=s+s.charAt(0)}w.push(v),f[d++]=s+v.charAt(0),h--,s=v,0==h&&(h=Math.pow(2,m),m++)}}};return i}();
+const _ZP='\u0001Z',_ZSEP='\u0001',_ZCH=200;let _zMemo=new Map();
+function _predsIsZ(raw){return typeof raw==='string'&&raw.charCodeAt(0)===1&&raw.charCodeAt(1)===90;}
+function _predsDecode(raw){
+  if(!_predsIsZ(raw))return JSON.parse(raw);
+  const out=[];
+  for(const z of raw.slice(2).split(_ZSEP)){
+    if(!z)continue;
+    const j=_LZ.decompressFromUTF16(z);
+    if(j==null)throw new Error('corrupt compressed ledger');
+    _zMemo.set(j,z);
+    const part=JSON.parse(j);for(let i=0;i<part.length;i++)out.push(part[i]);
+  }
+  return out;
+}
+function _predsEncodeZ(arr){
+  const nm=new Map(),zs=[];
+  for(let i=0;i<arr.length;i+=_ZCH){
+    const j=JSON.stringify(arr.slice(i,i+_ZCH));
+    let z=_zMemo.get(j);if(z==null)z=_LZ.compressToUTF16(j);
+    nm.set(j,z);zs.push(z);
+  }
+  _zMemo=nm;
+  return _ZP+zs.join(_ZSEP);
+}
 // STORAGE FIX (2026-11-06): the ledger had grown to ~2.9M characters in ONE localStorage key, past what an iPhone allows (~2.6M; Safari counts UTF-16). setItem threw, this wrapper swallowed it, and the phone
 // froze at its last successful save (Oct 31): THIS MONTH 0-0, YESTERDAY 0-0, nothing new ever stuck. The ledger ('preds') now goes through _storePreds(): old settled picks lose their bulky `reasoning`
 // text (47% of the bytes; IndexedDB keeps the full copy and the Why-this-pick panel loads it on demand), and a failed write retries with progressively slimmer copies instead of dropping the save.
-const S={g:(k,d=null)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},s:(k,v)=>{if(k==='preds'&&Array.isArray(v))return _storePreds(v);try{localStorage.setItem(k,JSON.stringify(v))}catch{}},d:(k)=>{try{localStorage.removeItem(k)}catch{}}};
+const S={g:(k,d=null)=>{try{const v=localStorage.getItem(k);return v?(k==='preds'?_predsDecode(v):JSON.parse(v)):d}catch{return d}},s:(k,v)=>{if(k==='preds'&&Array.isArray(v))return _storePreds(v);try{localStorage.setItem(k,JSON.stringify(v))}catch{}},d:(k)=>{try{localStorage.removeItem(k)}catch{}}};
 // level 0: settled picks older than 2 days lose `reasoning` (kept in IndexedDB / Supabase; `_rt:1` marks the copy, and the Supabase push skips it so the cloud copy is never overwritten with the slim one)
 // level 1: every settled pick loses it    level 2: settled picks also lose socFactors/pstats    level 3: ...and pending picks lose their reasoning text too (last resort, so a save never fails)
 function _slimPickForStore(p,level,cut){
@@ -2916,12 +2945,11 @@ let _storeWarned=false;
 function _storePreds(arr){
   let on=true;try{on=_slimOn();}catch(e){}
   const cut=(()=>{try{return nDaysAgoET(2);}catch(e){return'';}})();
+  let zNow=false;try{zNow=_predsIsZ(localStorage.getItem('preds'));}catch(e){}   // already compressed on this device: don't retry the plain form that already failed
   for(let level=0;level<=3;level++){
-    try{
-      const out=on||level>0?arr.map(p=>_slimPickForStore(p,level,cut)):arr;
-      localStorage.setItem('preds',JSON.stringify(out));
-      return true;
-    }catch(e){/* quota: try a slimmer copy */}
+    const out=on||level>0?arr.map(p=>_slimPickForStore(p,level,cut)):arr;
+    if(!zNow){try{localStorage.setItem('preds',JSON.stringify(out));return true;}catch(e){/* quota: compress it */}}
+    try{localStorage.setItem('preds',_predsEncodeZ(out));return true;}catch(e){/* still too big: try a slimmer copy */}
   }
   console.error('[CV] the ledger does not fit in this device\'s storage');
   if(!_storeWarned){_storeWarned=true;try{toast('// STORAGE FULL — NEW PICKS MAY NOT SAVE ON THIS DEVICE');}catch(e){}}
@@ -3129,14 +3157,14 @@ let LOCKED_PROPS=(()=>{try{return JSON.parse(localStorage.getItem('locked_props'
   localStorage.setItem('locked_props',JSON.stringify(cleanLP));
   // main preds store — preserve locally-settled outcomes, only insert/update pending ones
   try{
-    const raw=JSON.parse(localStorage.getItem('preds')||'[]');
+    const raw=(S.g('preds',[])||[]);
     const settledLocal=new Map(raw.filter(p=>histIds.has(p.id)&&p.outcome&&p.outcome!=='pending').map(p=>[p.id,p]));
     const cleanP=raw.filter(p=>!histIds.has(p.id));
     hist.forEach(h=>{
       if(settledLocal.has(h.id))cleanP.push(settledLocal.get(h.id));
       else cleanP.push(h);
     });
-    localStorage.setItem('preds',JSON.stringify(cleanP));
+    S.s('preds',cleanP);
   }catch(e){}
   // version stamp — bump this any time outcomes change to force re-seed on old sessions
   localStorage.setItem('seed_v','5');
@@ -3150,9 +3178,9 @@ let LOCKED_PROPS=(()=>{try{return JSON.parse(localStorage.getItem('locked_props'
     {id:'wc_r16_eng_mexico_ml',sport:'WC',league:'WC',betType:'ML',betOn:'England ML',hA:'ENG',awA:'MEX',winProb:.58,ml:'-135',decOdds:1.74,wager:100,outcome:'win',date:'2026-07-05',lockedAt:1751763600000,note:'World Cup R16 WIN. England ML vs Mexico — ENG won 2-1.'},
   ];
   try{
-    const preds=JSON.parse(localStorage.getItem('preds')||'[]');
+    const preds=(S.g('preds',[])||[]);
     wc.forEach(b=>{if(!preds.find(p=>p.id===b.id)){preds.push(b);}});
-    localStorage.setItem('preds',JSON.stringify(preds));
+    S.s('preds',preds);
   }catch(e){}
 })();
 // ── PERMANENT BET HISTORY SEED ─────────────────────────────────────────────
@@ -3510,11 +3538,11 @@ let LOCKED_PROPS=(()=>{try{return JSON.parse(localStorage.getItem('locked_props'
     localStorage.setItem('locked_props',JSON.stringify(c1));
   }catch(e){}
   try{
-    const preds=JSON.parse(localStorage.getItem('preds')||'[]');
+    const preds=(S.g('preds',[])||[]);
     const settledP=new Map(preds.filter(p=>histIds.has(p.id)&&p.outcome&&p.outcome!=='pending').map(p=>[p.id,p]));
     const c2=preds.filter(p=>!histIds.has(p.id));
     hist.forEach(h=>{c2.push(settledP.has(h.id)?settledP.get(h.id):h);});
-    localStorage.setItem('preds',JSON.stringify(c2));
+    S.s('preds',c2);
   }catch(e){}
 })();
 let PIT={},TEAMS={},ELO={},rC='elo',rF='all',ns='xgf5',LIV=null,ESPN_GAMES=[],NHL_EDGE={teams:{},goalies:[],skaters:[],zonetime:{}},MONEYPUCK={};
@@ -23686,7 +23714,7 @@ function mergeSeededBets(seeded){
   // Called every time data.json loads. Never downgrades a locally-settled bet back to pending.
   try{
     const ids=new Set(seeded.map(h=>h.id));
-    const existing=JSON.parse(localStorage.getItem('preds')||'[]');
+    const existing=(S.g('preds',[])||[]);
     const settledLocally=new Map(existing.filter(p=>ids.has(p.id)&&p.outcome&&p.outcome!=='pending').map(p=>[p.id,p]));
     const clean=existing.filter(p=>!ids.has(p.id));
     seeded.forEach(h=>{
@@ -23694,7 +23722,7 @@ function mergeSeededBets(seeded){
       if(settledLocally.has(h.id))clean.push(settledLocally.get(h.id));
       else clean.push(h);
     });
-    localStorage.setItem('preds',JSON.stringify(clean));
+    S.s('preds',clean);
     try{S.s('preds',clean);}catch(e){}
     try{renderOverall();}catch(e){}
     try{renderOverallHistory();}catch(e){}
@@ -27917,13 +27945,13 @@ document.addEventListener('DOMContentLoaded',()=>{(async()=>{
   // One-time cleanup: remove Cilic/Medvedev pending bet
   if(!localStorage.getItem('_cv_cilic_cleanup_done')){
     try{
-      const _bets=JSON.parse(localStorage.getItem('preds')||'[]');
+      const _bets=(S.g('preds',[])||[]);
       const _filtered=_bets.filter(b=>!(b.date==='2026-06-29'&&b.outcome==='pending'&&
         ((b.hA||'').includes('Cilic')||(b.awA||'').includes('Cilic')||
          (b.hA||'').includes('Medvedev')||(b.awA||'').includes('Medvedev')||
          (b.betOn||'').includes('Medvedev'))));
       if(_filtered.length<_bets.length){
-        localStorage.setItem('preds',JSON.stringify(_filtered));
+        S.s('preds',_filtered);
       }
     }catch(_e){}
     localStorage.setItem('_cv_cilic_cleanup_done','1');

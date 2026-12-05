@@ -69,7 +69,7 @@ class StorageSlim(unittest.TestCase):
         pg.evaluate(self.SEED.replace("const t=today()", "const t=today()"))
         raw = pg.evaluate("localStorage.getItem('preds')")
         self.assertIsNotNone(raw)
-        self.assertEqual(len(json.loads(raw)), 5)                      # all five picks were stored (the fallback level that fits)
+        self.assertEqual(pg.evaluate("S.g('preds',[]).length"), 5)     # all five picks were stored (compressed or slimmed, whichever fit); S.g reads either form
         self.assertLessEqual(len(raw), 2600)
         ctx.close()
 
