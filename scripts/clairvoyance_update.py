@@ -4400,6 +4400,7 @@ def calculate_best_bets(
         Home win probability for the Home-page hero picks, mirroring the app's NBA card (docs/app.html nbaEns):
         the card's Monte-Carlo view (opponent-adjusted ortg/drtg x pace, home court NBA_HCA, margin sigma NBA_SIGMA_MARGIN)
         blended 75/25 with the NO-VIG market probability, then held within NBA_MKT_CAP of that market probability.
+        The app re-prices these rows with the card's full ensemble (nbaEns: + Bayes, Elo, injuries) when it renders them (docs/app.html _nbaHeroSync), so this reduced copy is the fallback for a game the page cannot find.
         Returns (probability, note).  The old version started from the VIG-INCLUDED implied probability and then ADDED a net-rating
         and an eFG% adjustment on top of it: the market price already contains team strength, so strength was counted twice
         (NY ML showed 80.5% LOCK while the card said 70.6%).  Either team missing from the ratings -> the market probability itself.

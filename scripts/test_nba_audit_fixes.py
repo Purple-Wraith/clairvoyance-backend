@@ -180,7 +180,7 @@ class Injuries(Page):
         self.assertAlmostEqual(r["a"]["spread"], r["h0"]["spread"] + L, delta=0.11)       # away star out: up
         self.assertAlmostEqual(r["h"]["avgT"], r["h0"]["avgT"] - 0.3 * L, delta=0.16)      # total moves by (2 x .65 - 1) of it
         self.assertAlmostEqual(r["a"]["avgT"], r["h0"]["avgT"] - 0.3 * L, delta=0.16)
-        self.assertAlmostEqual(r["h"]["hwP0"], r["h0"]["hwP"], places=12)                  # the ensemble blends the pre-injury MC probability
+        self.assertAlmostEqual(r["h"]["hwP0"], r["h0"]["hwP0"], places=12)                 # the ensemble blends the pre-injury MC probability (and, since 2026-12-03, the UNSHRUNK margin's: only the spread is shrunk)
         self.assertLess(r["h"]["hwP"], r["h0"]["hwP"])
 
     def test_ensemble_penalty_still_applied_once(self):
