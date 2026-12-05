@@ -12,6 +12,7 @@ from __future__ import annotations
 import functools
 import http.server
 import json
+import re
 import random
 import socketserver
 import threading
@@ -74,20 +75,23 @@ class LedgerCompress(unittest.TestCase):
         self.fill(pg, 200)
         raw = pg.evaluate("localStorage.getItem('preds')")
         self.assertTrue(raw.startswith("["), raw[:20])
-        self.assertEqual(len(json.loads(raw)), 200)
+        # the app seeds a few picks of its own on load, so count the synthetic ones
+        self.assertEqual(sum(1 for p in json.loads(raw) if re.match(r"p\d+_", p["id"])), 200)
         ctx.close()
 
     def test_a_ledger_over_the_quota_is_stored_compressed_with_every_pick(self):
         ctx, pg = self.open()
         self.fill(pg, 4200)
         info = pg.evaluate("""(()=>{const raw=localStorage.getItem('preds');return {len:raw.length,z:_predsIsZ(raw),n:S.g('preds',[]).length,gp:getP().length,
-          plain:JSON.stringify(getP()).length,ids:new Set(getP().map(p=>p.id)).size,pend:getP().filter(p=>p.outcome==='pending').length};})()""")
+          plain:JSON.stringify(getP()).length,ids:new Set(getP().map(p=>p.id)).size,mine:getP().filter(p=>/^p\\d+_/.test(p.id)).length,pend:getP().filter(p=>p.outcome==='pending').length};})()""")
         self.assertGreater(info["plain"], QUOTA, "the test ledger must not fit plain, or it proves nothing")
         self.assertTrue(info["z"])
         self.assertLess(info["len"], QUOTA // 4, "compressed form should be a small fraction of the quota")
-        self.assertEqual(info["n"], 4200)
-        self.assertEqual(info["gp"], 4200)
-        self.assertEqual(info["ids"], 4200)
+        # the app seeds a few picks of its own on load (more on some days), so count ours, not the total
+        self.assertEqual(info["mine"], 4200, "every synthetic pick must survive compression")
+        self.assertGreaterEqual(info["n"], 4200)
+        self.assertEqual(info["gp"], info["n"])
+        self.assertEqual(info["ids"], info["n"], "no duplicate ids")
         self.assertGreater(info["pend"], 0)
         ctx.close()
 
@@ -124,7 +128,8 @@ class LedgerCompress(unittest.TestCase):
     def test_an_older_plain_json_ledger_is_still_read(self):
         ctx, pg = self.open(quota=False)
         pg.evaluate("""(()=>{const t=today();localStorage.setItem('preds',JSON.stringify([{id:'legacy_a',date:t,sport:'NBA',league:'NBA',outcome:'win',betOn:'A ML',betType:'ML',decOdds:1.9,winProb:.7,wager:100,lockedAt:Date.now()-1e6,settledAt:Date.now()-5e5}]));})()""")
-        self.assertEqual(pg.evaluate("S.g('preds',[]).map(p=>p.id)"), ["legacy_a"])
+        ids = pg.evaluate("S.g('preds',[]).map(p=>p.id)")
+        self.assertIn("legacy_a", ids)      # the app may seed a few picks of its own beside it
         ctx.close()
 
     def test_home_cards_show_numbers_from_a_compressed_ledger(self):
