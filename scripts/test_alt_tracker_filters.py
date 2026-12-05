@@ -135,7 +135,7 @@ class AltFilters(unittest.TestCase):
         threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
         cls.port = cls.srv.server_address[1]
         cls.pw = sync_playwright().start(); cls.browser = cls.pw.chromium.launch()
-        cls.pg = cls.browser.new_page(viewport={"width": 1300, "height": 900})
+        cls.pg = cls.browser.new_page(viewport={"width": 1300, "height": 900}, timezone_id="America/Denver")  # the app buckets "this month" by the browser clock; CI runs in UTC, which moved the month edge 7h and flaked in the first days of a month
         cls.pg.goto(f"http://127.0.0.1:{cls.port}/app.html?nosb=1")
         cls.pg.wait_for_function("typeof _altRows==='function'&&typeof saveP==='function'"); cls.pg.wait_for_timeout(1200)
         cls.pg.evaluate("(p)=>{saveP(p);window._altPeriod='all';window._altSport=''}", PICKS)

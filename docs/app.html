@@ -15223,7 +15223,12 @@ function nbaTeamScore(abbr){
 //   NBA_SIGMA_MARGIN   13: out-of-sample margin residual SD is 14.5 but the residuals are peaked, and P(cover) at lines within +-12 of the projection calibrates better at 13 (stated 75.2% vs actual 74.5% for legs >= 62%) than at 14.5 (73.0%).
 //   NBA_SIGMA_TOTAL    19.3: the residual SD of the shrunk total projection (19.32); 18.5 left legs >= 62% stated 68.5% vs 67.8% actual.
 //   NBA_TOTAL_SHRINK   0.7: actual total deviation from the league mean is only 0.45 x the projected deviation (0.40 / 0.52 in the two halves of the season); k = 0.7 cuts the squared total error by 8.1 +- 8.1 and the RMSE 19.53 -> 19.32.
-const NBA_HCA=2.9,NBA_SIGMA_MARGIN=13.0,NBA_SIGMA_TOTAL=19.3,NBA_TOTAL_SHRINK=0.7;
+//   NBA_MARGIN_SHRINK  0.8 (2026-12-03, leave-one-game-out over 322 games): actual margin = 0.71 x the projected margin (0.89 / 0.51 in the two halves of the season), so the SPREAD projection is pulled toward 0 by this factor.
+//                      0.8 lowers the margin MSE 208.7 -> 201.6 and is better than 1.0 in BOTH halves (0.72 was worse in the first), and takes the average Brier over lines +-12 of the projection from .2049 to ~.199.
+//                      It is applied to the spread / projected scores ONLY: the moneyline ensemble keeps the unshrunk margin, because its Bayes and Elo parts already offset the MC's overconfidence (ensemble slope 1.05) and shrinking it there made the Brier worse (.2114 -> .2118).
+//   NBA_TOTAL_ANCHOR   0.5 (2026-12-03): half of the gap between the projected total and the POSTED total is closed.  Against the posted line the model's total lean has no edge: 279 settled adjusted totals won only 43% at the posted line (stated ~60%; 51% even at stated 60%+),
+//                      and on the 93 shadow-logged games the posted line alone (RMSE 17.6) beat the shrunk projection (18.2); every weight above 0 helped, so 0.5 is the cautious middle.  Only a REAL posted total anchors (nbaEns passes opts.mktTotal; the card's own projected-line fallback does not).
+const NBA_HCA=2.9,NBA_SIGMA_MARGIN=13.0,NBA_SIGMA_TOTAL=19.3,NBA_TOTAL_SHRINK=0.7,NBA_MARGIN_SHRINK=0.8,NBA_TOTAL_ANCHOR=0.5;
 // Injury weights (win-probability points) by player tier; ROTATION = a top-150 scorer below the 12 ppg GOOD cut.  NBA_INJ_DTD: ESPN's Day-To-Day is a coin flip, not an absence.  NBA_INJ_UNRATED_W: only used when the player-stats list is missing entirely -- the median rated weight (GOOD), not the old 1.2% bench fallback.
 const NBA_INJ_W={PREMIUM:.070,OPTIMAL:.045,GOOD:.025,ROTATION:.015},NBA_INJ_DTD=.30,NBA_INJ_UNRATED_W=.025,NBA_INJ_OFF_SHARE=.65,NBA_INJ_ABSENT_SHARE=.35;
 const _nbaCanon=a=>{try{return canonTeam(a);}catch(e){return String(a||'').toUpperCase().trim();}};   // NYK -> NY etc. (_TEAM_ALIAS, defined further down)
@@ -15278,6 +15283,11 @@ function nbaMC(hA,awA,n=25000,ouLine=220.5,opts){
     const lgOrtg=_advAll.reduce((x,t)=>x+t.ortg,0)/_advAll.length,_pcs=_advAll.filter(t=>t.pace!=null),lgPaceM=_pcs.length>=10?_pcs.reduce((x,t)=>x+t.pace,0)/_pcs.length:null;
     if(lgPaceM!=null){const tC=2*lgOrtg*lgPaceM/100+_tSh,dT=(tC+NBA_TOTAL_SHRINK*((hProj+aProj)-tC))-(hProj+aProj);hProj+=dT/2;aProj+=dT/2;}
   }
+  // Posted-total anchor (2026-12-03): close NBA_TOTAL_ANCHOR of the gap to the market total (split equally between the sides, so the margin is untouched).  Only when the caller hands in a real posted total (opts.mktTotal).
+  const _mkT=opts&&opts.mktTotal!=null?Number(opts.mktTotal):NaN;
+  if(isFinite(_mkT)&&_mkT>150&&_mkT<330){const dA=NBA_TOTAL_ANCHOR*(_mkT-(hProj+aProj))/2;hProj+=dA;aProj+=dA;}
+  // Margin shrink (2026-12-03): the projected SPREAD is pulled toward 0 by NBA_MARGIN_SHRINK (half to each side, the total is untouched).  mProj0 above stays unshrunk: the win probability (hwP0) is not shrunk.
+  {const dM=(1-NBA_MARGIN_SHRINK)*(hProj-aProj)/2;hProj-=dM;aProj+=dM;}
   // Injuries (2026-12-01): the spread and O/U used to be injury-blind (only the ML probability was nudged in nbaEns).  computeInjuryImpact('nba') returns a win-probability penalty per side; it is converted to margin points with the engine's
   // own slope at 50% (phi(0)/sigma per point), then split between a side's own scoring (NBA_INJ_OFF_SHARE) and the points it allows, so the margin moves by the full amount and the total by (2 x share - 1) of it.
   // opts.noInj switches it off.  hwP0 is the win probability BEFORE injuries: nbaEns blends that one and applies its own penalty to the whole ensemble, so the ML probability is not double-counted.
@@ -15325,7 +15335,9 @@ function nbaEns(hA,awA,espnGame){
   // browser (vs ~2.55ms at 5k) -- a full slate of 15 games is ~112ms
   // one-time, not a perceptible hang. nbaMC's own signature default was
   // already n=25000; this stops nbaEns from undercutting it 5x.
-  const mc=nbaMC(hA,awA,25000,nbaOUL);if(!mc)return{p:.5,mc:.5,bay:.5,elo:.5,mcD:null};
+  // A REAL posted total anchors the projected total (NBA_TOTAL_ANCHOR); a total the card made up from its own projection (espnGame.synth) or the 220.5 default never does.
+  const _mktTot=(espnGame&&!espnGame.synth&&(espnGame.ou||espnGame.overUnder)&&isFinite(nbaOUL))?nbaOUL:null;
+  const mc=nbaMC(hA,awA,25000,nbaOUL,_mktTot!=null?{mktTotal:_mktTot}:undefined);if(!mc)return{p:.5,mc:.5,bay:.5,elo:.5,mcD:null};
   const hfa=.028; // NBA home court ~2.8%
   const hBay=nbaGetBayes(hA).m,aBay=nbaGetBayes(awA).m;
   const bay=Math.min(.90,Math.max(.10,hBay/(hBay+aBay)+hfa));
@@ -15585,7 +15597,7 @@ const espnSprdNum=-_sprdL;const sprdFav=_mktFav;const sprdLbl=sprdFav+' '+espnSp
       // No market total posted (preseason, or ESPN has none yet): the O/U box still renders -- on the model's own projected total -- so the card keeps the same two-box layout as every other league.
       const ouLBox=ouL!=null?ouL:((nbaEnsD&&nbaEnsD.mcD&&nbaEnsD.mcD.avgT)?_forceHalfLine(nbaEnsD.mcD.avgT):225.5);
       // the probabilities behind the O/U box must be computed AT the line the box shows (nbaEns(...,null) uses a 220.5 default, which would misprice a locked 226.5)
-      if(ouL==null){try{const _e2=nbaEns(hn,an,{ou:ouLBox});if(_e2&&_e2.mcD)nbaEnsD=_e2;}catch(e2){}}   // 225.5 = league-typical total when neither a market line nor a model projection exists yet
+      if(ouL==null){try{const _e2=nbaEns(hn,an,{ou:ouLBox,synth:true});if(_e2&&_e2.mcD)nbaEnsD=_e2;}catch(e2){}}   // 225.5 = league-typical total when neither a market line nor a model projection exists yet
       const ouP=nbaEnsD?.mcD?.overP??0.50;const ouD=ml2d('-110');const ouCS=chipC(ouP,ev(ouP,ouD));
       // Projected margin from MC (positive = home favored)
       const mcProjSpread=nbaEnsD?.mcD?.spread||0;
@@ -24074,6 +24086,23 @@ function exportBetHistoryCSV(){const D=window.__CV_DATA||{};
   URL.revokeObjectURL(a.href);
 }
 
+// NBA hero picks use the NBA card's own model (2026-12-03).  data.json's NBA moneyline rows are priced by a reduced copy of the card (scripts/clairvoyance_update.py _nba_model_home_prob: the MC view blended with the market, no
+// Bayes / Elo / injuries); on 3 priced games it sat up to 7 points from the card (UTAH @ POR .836 vs .765).  Here each of those rows is re-priced by nbaEns from the schedule's own moneylines -- the exact call the NBA card makes --
+// and re-gated at the same >62% bar, so the Home page and the NBA tab state one number.  EV / grade / confidence use the same formulas as the script (_ev, _ev_grade, _confidence).  A row whose game or lines
+// are not in the schedule file is left exactly as the script wrote it; a row the card no longer rates above 62% on either side is dropped.
+function _nbaHeroSync(b){
+  try{
+    if(!b||b.sport!=='NBA'||b.propPlayer||b.betType==='PROP'||!/\bML\b/.test(String(b.pick||'')))return b;
+    const gm=String(b.game||'').match(/^([A-Z]{2,5})\s*@\s*([A-Z]{2,5})$/);if(!gm)return b;
+    const an=gm[1],hn=gm[2],sl=_nbaSchedLine(hn,an,null);
+    if(!sl||sl.homeML==null||sl.awayML==null)return b;
+    const e=nbaEns(hn,an,{hL:String(sl.homeML),aL:String(sl.awayML)});if(!e||!e.mcD||!(e.p>0))return b;
+    const side=e.p>0.62?hn:(1-e.p>0.62?an:null);if(!side)return null;
+    const p=side===hn?e.p:1-e.p,mlN=side===hn?sl.homeML:sl.awayML,dec=ml2d(String(mlN));
+    const ev=Math.round((p*dec-1)*1000)/10,conf=Math.min(100,Math.trunc(p*70)+Math.min(20,Math.trunc(ev))+3);
+    return Object.assign({},b,{pick:side+' ML '+(mlN>0?'+':'')+mlN,prob:Math.round(p*1000)/10,ev,evGrade:ev>=12?'A+':ev>=8?'A':ev>=4?'B':ev>=1?'C':'D',confidence:conf,ml:(mlN>0?'+':'')+String(mlN),grade:p>0.67?'LOCK':'GOOD'});
+  }catch(err){return b;}
+}
 // ── renderHomeBestBets (v6.0 — uses heroPicksForDay from data.json, filters garbage picks) ──
 function renderHomeBestBets(){
   const el=document.getElementById('home-best-bets');if(!el)return;
@@ -24083,6 +24112,7 @@ function renderHomeBestBets(){
   // Filter best bets to today only
   const _dateRe=/^\d{2}\/\d{2}\/\d{2,4}$/;
   const todayBets=((D&&D.heroPicksForDay)||(D&&D.bestBets)||[])
+    .map(_nbaHeroSync).filter(Boolean)
     .filter(b=>(b.date===todayStr||!b.date)
       && !_dateRe.test(b.game||'')
       && b.grade!=='INFO')
