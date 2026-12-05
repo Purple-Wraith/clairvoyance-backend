@@ -69,7 +69,8 @@ class StorageSlim(unittest.TestCase):
         pg.evaluate(self.SEED.replace("const t=today()", "const t=today()"))
         raw = pg.evaluate("localStorage.getItem('preds')")
         self.assertIsNotNone(raw)
-        self.assertEqual(pg.evaluate("S.g('preds',[]).length"), 5)     # all five picks were stored (compressed or slimmed, whichever fit); S.g reads either form
+        # all five test picks were stored (compressed or slimmed, whichever fit); S.g reads either form.  The app seeds a few picks of its own at load, so count ours by id
+        self.assertEqual(pg.evaluate("S.g('preds',[]).filter(p=>['old_win','old_loss','new_win','today_pend','old_pend'].includes(p.id)).length"), 5)
         self.assertLessEqual(len(raw), 2600)
         ctx.close()
 
