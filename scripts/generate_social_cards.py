@@ -172,18 +172,16 @@ SPORT_LEAGUES = {
 
 
 def _breakdown_rows(stats: dict) -> list[dict]:
-    """Builds populateRows()-shaped rows (label/sub/record/pct/units) from
+    """Builds populateRows()-shaped rows (label/sub/record/pct) from
     a stats dict's bySport list, with a TOTAL row appended — shared by
     daily/weekly/monthly/yearly so they all look identical."""
     by_sport = stats.get("bySport") or []
     rows = [
         {"label": s["label"], "sub": SPORT_LEAGUES.get(s["label"], ""),
-         "record": f"{s['w']}W-{s['l']}L", "pct": _fmt_pct(s.get("pct")),
-         "units": _fmt_units(s.get("units")), "isTotal": False}
+         "record": f"{s['w']}W-{s['l']}L", "pct": _fmt_pct(s.get("pct")), "isTotal": False}
         for s in by_sport
     ]
-    rows.append({"label": "TOTAL", "record": f"{stats['w']}W-{stats['l']}L", "pct": _fmt_pct(stats.get("pct")),
-                 "units": _fmt_units(stats.get("units")), "isTotal": True})
+    rows.append({"label": "TOTAL", "record": f"{stats['w']}W-{stats['l']}L", "pct": _fmt_pct(stats.get("pct")), "isTotal": True})
     return rows
 
 
@@ -200,12 +198,6 @@ def _fmt_date_range(start: datetime, end: datetime) -> str:
     if start.month != end.month:
         return f"{start.strftime('%B %-d')} – {end.strftime('%B %-d, %Y')}"
     return f"{start.strftime('%B %-d')}–{end.strftime('%-d, %Y')}"
-
-
-def _fmt_units(units: float | None) -> str:
-    if units is None:
-        return "N/A"
-    return f"{'+' if units >= 0 else ''}{units:.1f}u"
 
 
 def _fmt_pct(pct: float | None) -> str:
@@ -282,8 +274,7 @@ def _tally_line(stats: dict | None) -> str:
     """The "Final tally" caption line, shared by every caption builder, with the pre-start basis note."""
     if stats and stats.get("w") is not None:
         return (
-            f"Final tally: {stats['w']}W-{stats['l']}L · {_fmt_pct(stats.get('pct'))} win rate · "
-            f"{_fmt_units(stats.get('units'))}\n{TALLY_NOTE}\n\n"
+            f"Final tally: {stats['w']}W-{stats['l']}L · {_fmt_pct(stats.get('pct'))} win rate\n{TALLY_NOTE}\n\n"
         )
     return ""
 
@@ -1176,7 +1167,6 @@ def main() -> None:
                 headline="YESTERDAY'S PERFORMANCE",
                 record=f"{stats['w']}W-{stats['l']}L",
                 pct=_fmt_pct(stats.get("pct")),
-                units=_fmt_units(stats.get("units")),
                 locked=str(stats.get("lockedCount", "—")),
                 out_path=video_path,
                 variant=variant,
@@ -1191,7 +1181,6 @@ def main() -> None:
                 headline="YESTERDAY'S PERFORMANCE",
                 record=f"{stats['w']}W-{stats['l']}L",
                 pct=_fmt_pct(stats.get("pct")),
-                units=_fmt_units(stats.get("units")),
                 locked=str(stats.get("lockedCount", "—")),
                 out_path=still_path,
                 variant=variant,
@@ -1242,7 +1231,7 @@ def main() -> None:
                 record_big_recap_reveal(
                     tag="WEEKLY RECAP", date_range=range_str,
                     record=f"{w_stats['w']}W-{w_stats['l']}L", pct=_fmt_pct(w_stats.get("pct")),
-                    units=_fmt_units(w_stats.get("units")), extra_val=str(w_stats.get("lockedCount", "—")), extra_lbl="PICKS LOCKED",
+                    extra_val=str(w_stats.get("lockedCount", "—")), extra_lbl="PICKS LOCKED",
                     out_path=recap_path,
                 )
                 weekly_attachments.append(recap_path)
@@ -1252,7 +1241,7 @@ def main() -> None:
                 record_big_recap_still(
                     tag="WEEKLY RECAP", date_range=range_str,
                     record=f"{w_stats['w']}W-{w_stats['l']}L", pct=_fmt_pct(w_stats.get("pct")),
-                    units=_fmt_units(w_stats.get("units")), extra_val=str(w_stats.get("lockedCount", "—")), extra_lbl="PICKS LOCKED",
+                    extra_val=str(w_stats.get("lockedCount", "—")), extra_lbl="PICKS LOCKED",
                     out_path=w_still_path,
                 )
                 weekly_attachments.append(w_still_path)
@@ -1296,7 +1285,7 @@ def main() -> None:
                 record_big_recap_reveal(
                     tag="MONTHLY RECAP", date_range=last_month_end.strftime("%B %Y").upper(),
                     record=f"{m_stats['w']}W-{m_stats['l']}L", pct=_fmt_pct(m_stats.get("pct")),
-                    units=_fmt_units(m_stats.get("units")), extra_val=str(m_stats.get("lockedCount", "—")), extra_lbl="PICKS LOCKED",
+                    extra_val=str(m_stats.get("lockedCount", "—")), extra_lbl="PICKS LOCKED",
                     out_path=recap_path,
                 )
                 monthly_attachments.append(recap_path)
@@ -1306,7 +1295,7 @@ def main() -> None:
                 record_big_recap_still(
                     tag="MONTHLY RECAP", date_range=last_month_end.strftime("%B %Y").upper(),
                     record=f"{m_stats['w']}W-{m_stats['l']}L", pct=_fmt_pct(m_stats.get("pct")),
-                    units=_fmt_units(m_stats.get("units")), extra_val=str(m_stats.get("lockedCount", "—")), extra_lbl="PICKS LOCKED",
+                    extra_val=str(m_stats.get("lockedCount", "—")), extra_lbl="PICKS LOCKED",
                     out_path=m_still_path,
                 )
                 monthly_attachments.append(m_still_path)
@@ -1352,7 +1341,7 @@ def main() -> None:
                 record_big_recap_reveal(
                     tag="YEAR IN REVIEW", date_range=f"JANUARY 1 – DECEMBER 31, {prior_year}",
                     record=f"{y_stats['w']}W-{y_stats['l']}L", pct=_fmt_pct(y_stats.get("pct")),
-                    units=_fmt_units(y_stats.get("units")), extra_val=str(y_stats.get("lockedCount", "—")), extra_lbl="PICKS LOCKED",
+                    extra_val=str(y_stats.get("lockedCount", "—")), extra_lbl="PICKS LOCKED",
                     out_path=recap_path, duration_s=8.0,
                 )
                 yearly_attachments.append(recap_path)
@@ -1362,7 +1351,7 @@ def main() -> None:
                 record_big_recap_still(
                     tag="YEAR IN REVIEW", date_range=f"JANUARY 1 – DECEMBER 31, {prior_year}",
                     record=f"{y_stats['w']}W-{y_stats['l']}L", pct=_fmt_pct(y_stats.get("pct")),
-                    units=_fmt_units(y_stats.get("units")), extra_val=str(y_stats.get("lockedCount", "—")), extra_lbl="PICKS LOCKED",
+                    extra_val=str(y_stats.get("lockedCount", "—")), extra_lbl="PICKS LOCKED",
                     out_path=y_still_path, duration_s=8.0,
                 )
                 yearly_attachments.append(y_still_path)
@@ -1436,7 +1425,6 @@ def main() -> None:
                     headline=ev["event"]["name"].title(),
                     record=f"{ev_stats['w']}W-{ev_stats['l']}L",
                     pct=_fmt_pct(ev_stats.get("pct")),
-                    units=_fmt_units(ev_stats.get("units")),
                     locked=str(ev_stats.get("n", "—")),
                     out_path=event_video_path,
                     variant="glitch",
@@ -1449,7 +1437,6 @@ def main() -> None:
                     headline=ev["event"]["name"].title(),
                     record=f"{ev_stats['w']}W-{ev_stats['l']}L",
                     pct=_fmt_pct(ev_stats.get("pct")),
-                    units=_fmt_units(ev_stats.get("units")),
                     locked=str(ev_stats.get("n", "—")),
                     out_path=event_still_path,
                     variant="glitch",

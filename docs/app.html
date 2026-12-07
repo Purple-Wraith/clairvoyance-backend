@@ -664,7 +664,7 @@ body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradi
 .mom-badge{font-family:var(--orb);font-size:15px;font-weight:900;letter-spacing:1px;color:var(--sc);text-shadow:0 0 14px rgba(var(--scr),.8);text-align:center;margin-top:2px;line-height:1.25}
 .mom-mcap{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:var(--t3);margin-top:4px;text-align:center}.mom-mcap b{color:var(--t);font-weight:400}.mom-mcap em{font-style:normal;color:var(--gc)}
 .mom-right{display:flex;flex-direction:column;gap:8px;min-width:0}
-.mom-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;flex:1}
+.mom-tiles{display:grid;grid-template-columns:1fr;gap:8px;flex:1}
 
 @media(max-width:640px){.mom-tiles{gap:6px}}
 .mom-tile{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.34));border:1px solid rgba(255,255,255,.08);border-top:2px solid var(--tc,rgba(255,255,255,.18));border-radius:3px;padding:7px 9px 6px;min-width:0}
@@ -3678,15 +3678,6 @@ function _pbN(bets){return window._PB==='all'?bets.length:bets.filter(_pbIn).len
 function _pbCounts(){let r=0,a=0,ru=0,au=0;try{getP().forEach(p=>{if(p.outcome==='pending')return;if(typeof _cvScoped==='function'&&!_cvScoped(p))return;const u=p.outcome==='win'?(parseFloat(p.decOdds)||2)-1:p.outcome==='push'?0:-1;if(_pbReal(p)){r++;ru+=u;}else{a++;au+=u;}});}catch(e){}return{r,a,ru,au};}
 // Short label for headline units/ROI figures that cannot be split in place (Home, Overall, Adaptive).
 function _pbTag(){const c=_pbCounts();return c.r?' · MIXED PRICING':' · ASSUMED PRICES';}
-// One-line split shown under headline blocks: real-priced vs assumed-priced units, never hiding either.
-function _pbSummaryHTML(){
-  const c=_pbCounts();
-  const f=u=>(u>=0?'+':'')+u.toFixed(1)+'u';
-  const body=c.r
-    ?'UNITS MIX REAL + ASSUMED PRICING · REAL-PRICED '+f(c.ru)+' ('+c.r+' PICKS) · ASSUMED '+f(c.au)+' ('+c.a+' PICKS) · FILTER IN ANALYTICS'
-    :'UNITS USE ASSUMED PRICES (NO REAL-PRICED PICKS SETTLED YET) · RECORD & WIN% ARE PRICE-INDEPENDENT';
-  return '<div style="font-family:var(--mono);font-size:11px;letter-spacing:1px;color:var(--t3);margin:-6px 0 12px;line-height:1.5">'+body+'</div>';
-}
 function _pbMixedLabel(){return window._PB==='all'?'':window._PB==='real'?' (real prices)':' (assumed prices)';}
 // Analytics-tab price-basis bar (one toggle for every Analytics sub-tab).
 // Re-renders whichever sub-tab is active with the filter args it was last
@@ -3807,7 +3798,7 @@ function _preStartCompanionHTML(bets,host){
   let nLate=0,nUnk=0;settled.forEach(p=>{const t=_pickTiming(p);if(t==='during'||t==='after')nLate++;else if(t==='unknown')nUnk++;});
   const cells=wins.map(([lbl,f])=>{
     const a=calc(kept.filter(f)),full=calc(bets.filter(f));const ex=full.n-a.n;
-    const rec=a.n?`${a.w}-${a.l} · ${(a.pct*100).toFixed(1)}% · ${a.u>=0?'+':''}${a.u.toFixed(1)}u`:'0-0';
+    const rec=a.n?`${a.w}-${a.l} · ${(a.pct*100).toFixed(1)}%`:'0-0';
     return`<div style="min-width:0"><div style="font-size:11px;letter-spacing:1px;color:var(--t3)">${lbl}</div><div style="font-size:13px;color:var(--t1);white-space:nowrap">${rec}</div>${ex?`<div style="font-size:11px;color:#ffb300">−${ex} LATE</div>`:''}</div>`;
   }).join('');
   return`<div style="${box}"><div style="font-size:12px;letter-spacing:1.5px;color:#00f0ff;margin-bottom:5px">PRE-START LOCKS ONLY — THE BASIS OF EVERY PUBLISHED FIGURE · ${nLate} KNOWN-LATE SETTLED PICK${nLate===1?'':'S'} EXCLUDED · ${nUnk} UNKNOWN-TIMING INCLUDED</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px 10px">${cells}</div></div>`;
@@ -4800,7 +4791,7 @@ function _altTrackerHTML(mode,opts){
     _altTile('LOCKED ADJ. LINE',`${s.altW}-${s.altL}`,`${_altPct(s.altW,s.altL)} · ${s.settled} settled${s.altP?' · '+s.altP+' push':''}`,'#00e644'),
     _altTile('SAME PICKS AT POSTED',s.both?`${s.bPostW}-${s.bPostL}`:'n/a',s.both?`${_altPct(s.bPostW,s.bPostL)} · locked adj. line on these ${s.both}: ${s.bAltW}-${s.bAltL} (${_altPct(s.bAltW,s.bAltL)})`:'needs final scores on the picks','var(--nc)'),
     _altTile('SAVED BY SHIFT',s.saved,s.both?`lost at posted, won at locked · cost ${s.cost}`:'—','#ffe600'),
-    _altTile('AVG SHIFT',s.shiftN?(s.shiftSum/s.shiftN).toFixed(1)+' pts':'--',s.both?(s.uN?`units on those ${s.uN}: locked adj. ${_altU(s.uAlt)} (est. price) vs posted ${_altU(s.uPost)}`:'units: none match the price filter (adjusted-line prices are estimates)'):'','var(--vc)')
+    _altTile('AVG SHIFT',s.shiftN?(s.shiftSum/s.shiftN).toFixed(1)+' pts':'--',full&&s.both?(s.uN?`units on those ${s.uN}: locked adj. ${_altU(s.uAlt)} (est. price) vs posted ${_altU(s.uPost)}`:'units: none match the price filter (adjusted-line prices are estimates)'):'','var(--vc)')
   ].join('');
   const lst=_altListHTML(rows,full?(window._altShown||40):5);
   const filt=full?(()=>{const lgs=[...new Set(allRows.map(r=>r.league))];
@@ -17122,8 +17113,8 @@ function renderOverall(){
     // same fix: hoist the cutoff to a single call.
     const _7dCutoff=nDaysAgoET(7);
     const wk7Roi=roiPct(settled.filter(p=>p.date&&p.date>=_7dCutoff));
-    if(wk7Perf.acc!==null&&wk7Perf.acc>=0.60)insights.push(`Strong recent form — ${wk7Perf.w}W–${wk7Perf.l}L over the last 7 days (${(wk7Perf.acc*100).toFixed(0)}% win rate, ${wk7Perf.units>=0?'+':''}${wk7Perf.units.toFixed(1)} units, ${wk7Roi!==null?(wk7Roi>=0?'+':'')+wk7Roi.toFixed(1)+'% ROI':''}).`);
-    else if(wk7Perf.acc!==null&&wk7Perf.acc<0.45)insights.push(`Difficult 7-day stretch — ${wk7Perf.w}W–${wk7Perf.l}L. The engine has auto-tightened pick criteria. Consider reducing unit size until form recovers.`);
+    if(wk7Perf.acc!==null&&wk7Perf.acc>=0.60)insights.push(`Strong recent form — ${wk7Perf.w}W–${wk7Perf.l}L over the last 7 days (${(wk7Perf.acc*100).toFixed(0)}% win rate${wk7Roi!==null?', '+(wk7Roi>=0?'+':'')+wk7Roi.toFixed(1)+'% ROI':''}).`);
+    else if(wk7Perf.acc!==null&&wk7Perf.acc<0.45)insights.push(`Difficult 7-day stretch — ${wk7Perf.w}W–${wk7Perf.l}L. The engine has auto-tightened pick criteria. Consider reducing stake size until form recovers.`);
   }
 
   // Calibration narrative
@@ -17140,7 +17131,6 @@ function renderOverall(){
   if(curStreak>=4&&curStreakType==='win')insights.push(`Current ${curStreak}-bet winning streak — engine firing on all cylinders. Maintain discipline: avoid overextending stake sizes during hot runs.`);
   else if(curStreak>=3&&curStreakType==='loss')insights.push(`${curStreak}-bet losing streak in progress. Model is auto-recalibrating pick criteria. Consider reducing to OPTIMAL-tier picks only until the skid breaks.`);
   else if(curStreak===3&&curStreakType==='win')insights.push(`3-bet win streak active — edge is consistent. Continue following OPTIMAL+ picks and avoid chasing inferior lines.`);
-  if(maxDD>5)insights.push(`Maximum drawdown to date: ${maxDD.toFixed(1)} units. Current drawdown: ${curDD.toFixed(1)} units. Factor into bankroll sizing and avoid tilting up stakes during drawdown phases.`);
 
   // Confidence band insight
   if(highConf.length>=5){const hcAcc=agreeAcc(highConf);if(hcAcc!==null)insights.push(`High-confidence picks (65%+ model probability) are hitting at ${(hcAcc*100).toFixed(0)}% across ${highConf.length} plays. ${hcAcc>=0.65?'This validates the top-tier grading criteria — these are the engine\'s most reliable plays.':'Slight underperformance in the top tier — engine has tightened PREMIUM criteria to compensate.'}`); }
@@ -17153,7 +17143,7 @@ function renderOverall(){
   if(settled.length>=50){const perDay=settled.length/Math.max(1,Math.round((Date.now()-(settled.reduce((mn,p)=>Math.min(mn,p.lockedAt||Date.now()),Date.now())))/86400000));if(perDay>=1.5)insights.push(`Running at ${perDay.toFixed(1)} picks per day on average across ${settled.length} settled bets — a healthy volume for multi-sport ensemble tracking. Consistent volume improves calibration accuracy.`);}
 
   // ROI tier comment
-  if(roi!==null){if(roi>=0.10)insights.push(`All-time ROI of ${(roi*100).toFixed(1)}% is elite-tier. Professional sports bettors target 5–8% long-term; anything above 10% indicates genuine edge sustained over meaningful sample.`);else if(roi>=0.05)insights.push(`All-time ROI of ${(roi*100).toFixed(1)}% is above the professional benchmark (5%). The model's positive-EV selection process is working. Continue flat or Kelly-fractional staking.`);else if(roi<0&&settled.length>=20)insights.push(`All-time ROI is negative at ${(roi*100).toFixed(1)}%. Review sport-level breakdowns — localized underperformance may be masking a profitable core. Avoid increasing unit sizes until ROI turns positive.`);}
+  if(roi!==null){if(roi>=0.10)insights.push(`All-time ROI of ${(roi*100).toFixed(1)}% is elite-tier. Professional sports bettors target 5–8% long-term; anything above 10% indicates genuine edge sustained over meaningful sample.`);else if(roi>=0.05)insights.push(`All-time ROI of ${(roi*100).toFixed(1)}% is above the professional benchmark (5%). The model's positive-EV selection process is working. Continue flat or Kelly-fractional staking.`);else if(roi<0&&settled.length>=20)insights.push(`All-time ROI is negative at ${(roi*100).toFixed(1)}%. Review sport-level breakdowns — localized underperformance may be masking a profitable core. Avoid increasing stake sizes until ROI turns positive.`);}
 
   // ── HELPER RENDERERS ──────────────────────────────────────────────────────
   const accColor=a=>a===null?'var(--t3)':a>=.56?'var(--nc)':a>=.50?'var(--vc)':'var(--hc)';
@@ -17181,7 +17171,6 @@ function renderOverall(){
   // (cyan).
   const periodCard=(lbl,perf,col)=>{const empty=perf.n===0;
     const winPct='#00e644';
-    const unitsCol=perf.units>=0?'#00e644':'#ff1a1a';
     return`
     <div class="card period-card" style="padding:10px;border-top:2px solid var(--pc)">
       <div class="period-card-hdr" style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:7px;flex-wrap:wrap">
@@ -17196,10 +17185,6 @@ function renderOverall(){
           <div class="period-card-val" style="font-family:var(--orb);font-size:22px;font-weight:700;white-space:nowrap">${perf.w}W-${perf.l}L</div>
           <div style="font-family:var(--mono);font-size:13px;color:var(--t3)">RECORD</div>
         </div>
-        <div style="text-align:center;min-width:44px">
-          <div class="period-card-val" style="font-family:var(--orb);font-size:24px;font-weight:700;color:${empty?'var(--t3)':unitsCol}">${empty?'N/A':(perf.units>=0?'+':'')+perf.units.toFixed(1)}</div>
-          <div style="font-family:var(--mono);font-size:13px;color:var(--t3)">UNITS</div>
-        </div>
       </div>
     </div>`;};
 
@@ -17208,7 +17193,7 @@ function renderOverall(){
     const lsize=d.sub?'11px':'13px'; const lcol=d.sub?'var(--t3)':'var(--t)';
     if(d.n===0){if(d.always)return`<div style="display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.05);${indent}"><span style="font-family:var(--mono);font-size:${lsize};color:${lcol}">${d.lbl}</span><span style="font-family:var(--mono);font-size:14px;color:rgba(150,130,180,.35)">0W-0L</span></div>`;if(d.sub)return'';return`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05)"><span style="font-family:var(--mono);font-size:16px;color:var(--t3)">${d.lbl}</span><span style="font-family:var(--mono);font-size:15px;color:rgba(150,130,180,.35)">NO BETS YET</span></div>`;}
     const hh=showHH&&d.highHitN>0?`<span style="font-family:var(--mono);font-size:11px;color:var(--gc)" title="Win rate among picks the model flagged 75%+ win probability at lock">HH ${(d.highHitAcc*100).toFixed(0)}%·${d.highHitN}</span>`:'';
-    return`<div style="display:flex;justify-content:space-between;align-items:center;padding:${d.sub?'3px 0':'5px 0'};border-bottom:1px solid rgba(255,255,255,.05);${indent}"><span style="font-family:var(--mono);font-size:${lsize};color:${lcol}">${d.lbl}</span><div style="display:flex;gap:8px;align-items:center">${hh}<span style="font-family:var(--mono);font-size:14px"><span style="color:#00e644">${d.w}W</span>-<span style="color:#ff1a1a">${d.l}L</span></span><span style="font-family:var(--mono);font-size:11px;color:var(--nc);border:1px solid rgba(0,240,255,.35);padding:0 3px;border-radius:2px">${d.n}</span><span style="font-family:var(--mono);font-size:${lsize};font-weight:700;color:#00e644">${d.acc!==null?(d.acc*100).toFixed(0)+'%':'--'}</span><span style="font-family:var(--mono);font-size:14px;color:#00e644">${d.units>=0?'+':''}${d.units.toFixed(1)}u</span></div></div>`;
+    return`<div style="display:flex;justify-content:space-between;align-items:center;padding:${d.sub?'3px 0':'5px 0'};border-bottom:1px solid rgba(255,255,255,.05);${indent}"><span style="font-family:var(--mono);font-size:${lsize};color:${lcol}">${d.lbl}</span><div style="display:flex;gap:8px;align-items:center">${hh}<span style="font-family:var(--mono);font-size:14px"><span style="color:#00e644">${d.w}W</span>-<span style="color:#ff1a1a">${d.l}L</span></span><span style="font-family:var(--mono);font-size:11px;color:var(--nc);border:1px solid rgba(0,240,255,.35);padding:0 3px;border-radius:2px">${d.n}</span><span style="font-family:var(--mono);font-size:${lsize};font-weight:700;color:#00e644">${d.acc!==null?(d.acc*100).toFixed(0)+'%':'--'}</span></div></div>`;
   };
 
   const calRow=(b)=>{
@@ -17260,18 +17245,15 @@ function renderOverall(){
 
   // ── RENDER ────────────────────────────────────────────────────────────────
   let h=`
-  <div class="g4" style="gap:8px;margin-bottom:14px">
+  <div class="g3" style="gap:8px;margin-bottom:14px">
     <div class="card cp" style="text-align:center;padding:10px"><div style="font-family:var(--orb);font-size:30px;font-weight:700;color:${accColorG(acc)}">${acc!==null?(acc*100).toFixed(1)+'%':'--'}</div><div style="font-family:var(--mono);font-size:15px;color:var(--t3);margin-top:2px">WIN %</div></div>
     <div class="card cp" style="text-align:center;padding:10px"><div style="font-family:var(--orb);font-size:26px;font-weight:700"><span style="color:#00e644">${wins}W</span>-<span style="color:#ff1a1a">${losses}L</span></div><div style="font-family:var(--mono);font-size:15px;color:var(--t3);margin-top:2px">RECORD</div></div>
-    <div class="card cp" style="text-align:center;padding:10px"><div style="font-family:var(--orb);font-size:30px;font-weight:700;color:${unitColorG(atUnits)}">${atUnits>=0?'+':''}${atUnits.toFixed(1)}</div><div style="font-family:var(--mono);font-size:15px;color:var(--t3);margin-top:2px">UNITS${_pbTag()}</div></div>
     <div class="card cp" style="text-align:center;padding:10px"><div style="font-family:var(--orb);font-size:30px;font-weight:700;color:${curStreakType==='win'?'#00e644':'var(--hc)'}">${curStreak>0?curStreak+(curStreakType==='win'?'W':'L'):'--'}</div><div style="font-family:var(--mono);font-size:15px;color:var(--t3);margin-top:2px">STREAK</div></div>
   </div>`;
-  h+=_pbSummaryHTML();
 
   h+=`<div id="ovr-adj-tracker" style="margin-bottom:14px" data-alt-mode="compact">${_altTrackerHTML('compact')}</div>`;   // adjusted-line tracker
   // Recent Form — enhanced (last 25, last 10 W/L)
   if(recentForm.length){
-    const rfUnits=recentForm.reduce((a,p)=>p.outcome==='win'?a+(parseFloat(p.decOdds)||2)-1:p.outcome==='loss'?a-1:a,0);
     const last10dots=last10.map(p=>{const c=p.outcome==='win'?'#00e644':p.outcome==='push'?'#ffdd00':'#ff2090';const lbl=p.outcome==='win'?'W':p.outcome==='push'?'P':'L';const tip=`${p.sport||''} ${p.date||''} | ${p.betOn||''} | ${p.outcome?.toUpperCase()||''}`;return `<span title="${tip.replace(/"/g,"'")}" style="font-family:var(--mono);font-size:15px;font-weight:700;color:${c};background:${c}18;border:1px solid ${c}44;border-radius:3px;padding:2px 6px;cursor:default">${lbl}</span>`;}).join('<span style="color:var(--t3);margin:0 1px">·</span>');
     const rfStreakArr=[...recentForm].reverse();let rfStreak=0,rfSType='';for(const b of rfStreakArr){if(!rfSType)rfSType=b.outcome;if(b.outcome===rfSType)rfStreak++;else break;}
     h+=`<div class="card" style="margin-bottom:12px;padding:10px">
@@ -17279,7 +17261,6 @@ function renderOverall(){
         <span style="font-family:var(--mono);font-size:14px;letter-spacing:2px;color:var(--t3)">RECENT FORM — LAST ${recentForm.length} SETTLED</span>
         <div style="display:flex;gap:10px;align-items:center">
           <span style="font-family:var(--mono);font-size:15px;font-weight:700"><span style="color:#00e644">${rfW}W</span>–<span style="color:#ff1a1a">${rfL}L</span></span>
-          <span style="font-family:var(--mono);font-size:15px;color:${rfUnits>=0?'#00e644':'var(--hc)'}">${rfUnits>=0?'+':''}${rfUnits.toFixed(1)}u</span>
           <button onclick="renderOverall()" style="background:none;border:1px solid rgba(255,255,255,.15);color:var(--t3);font-family:var(--mono);font-size:14px;padding:1px 6px;border-radius:2px;cursor:pointer" title="Refresh">↻</button>
         </div>
       </div>
@@ -17362,8 +17343,8 @@ function renderOverall(){
 
   // Last N
   h+=`<div style="font-family:var(--mono);font-size:14px;letter-spacing:3px;color:var(--pc);margin:12px 0 6px">LAST N PERFORMANCE</div>
-  <div class="card" style="margin-bottom:14px;overflow-x:auto"><table class="dt" style="font-size:16px"><thead><tr><th style="color:#fff">WINDOW</th><th style="color:#fff">WIN%</th><th style="color:#fff">RECORD</th><th style="color:#fff">UNITS</th></tr></thead><tbody>
-  ${lastNData.map(d=>{const ac=d.acc;return`<tr><td style="color:var(--t3)">LAST ${d.n}</td><td style="color:${accColorG(ac)};font-weight:700">${ac!==null?(ac*100).toFixed(0)+'%':'--'}</td><td><span style="color:#00e644">${d.w}W</span>-<span style="color:#ff1a1a">${d.l}L</span></td><td style="color:${unitColorG(d.units)}">${d.units>=0?'+':''}${d.units.toFixed(1)}u</td></tr>`;}).join('')}
+  <div class="card" style="margin-bottom:14px;overflow-x:auto"><table class="dt" style="font-size:16px"><thead><tr><th style="color:#fff">WINDOW</th><th style="color:#fff">WIN%</th><th style="color:#fff">RECORD</th></tr></thead><tbody>
+  ${lastNData.map(d=>{const ac=d.acc;return`<tr><td style="color:var(--t3)">LAST ${d.n}</td><td style="color:${accColorG(ac)};font-weight:700">${ac!==null?(ac*100).toFixed(0)+'%':'--'}</td><td><span style="color:#00e644">${d.w}W</span>-<span style="color:#ff1a1a">${d.l}L</span></td></tr>`;}).join('')}
   </tbody></table></div>`;
 
   // All Time
@@ -17372,7 +17353,6 @@ function renderOverall(){
     <div style="display:flex;justify-content:space-evenly;flex-wrap:wrap;gap:10px;text-align:center">
       <div><div style="font-family:var(--orb);font-size:26px;font-weight:700;color:${accColorG(acc)}">${acc!==null?(acc*100).toFixed(1)+'%':'--'}</div><div style="font-family:var(--mono);font-size:14px;color:var(--t3)">WIN%</div></div>
       <div><div style="font-family:var(--orb);font-size:26px;font-weight:700"><span style="color:#00e644">${wins}W</span>-<span style="color:#ff1a1a">${losses}L</span></div><div style="font-family:var(--mono);font-size:14px;color:var(--t3)">RECORD</div></div>
-      <div><div style="font-family:var(--orb);font-size:26px;font-weight:700;color:${unitColorG(atUnits)}">${atUnits>=0?'+':''}${atUnits.toFixed(1)}u</div><div style="font-family:var(--mono);font-size:14px;color:var(--t3)">UNITS</div></div>
       <div><div style="font-family:var(--orb);font-size:26px;font-weight:700;color:var(--nc)">${settled.length}</div><div style="font-family:var(--mono);font-size:14px;color:var(--t3)">BETS</div></div>
       <div><div style="font-family:var(--orb);font-size:26px;font-weight:700;color:var(--nc)">${pending.length}</div><div style="font-family:var(--mono);font-size:14px;color:var(--t3)">PENDING</div></div>
     </div>
@@ -18290,7 +18270,6 @@ function renderOverallHistory(sportFilter,dateFrom,dateTo){
           <span style="font-family:var(--mono);font-size:15px;color:#00e644">${pr.w}W</span>
           <span style="font-family:var(--mono);font-size:15px;color:var(--hc)">${pr.l}L</span>
           <span style="font-family:var(--mono);font-size:15px;font-weight:700;color:${pctCol(pr.pct)}">${pr.pct!==null?(pr.pct*100).toFixed(0)+'%':'--'}</span>
-          <span style="font-family:var(--mono);font-size:14px;color:${uCol2(pr.u)}">${pr.u>=0?'+':''}${pr.u.toFixed(1)}u</span>
         </div>
       </div>
       <div id="${fid}" style="display:${startOpen?'block':'none'};padding:7px 4px 2px;border:1px solid rgba(240,0,255,.1);border-top:none;border-radius:0 0 3px 3px;background:rgba(4,0,12,.45)">
@@ -18318,7 +18297,6 @@ function renderOverallHistory(sportFilter,dateFrom,dateTo){
           <span style="font-family:var(--mono);font-size:15px;color:#00e644">${pr.w}W</span>
           <span style="font-family:var(--mono);font-size:15px;color:var(--hc)">${pr.l}L</span>
           <span style="font-family:var(--mono);font-size:15px;font-weight:700;color:${pctCol(pr.pct)}">${pr.pct!==null?(pr.pct*100).toFixed(0)+'%':'--'}</span>
-          <span style="font-family:var(--mono);font-size:14px;color:${uCol2(pr.u)}">${pr.u>=0?'+':''}${pr.u.toFixed(1)}u</span>
         </div>
       </div>
       <div id="${fid}" data-lazy="1" style="display:none;padding:7px;border:1px solid rgba(0,240,255,.1);border-top:none;border-radius:0 0 3px 3px;background:rgba(0,10,20,.4)"></div>
@@ -18341,7 +18319,6 @@ function renderOverallHistory(sportFilter,dateFrom,dateTo){
           <span style="font-family:var(--mono);font-size:15px;color:#00e644">${pr.w}W</span>
           <span style="font-family:var(--mono);font-size:15px;color:var(--hc)">${pr.l}L</span>
           <span style="font-family:var(--mono);font-size:15px;font-weight:700;color:${pctCol(pr.pct)}">${pr.pct!==null?(pr.pct*100).toFixed(0)+'%':'--'}</span>
-          <span style="font-family:var(--mono);font-size:14px;color:${uCol2(pr.u)}">${pr.u>=0?'+':''}${pr.u.toFixed(1)}u</span>
         </div>
       </div>
       <div id="${fid}" data-lazy="1" style="display:none;padding:7px;border:1px solid rgba(187,255,0,.1);border-top:none;border-radius:0 0 3px 3px;background:rgba(0,8,0,.3)"></div>
@@ -18394,7 +18371,7 @@ function renderOverallHistory(sportFilter,dateFrom,dateTo){
   const archHtml=Object.entries(_filteredYears).sort((a,b)=>b[0].localeCompare(a[0])).map(([yk,{bets,months}])=>yearFolder(yk,bets,months)).join('');
 
   const totPr=perf(all);
-  const summaryBar=totPr.n?`<div style="font-family:var(--mono);font-size:15px;color:var(--t3);margin-bottom:8px">${all.length} total · <span style="color:#00e644">${totPr.w}W</span> <span style="color:var(--hc)">${totPr.l}L</span> · <span style="color:${pctCol(totPr.pct)};font-weight:700">${totPr.pct!==null?(totPr.pct*100).toFixed(1)+'%':''}</span> · <span style="color:${uCol2(totPr.u)}">${totPr.u>=0?'+':''}${totPr.u.toFixed(1)}u</span></div>`:'';
+  const summaryBar=totPr.n?`<div style="font-family:var(--mono);font-size:15px;color:var(--t3);margin-bottom:8px">${all.length} total · <span style="color:#00e644">${totPr.w}W</span> <span style="color:var(--hc)">${totPr.l}L</span> · <span style="color:${pctCol(totPr.pct)};font-weight:700">${totPr.pct!==null?(totPr.pct*100).toFixed(1)+'%':''}</span></div>`:'';
   el.innerHTML=filterHtml+summaryBar
     +(recentBets.length?`<div style="font-family:var(--mono);font-size:14px;color:var(--t3);letter-spacing:2px;margin-bottom:5px">// RECENT — ${recentBets.length} BETS</div>`+recentHtml:'')
     +(_allYears.length?`<div style="font-family:var(--mono);font-size:14px;color:var(--nc);letter-spacing:2px;margin:10px 0 6px">// HISTORY ARCHIVE — ${archivedBets.length} BETS</div>`+yearFilterHtml+archHtml:'')
@@ -18426,7 +18403,7 @@ function _ovrArchiveHtml(){
     }
     return`<div style="margin-bottom:5px"><div onclick="_ovrArchSport('${k}')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.08);border-radius:3px;background:rgba(0,0,0,.25)">
       <span style="font-family:var(--orb);font-size:15px;font-weight:700;color:var(--t)"><span style="font-family:var(--mono);color:rgba(220,190,255,.45)">${open?'▼':'▶'}</span> ${k} <span style="font-family:var(--mono);font-size:13px;color:rgba(220,190,255,.35)">${bets.length} picks</span></span>
-      <span style="font-family:var(--mono);font-size:14px"><span style="color:#00e644">${r.w}W</span> <span style="color:var(--hc)">${r.l}L</span> <span style="color:${r.u>=0?'#00e644':'#ff1a1a'}">${r.u>=0?'+':''}${r.u.toFixed(1)}u</span></span></div>${open?`<div style="padding:7px 4px 2px">${rows}</div>`:''}</div>`;
+      <span style="font-family:var(--mono);font-size:14px"><span style="color:#00e644">${r.w}W</span> <span style="color:var(--hc)">${r.l}L</span></span></div>${open?`<div style="padding:7px 4px 2px">${rows}</div>`:''}</div>`;
   }).join('');
   return`<div id="ovr-archive">${hdr}<div style="margin-top:6px">${folders}</div></div>`;
 }
@@ -18632,7 +18609,7 @@ function renderAdaptiveLearning(){
     const units=bets.reduce((a,p)=>a+(p.outcome==='win'?(parseFloat(p.decOdds)||2)-1:p.outcome==='push'?0:-1),0);
     // Per-league inside group
     const _lgLabel={PL:'PREMIER LEAGUE',LIGA:'LA LIGA',BL:'BUNDESLIGA',BUND:'BUNDESLIGA',CL:'CHAMPIONS LEAGUE',SERIEA:'SERIE A',MLS:'MLS',NHL:'NHL',NBA:'NBA',NFL:'NFL'};
-    const leagueRows=sports.map(s=>{const lb=bets.filter(p=>window._normSport(p)===s);if(!lb.length)return'';const lw=lb.filter(p=>p.outcome==='win').length;const ll=lb.length-lw;const lu=lb.reduce((a,p)=>a+(p.outcome==='win'?(parseFloat(p.decOdds)||2)-1:p.outcome==='push'?0:-1),0);const lacc=lb.length?lw/lb.length:null;return`<div style="display:flex;justify-content:space-between;padding:3px 8px 3px 20px;border-top:1px solid rgba(255,255,255,.04)"><span style="font-family:var(--mono);font-size:15px;color:var(--t3)">${_lgLabel[s]||s}</span><span style="font-family:var(--mono);font-size:15px"><span style="color:#00e644">${lw}W</span>-<span style="color:#ff1a1a">${ll}L</span></span><span style="font-family:var(--mono);font-size:15px;font-weight:700;color:#00e644">${lacc!==null?(lacc*100).toFixed(0)+'%':'--'}</span><span style="font-family:var(--mono);font-size:14px;color:#00e644">${lu>=0?'+':''}${lu.toFixed(1)}u</span></div>`;}).filter(Boolean).join('');
+    const leagueRows=sports.map(s=>{const lb=bets.filter(p=>window._normSport(p)===s);if(!lb.length)return'';const lw=lb.filter(p=>p.outcome==='win').length;const ll=lb.length-lw;const lu=lb.reduce((a,p)=>a+(p.outcome==='win'?(parseFloat(p.decOdds)||2)-1:p.outcome==='push'?0:-1),0);const lacc=lb.length?lw/lb.length:null;return`<div style="display:flex;justify-content:space-between;padding:3px 8px 3px 20px;border-top:1px solid rgba(255,255,255,.04)"><span style="font-family:var(--mono);font-size:15px;color:var(--t3)">${_lgLabel[s]||s}</span><span style="font-family:var(--mono);font-size:15px"><span style="color:#00e644">${lw}W</span>-<span style="color:#ff1a1a">${ll}L</span></span><span style="font-family:var(--mono);font-size:15px;font-weight:700;color:#00e644">${lacc!==null?(lacc*100).toFixed(0)+'%':'--'}</span></div>`;}).filter(Boolean).join('');
     const fid2='adsp_'+grp;
     const l2=bets.length-w;
     html+=`<div style="border:1px solid rgba(255,255,255,.08);border-radius:3px;overflow:hidden">
@@ -18641,7 +18618,6 @@ function renderAdaptiveLearning(){
         <div style="display:flex;gap:8px;align-items:center">
           <span style="font-family:var(--mono);font-size:15px"><span style="color:#00e644">${w}W</span>-<span style="color:#ff1a1a">${l2}L</span></span>
           <span style="font-family:var(--mono);font-size:16px;font-weight:700;color:#00e644">${acc!==null?(acc*100).toFixed(1)+'%':'--'}</span>
-          <span style="font-family:var(--mono);font-size:15px;color:#00e644">${units>=0?'+':''}${units.toFixed(1)}u</span>
         </div>
       </div>
       <div id="${fid2}" style="display:none;background:rgba(4,0,12,.5)">${leagueRows}</div>
@@ -18672,7 +18648,6 @@ function renderAdaptiveLearning(){
         <div style="font-family:var(--mono);font-size:14px;color:var(--pc);margin-bottom:3px">${typeMap[t.bt]||t.bt}</div>
         <div style="font-family:var(--orb);font-size:24px;font-weight:700;color:#00e644">${t.acc!==null?(t.acc*100).toFixed(0)+'%':'--'}</div>
         <div style="font-family:var(--mono);font-size:14px;margin-top:2px"><span style="color:#00e644">${t.w}W</span>-<span style="color:#ff1a1a">${t.n-t.w}L</span></div>
-        <div style="font-family:var(--mono);font-size:14px;color:#00e644">${t.units>=0?'+':''}${t.units.toFixed(1)}u</div>
       </div>`).join('')}
     </div>`;
   }
@@ -21361,9 +21336,9 @@ window._tpAdjLock=_tpAdjLock;
 // ══ HOME > MOMENTUM (interactive, 2026-10-09 owner request) ═══════════════════════════════════════════════════════════════════════════════════════
 // "// MOMENTUM — LAST 7D VS ALL-TIME" (windows: rolling 7D / 14D, THIS MONTH, LAST MONTH): is the recent window running hot or cold against the all-time baseline.  The headline numbers keep the ORIGINAL rules so the widget can never disagree with the
 // cards beside it: the window stats use lockedAt >= now - N days (7D = exactly the ROLLING 7D card), the baseline is the all-time win% of the same in-scope picks (_cvScoped), hot/cold = +/-5 points
-// with at least 5 settled bets.  New: window chips (7D / 14D / THIS MONTH / LAST MONTH), metric (WIN % / UNITS), view (DAILY bars / TREND line), sport filter, hover/tap/keyboard tooltips, a baseline line + hot/cold band,
+// with at least 5 settled bets.  New: window chips (7D / 14D / THIS MONTH / LAST MONTH), view (DAILY bars / TREND line), sport filter, hover/tap/keyboard tooltips, a baseline line + hot/cold band,
 // and click-to-pin a day to see the picks behind it.  State lives in window._momS (survives the 60 s home re-render); data in window._momData (built by _momBuild from the home page's kept bets).
-window._momS=window._momS||{win:7,metric:'pct',view:'bars',sport:'ALL',pin:null,cur:null};
+window._momS=window._momS||{win:7,view:'bars',sport:'ALL',pin:null,cur:null};
 const _MOM_SPORTS=['ALL','FOOTBALL','BASKETBALL','HOCKEY','SOCCER'];
 const _MOM_KEEP_DAYS=75;       // enough history for LAST MONTH (up to ~62 days back) plus the rolling windows
 function _momBuild(kept,nowMs,moFrom,lmFrom){
@@ -21428,7 +21403,6 @@ function _momStatus(win,base){
   return{arrow:'▬',col:'var(--t3)',lbl:win.n>0?`LOW SAMPLE (${win.n} BET${win.n===1?'':'S'})`:'NOT ENOUGH DATA',delta,zone:null};
 }
 function _momDateLbl(ds){return new Date(ds+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});}
-function _momU(u){return(u>=0?'+':'')+u.toFixed(1)+'u';}
 function _momChip(grp,val,label,on){return`<button type="button" class="mom-chip${on?' on':''}" data-mom="${grp}:${val}" aria-pressed="${on?'true':'false'}"><span>${label}</span></button>`;}
 const _MOM_G='#00e644',_MOM_P='#ff2090',_MOM_N='#9aabb8';
 const _MOM_LASTN=25;      // results shown in the LAST strip (owner 2026-10-10: 10 -> 25)
@@ -21490,25 +21464,19 @@ function _momBarPath(x,y,w,h,up,r){
 }
 function _momChartSVG(days,base,W,S,col,sp){
   const wide=W>=560,H=wide?212:198,ml=wide?38:32,mr=wide?48:42,mt=20,mb=46,iw=Math.max(60,W-ml-mr),ih=H-mt-mb,N=days.length,cw=iw/N;
-  const pct=S.metric==='pct',line=S.view==='line';
+  const line=S.view==='line';
   const X=i=>ml+cw*i+cw/2;
   let yMin,yMax,ticks;
-  if(pct&&line){   // trend: zoom the y-axis around the baseline so small drifts are visible
+  if(line){   // trend: zoom the y-axis around the baseline so small drifts are visible
     const vs=days.map(d=>d.roll.n>=3?d.roll.pct:null).filter(v=>v!=null).concat(base!=null?[base-.06,base+.06]:[.45,.75]);
     yMin=Math.max(0,Math.floor((Math.min(...vs)-.03)*20)/20);yMax=Math.min(1,Math.ceil((Math.max(...vs)+.03)*20)/20);
     if(yMax-yMin<.2){const c=(yMax+yMin)/2;yMin=Math.max(0,c-.1);yMax=Math.min(1,c+.1);}
     const stp=Math.max(.05,Math.ceil((yMax-yMin)/4*20)/20);ticks=[];for(let t=yMin;t<=yMax+1e-9;t+=stp)ticks.push(+t.toFixed(4));
-  }else if(pct){yMin=0;yMax=1;ticks=[0,.25,.5,.75,1];}
-  else{
-    const vals=line?days.map(d=>d.cum):days.map(d=>d.u);
-    let lo=Math.min(0,...vals),hi=Math.max(0,...vals);if(hi-lo<2){hi+=1;lo-=1;}
-    const step=[1,2,5,10,20,50].find(s=>(hi-lo)/s<=5)||50;lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;yMin=lo;yMax=hi;
-    ticks=[];for(let t=lo;t<=hi+1e-9;t+=step)ticks.push(t);
-  }
+  }else{yMin=0;yMax=1;ticks=[0,.25,.5,.75,1];}
   const Y=v=>mt+ih-(v-yMin)/((yMax-yMin)||1)*ih,f=v=>(+v).toFixed(1);
   const defs=`<defs><linearGradient id="momgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5dff85"/><stop offset="1" stop-color="#00b836"/></linearGradient><linearGradient id="momgP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff63b3"/><stop offset="1" stop-color="#c4105f"/></linearGradient><linearGradient id="momgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".38"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>`;
   let g='';
-  ticks.forEach(t=>{g+=`<line class="mom-gl" x1="${ml}" x2="${W-mr}" y1="${f(Y(t))}" y2="${f(Y(t))}"/><text class="mom-ax" x="${ml-6}" y="${f(Y(t)+3.5)}" text-anchor="end">${pct?Math.round(t*100)+'%':(t>0?'+':'')+t+'u'}</text>`;});
+  ticks.forEach(t=>{g+=`<line class="mom-gl" x1="${ml}" x2="${W-mr}" y1="${f(Y(t))}" y2="${f(Y(t))}"/><text class="mom-ax" x="${ml-6}" y="${f(Y(t)+3.5)}" text-anchor="end">${Math.round(t*100)+'%'}</text>`;});
   // x labels count back from the last day so TODAY is always labelled and spacing is even
   const fit=Math.max(2,Math.floor(iw/54)),every=Math.max(1,Math.ceil(N/fit)),isToday=sp.to===_momDs(window._momData.now);
   for(let i=N-1;i>=0;i-=every){const t=(i===N-1&&isToday);g+=`<text class="mom-ax${t?' td':''}" x="${f(X(i))}" y="${H-5}" text-anchor="middle">${t?'TODAY':_momDateLbl(days[i].ds)}</text>`;}
@@ -21517,36 +21485,27 @@ function _momChartSVG(days,base,W,S,col,sp){
   let bg='';
   if(w0>0){bg+=`<rect class="mom-winbg" x="${f(ml+cw*w0)}" y="${mt}" width="${f(iw-cw*w0)}" height="${ih}"/><line class="mom-win0" x1="${f(ml+cw*w0)}" x2="${f(ml+cw*w0)}" y1="${mt}" y2="${mt+ih}"/>${sp.today?'':`<text class="mom-winl" x="${f(ml+cw*w0+5)}" y="${mt+10}">${sp.win}D WINDOW ▸</text>`}`;}
   let body='';
-  if(pct&&base!=null){   // hot/cold band (+/-5 points of the all-time baseline) in both views
+  if(base!=null){   // hot/cold band (+/-5 points of the all-time baseline) in both views
     const yh=Y(Math.min(yMax,base+.05)),yc=Y(Math.max(yMin,base-.05));
     body+=`<rect class="mom-band" x="${ml}" y="${f(yh)}" width="${iw}" height="${f(Math.max(1,yc-yh))}"/><line class="mom-bhot" x1="${ml}" x2="${W-mr}" y1="${f(yh)}" y2="${f(yh)}"/><line class="mom-bcold" x1="${ml}" x2="${W-mr}" y1="${f(yc)}" y2="${f(yc)}"/>`;
     if(wide&&line&&yc-yh>26&&base+.05<=yMax&&base-.05>=yMin)body+=`<text class="mom-bl h" x="${ml+4}" y="${f(yh-3)}">HOT LINE +5pp</text><text class="mom-bl c" x="${ml+4}" y="${f(yc+10)}">COLD LINE −5pp</text>`;
   }
-  if(!pct||!line){if(!pct)body+=`<line class="mom-zero" x1="${ml}" x2="${W-mr}" y1="${f(Y(0))}" y2="${f(Y(0))}"/>`;}
   if(!line){
     const bw=Math.max(4,Math.min(46,cw*0.62));let gg='',gp='',ev='';
     days.forEach((d,i)=>{
       const pre=i<w0?' mom-pre':'',x=X(i)-bw/2;
-      if(pct){
-        if(d.pct==null){body+=`<rect class="mom-empty${pre}" x="${f(x)}" y="${f(Y(0)-2)}" width="${f(bw)}" height="2" rx="1"/>`;return;}
-        const top=Y(d.pct),h=Math.max(3,Y(0)-top),up=d.pct>=(base||0);
-        const el=`<path class="mom-bar2${pre}" style="--d:${i*22}ms" d="${_momBarPath(x,Y(0)-h,bw,h,true,Math.min(4,bw/2))}" fill="url(#${up?'momgG':'momgP'})"/>`;
-        if(up)gg+=el;else gp+=el;
-        if(cw>=38)ev+=`<text class="mom-bv${pre}" x="${f(X(i))}" y="${f(Y(0)-h-4)}" text-anchor="middle">${Math.round(d.pct*100)}%</text>`;
-      }else{
-        if(!d.n){body+=`<rect class="mom-empty${pre}" x="${f(x)}" y="${f(Y(0)-1)}" width="${f(bw)}" height="2" rx="1"/>`;return;}
-        const y=Y(d.u),z=Y(0),top=Math.min(y,z),h=Math.max(3,Math.abs(y-z)),up=d.u>=0;
-        const el=`<path class="mom-bar2${up?'':' dn'}${pre}" style="--d:${i*22}ms" d="${_momBarPath(x,top,bw,h,up,Math.min(4,bw/2))}" fill="url(#${up?'momgG':'momgP'})"/>`;
-        if(up)gg+=el;else gp+=el;
-        if(cw>=38)ev+=`<text class="mom-bv${pre}" x="${f(X(i))}" y="${f(up?top-4:top+h+11)}" text-anchor="middle">${_momU(d.u)}</text>`;
-      }
+      if(d.pct==null){body+=`<rect class="mom-empty${pre}" x="${f(x)}" y="${f(Y(0)-2)}" width="${f(bw)}" height="2" rx="1"/>`;return;}
+      const top=Y(d.pct),h=Math.max(3,Y(0)-top),up=d.pct>=(base||0);
+      const el=`<path class="mom-bar2${pre}" style="--d:${i*22}ms" d="${_momBarPath(x,Y(0)-h,bw,h,true,Math.min(4,bw/2))}" fill="url(#${up?'momgG':'momgP'})"/>`;
+      if(up)gg+=el;else gp+=el;
+      if(cw>=38)ev+=`<text class="mom-bv${pre}" x="${f(X(i))}" y="${f(Y(0)-h-4)}" text-anchor="middle">${Math.round(d.pct*100)}%</text>`;
     });
     body+=`<g class="mom-gg">${gg}</g><g class="mom-gp">${gp}</g>${ev}`;
   }else{
-    const pts=days.map((d,i)=>pct?(d.roll.n>=3?{x:X(i),y:Y(d.roll.pct),v:d.roll.pct}:null):{x:X(i),y:Y(d.cum),v:d.cum});
+    const pts=days.map((d,i)=>d.roll.n>=3?{x:X(i),y:Y(d.roll.pct),v:d.roll.pct}:null);
     let run=[];const segs=[];
     pts.forEach(p=>{if(p)run.push(p);else{if(run.length)segs.push(run);run=[];}});if(run.length)segs.push(run);
-    const floorY=Y(pct?yMin:Math.max(yMin,Math.min(0,yMax)));
+    const floorY=Y(yMin);
     segs.forEach(sg=>{
       const path=sg.map((p,k)=>(k?'L':'M')+f(p.x)+','+f(p.y)).join(' ');
       if(sg.length>1)body+=`<path class="mom-area" d="${path} L${f(sg[sg.length-1].x)},${f(floorY)} L${f(sg[0].x)},${f(floorY)} Z" fill="url(#momgA)"/>`;
@@ -21557,10 +21516,10 @@ function _momChartSVG(days,base,W,S,col,sp){
     if(last){
       body+=`<circle class="mom-halo" cx="${f(last.x)}" cy="${f(last.y)}" r="9" fill="${col}"/><circle class="mom-end" cx="${f(last.x)}" cy="${f(last.y)}" r="4.6" stroke="${col}"/>`;
       const ly=last.y-12<mt+4?last.y+17:last.y-11;
-      body+=`<text class="mom-ev" x="${f(Math.min(W-mr,last.x+4))}" y="${f(ly)}" text-anchor="end" fill="${col}">${pct?(last.v*100).toFixed(0)+'%':_momU(last.v)}</text>`;
+      body+=`<text class="mom-ev" x="${f(Math.min(W-mr,last.x+4))}" y="${f(ly)}" text-anchor="end" fill="${col}">${(last.v*100).toFixed(0)+'%'}</text>`;
     }
   }
-  if(pct&&base!=null){
+  if(base!=null){
     const yb=Y(base),cx=W-mr+4;
     body+=`<line class="mom-base" x1="${ml}" x2="${W-mr}" y1="${f(yb)}" y2="${f(yb)}"/><rect class="mom-bchip" x="${cx}" y="${f(yb-8)}" width="${mr-6}" height="16" rx="3"/><text class="mom-basel" x="${f(cx+(mr-6)/2)}" y="${f(yb+3.5)}" text-anchor="middle">${(base*100).toFixed(1)}%</text>`;
   }
@@ -21583,7 +21542,7 @@ function _momPinHTML(days){
   const S=window._momS;if(S.pin==null||!days[S.pin])return'';
   const d=days[S.pin];
   const rows=d.day.length?d.day.slice().sort((a,b)=>a.lk-b.lk).slice(0,14).map(p=>`<div class="mom-pr"><span class="mom-tag">${(p.lg||p.sp).replace(/</g,'&lt;')}</span><span class="mom-pb">${(p.bet||p.gm).replace(/</g,'&lt;')}</span><span class="mom-po ${p.o?'w':'l'}">${p.o?'WIN':'LOSS'}</span></div>`).join('')+(d.day.length>14?`<div class="mom-more">+${d.day.length-14} more</div>`:''):'<div class="mom-more">No settled bets on this day.</div>';
-  return`<div class="mom-panel"><div class="mom-pinh"><span>${_momDateLbl(d.ds).toUpperCase()} · ${d.n} BET${d.n===1?'':'S'}${d.n?` · ${d.w}W-${d.l}L · ${(d.pct*100).toFixed(0)}% · ${_momU(d.u)}`:''}</span><button type="button" class="mom-x" data-mom="pin:none" aria-label="Close"><span>✕</span></button></div>${rows}</div>`;
+  return`<div class="mom-panel"><div class="mom-pinh"><span>${_momDateLbl(d.ds).toUpperCase()} · ${d.n} BET${d.n===1?'':'S'}${d.n?` · ${d.w}W-${d.l}L · ${(d.pct*100).toFixed(0)}%`:''}</span><button type="button" class="mom-x" data-mom="pin:none" aria-label="Close"><span>✕</span></button></div>${rows}</div>`;
 }
 function _momWidth(){
   const el=document.getElementById('mom-widget');
@@ -21603,10 +21562,10 @@ function _momHTML(){
   const col=st.col==='var(--t3)'?_MOM_N:st.col;
   const scr=st.zone==='h'?'0,230,68':st.zone==='c'?'255,32,144':'154,171,184';
   // one-shot entrance only when the figures changed (or within 1.5 s of that, so the post-mount width re-fit keeps it); pin/hover/60 s re-renders stay still
-  const key=[S.win,S.metric,S.view,S.sport,win.n,win.w,list.length].join('|'),nowT=Date.now();
+  const key=[S.win,S.view,S.sport,win.n,win.w,list.length].join('|'),nowT=Date.now();
   let anim;if(window._momKey!==key){window._momKey=key;window._momAnimAt=nowT;anim=true;}else anim=(nowT-(window._momAnimAt||0))<1500;
   const seg=(lbl,body)=>`<div class="mom-grp"><span class="mom-l">${lbl}</span><div class="mom-seg" role="group" aria-label="${lbl.toLowerCase()}">${body}</div></div>`;
-  const ctl=`<div class="mom-ctl">${seg('WINDOW',[['td','TODAY'],[7,'7D'],[14,'14D'],['tm','THIS MONTH'],['lm','LAST MONTH']].map(([v,l])=>_momChip('win',v,l,String(S.win)===String(v))).join(''))}${seg('METRIC',_momChip('metric','pct','WIN %',S.metric==='pct')+_momChip('metric','u','UNITS',S.metric==='u'))}${seg('VIEW',_momChip('view','bars','DAILY',S.view==='bars')+_momChip('view','line','TREND',S.view==='line'))}</div>`;
+  const ctl=`<div class="mom-ctl">${seg('WINDOW',[['td','TODAY'],[7,'7D'],[14,'14D'],['tm','THIS MONTH'],['lm','LAST MONTH']].map(([v,l])=>_momChip('win',v,l,String(S.win)===String(v))).join(''))}${seg('VIEW',_momChip('view','bars','DAILY',S.view==='bars')+_momChip('view','line','TREND',S.view==='line'))}</div>`;
   // sport breakdown = the sport filter: each chip shows that sport's window win% against its own all-time tick
   const sportChip=s=>{
     const ps=inWin(s==='ALL'?D.picks:D.picks.filter(p=>p.sp===s)),a=_momAgg(ps),b0=D.allTime[s]||{w:0,l:0},bn=b0.w+b0.l,b=bn?b0.w/bn:null;
@@ -21615,14 +21574,13 @@ function _momHTML(){
     return`<button type="button" class="mom-chip mom-sc${S.sport===s?' on':''}" data-mom="sport:${s}" aria-pressed="${S.sport===s?'true':'false'}" aria-label="${lbl}" title="${lbl}"><span class="mom-sn">${s}</span><span class="mom-sv" style="color:${c}">${a.pct!=null?Math.round(a.pct*100)+'%':'--'}</span><i class="mom-sb"><b style="width:${a.pct!=null?(a.pct*100).toFixed(0):0}%;background:${c}"></b>${b!=null?`<u style="left:calc(${(b*100).toFixed(1)}% - 1px)"></u>`:''}</i></button>`;
   };
   const sports=`<div class="mom-grp" style="margin-bottom:10px"><span class="mom-l" style="margin-bottom:3px">SPORT FILTER · WINDOW WIN % <span style="color:var(--gc)">(| = ALL-TIME)</span></span><div class="mom-sports" style="margin-bottom:0">${_MOM_SPORTS.map(sportChip).join('')}</div></div>`;
-  // KPI tiles (order is part of the contract: win %, all-time, vs baseline, units)
+  // KPI tile: the window win % (the current streak is shown on the LAST strip below)
   const wd=list.slice(sp.month?0:-(sp.today?7:sp.win));      // TODAY: the tile sparklines show the last 7 days for context
-  let cu=0;const cumv=wd.map(d=>cu+=d.u),pctv=wd.map(d=>d.roll.n>=2?d.roll.pct:null),dltv=wd.map(d=>(d.roll.n>=3&&base!=null)?(d.roll.pct-base)*100:null);
+  const pctv=wd.map(d=>d.roll.n>=2?d.roll.pct:null);
   const rise=i=>`style="--d:${i*70}ms"`;
   const tile=(i,k,v,sub,c,tail)=>`<div class="mom-tile mom-rise" style="--d:${i*70}ms;--tc:${c||'rgba(255,255,255,.18)'}"><div class="mom-k">${k}</div><div class="mom-v" style="color:${c||'var(--t)'}">${v}</div><div class="mom-s">${sub||'&nbsp;'}</div>${tail||''}</div>`;
   const tiles=`<div class="mom-tiles">${
-    tile(0,sp.tile+' WIN %',win.pct!=null?(win.pct*100).toFixed(1)+'%':'--',`${win.w}W-${win.l}L · n${win.n}`,col,_momSpark(pctv,col,false))}${
-    tile(1,sp.tile+' UNITS',_momU(win.u),streak?`<span class="mom-streak" style="color:${streak.t?_MOM_G:_MOM_P}">STREAK ${streak.n}${streak.t?'W':'L'}</span>`:'',win.n?(win.u>=0?_MOM_G:_MOM_P):_MOM_N,_momSpark(cumv,win.n?(win.u>=0?_MOM_G:_MOM_P):_MOM_N,true))}</div>`;
+    tile(0,sp.tile+' WIN %',win.pct!=null?(win.pct*100).toFixed(1)+'%':'--',`${win.w}W-${win.l}L · n${win.n}`,col,_momSpark(pctv,col,false))}</div>`;
   // last 10 settled results, current streak highlighted
   const l10=sorted.slice(-_MOM_LASTN),sn=streak?Math.min(streak.n,l10.length):0;
   const pips=l10.map((p,i)=>{
@@ -21635,9 +21593,9 @@ function _momHTML(){
   const meter=`<div class="mom-meter mom-rise" style="--d:0ms">${_momGaugeSVG(st,col)}<div class="mom-badge">${st.arrow} ${st.lbl}</div><div class="mom-mcap">${sp.tile} <b>${win.pct!=null?(win.pct*100).toFixed(1)+'%':'--'}</b> vs ALL-TIME <em>${base!=null?(base*100).toFixed(1)+'%':'--'}</em></div></div>`;
   const W=_momWidth();window._momW=W;setTimeout(_momFit,0);
   const svg=_momChartSVG(list,base,W,S,col,sp);
-  const hint=S.view==='bars'?'DAILY '+(S.metric==='pct'?'WIN %':'UNITS')+' BY GAME DATE':(sp.month?'MONTH-TO-DATE ':sp.today?'DAY-BY-DAY ':'TRAILING '+sp.win+'-DAY ')+(S.metric==='pct'?'WIN % (3+ BETS)':'CUMULATIVE UNITS');
+  const hint=S.view==='bars'?'DAILY WIN % BY GAME DATE':(sp.month?'MONTH-TO-DATE ':sp.today?'DAY-BY-DAY ':'TRAILING '+sp.win+'-DAY ')+'WIN % (3+ BETS)';
   const lg=(c,t)=>`<span><i class="${c}"></i>${t}</span>`;
-  const legend=`<div class="mom-legend" aria-hidden="true">${S.view==='bars'?(S.metric==='pct'?lg('gw','AT/ABOVE ALL-TIME')+lg('gl','BELOW'):lg('gw','PROFIT DAY')+lg('gl','LOSS DAY')):lg('gt',S.metric==='pct'?'ROLLING WIN %':'CUMULATIVE UNITS')}${S.metric==='pct'?lg('gb','ALL-TIME')+lg('gz','±5pp HOT/COLD BAND'):''}${lg('gd','1 DOT = 1 BET (W/L)')}${(!sp.month&&sp.win<list.length)?lg('gz',(sp.today?'TODAY':sp.win+'D WINDOW')+' (BRIGHT)'):''}</div>`;
+  const legend=`<div class="mom-legend" aria-hidden="true">${S.view==='bars'?lg('gw','AT/ABOVE ALL-TIME')+lg('gl','BELOW'):lg('gt','ROLLING WIN %')}${lg('gb','ALL-TIME')+lg('gz','±5pp HOT/COLD BAND')}${lg('gd','1 DOT = 1 BET (W/L)')}${(!sp.month&&sp.win<list.length)?lg('gz',(sp.today?'TODAY':sp.win+'D WINDOW')+' (BRIGHT)'):''}</div>`;
   return`<div class="mom-in${anim?' mom-anim':''}" style="--sc:${col};--scr:${scr}"><div class="mom-accent"></div>
     <div class="mom-top"><span class="mom-title">// MOMENTUM — ${sp.title} VS ALL-TIME</span><span class="mom-range">${_momDateLbl(sp.month?sp.from:_momAdd(sp.to,-(sp.win-1))).toUpperCase()} – ${_momDateLbl(sp.to).toUpperCase()} · <b>${win.n} SETTLED BET${win.n===1?'':'S'}</b></span></div>
     ${ctl}
@@ -21657,10 +21615,10 @@ function _momTipFor(i){
   const head=`<b>${_momDateLbl(d.ds).toUpperCase()}</b>`;
   if(S.view==='line'){
     const r=d.roll;
-    return S.metric==='pct'?`${head}<br>${days.span.month?'MONTH TO DATE':days.span.win+'D ENDING HERE'}: ${r.n?`${r.w}W-${r.l}L · ${(r.pct*100).toFixed(0)}%`:'no bets'}${r.n>=3&&base!=null?`<br>${(r.pct-base>=0?'+':'')+((r.pct-base)*100).toFixed(1)}pp vs all-time`:''}`:`${head}<br>CUMULATIVE ${_momU(d.cum)}<br>DAY ${_momU(d.u)} · ${d.n} bet${d.n===1?'':'s'}`;
+    return `${head}<br>${days.span.month?'MONTH TO DATE':days.span.win+'D ENDING HERE'}: ${r.n?`${r.w}W-${r.l}L · ${(r.pct*100).toFixed(0)}%`:'no bets'}${r.n>=3&&base!=null?`<br>${(r.pct-base>=0?'+':'')+((r.pct-base)*100).toFixed(1)}pp vs all-time`:''}`;
   }
   if(!d.n)return`${head}<br>no settled bets`;
-  return`${head}<br>${d.w}W-${d.l}L · ${(d.pct*100).toFixed(0)}%${base!=null?` (${(d.pct-base>=0?'+':'')+((d.pct-base)*100).toFixed(0)}pp)`:''}<br>${_momU(d.u)} · ${d.n} bet${d.n===1?'':'s'}`;
+  return`${head}<br>${d.w}W-${d.l}L · ${(d.pct*100).toFixed(0)}%${base!=null?` (${(d.pct-base>=0?'+':'')+((d.pct-base)*100).toFixed(0)}pp)`:''}<br>${d.n} bet${d.n===1?'':'s'}`;
 }
 function _momShowTip(i,evt){
   const tip=document.getElementById('mom-tip'),wrap=document.getElementById('mom-chart');if(!tip||!wrap)return;
@@ -21687,7 +21645,7 @@ function _momCursor(i){
     const chip=e.target.closest&&e.target.closest('[data-mom]');
     if(chip){
       const [g,v]=chip.dataset.mom.split(':'),S=window._momS;
-      if(g==='win')S.win=(v==='tm'||v==='lm'||v==='td')?v:+v;else if(g==='metric')S.metric=v;else if(g==='view')S.view=v;else if(g==='sport')S.sport=v;else if(g==='pin'){S.pin=null;}
+      if(g==='win')S.win=(v==='tm'||v==='lm'||v==='td')?v:+v;else if(g==='view')S.view=v;else if(g==='sport')S.sport=v;else if(g==='pin'){S.pin=null;}
       if(g!=='pin')S.pin=null;S.cur=null;_momRender();return;
     }
     const hit=e.target.closest&&e.target.closest('.mom-hit');
@@ -21861,7 +21819,7 @@ function renderHomePage(){
         const tip=[cl(d.lbl)+' · '+cl(p.date||''),cl(mu),cl(bet),sc,p.outcome==='win'?'✓ WIN':'✗ LOSS'].filter(Boolean).join('|');
         return`<span class="lg-dot" tabindex="0" role="img" aria-label="${tip.replace(/\|/g,', ')}" data-tip="${tip}" style="background:${c};color:${c};cursor:pointer" onmouseenter="showDotTip(this)" onmouseleave="hideDotTip()" onfocus="showDotTip(this)" onblur="hideDotTip()" ontouchstart="showDotTip(this)" ontouchend="setTimeout(hideDotTip,2500)"></span>`;
       }).join('');
-      return`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05)"><span style="font-family:var(--mono);font-size:14px;color:var(--t)">${d.lbl}</span><div style="display:flex;gap:8px;align-items:center"><span style="white-space:nowrap">${dots}</span><span style="font-family:var(--mono);font-size:14px"><span style="color:#00e644">${d.w}W</span>-<span style="color:var(--hc)">${d.l}L</span></span><span style="font-family:var(--mono);font-size:14px;font-weight:700;color:${pCol(d.acc)}">${d.acc!==null?(d.acc*100).toFixed(0)+'%':'--'}</span><span style="font-family:var(--mono);font-size:14px;color:${uCol(d.units)}">${d.units>=0?'+':''}${d.units.toFixed(1)}u</span></div></div>`;
+      return`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05)"><span style="font-family:var(--mono);font-size:14px;color:var(--t)">${d.lbl}</span><div style="display:flex;gap:8px;align-items:center"><span style="white-space:nowrap">${dots}</span><span style="font-family:var(--mono);font-size:14px"><span style="color:#00e644">${d.w}W</span>-<span style="color:var(--hc)">${d.l}L</span></span><span style="font-family:var(--mono);font-size:14px;font-weight:700;color:${pCol(d.acc)}">${d.acc!==null?(d.acc*100).toFixed(0)+'%':'--'}</span></div></div>`;
     };
     // Tag beside the heading names the period the breakdown is filtered to (explicit request 2026-10-31) -- same labels as the buttons below.
     const lgPerfTagLbl=lgPerfPeriod==='today'?'TODAY':lgPerfPeriod==='yesterday'?'YESTERDAY':lgPerfPeriod==='lastMonth'?lastMonthLbl:lgPerfPeriod==='all'?'ALL TIME':thisMonthLbl;
@@ -21891,7 +21849,6 @@ function renderHomePage(){
       const hasData=perf.n>0;
       const pct=perf.pct;
       const pc='#00e644';
-      const uc=perf.units>=0?'#00e644':'#ff1a1a';
       return`<div class="card perf-card" style="padding:11px 12px;border-top:2px solid var(--pc);min-width:0">
         <div class="perf-card-hdr" style="font-family:var(--mono);font-size:13px;letter-spacing:2px;color:var(--pc);margin-bottom:8px;white-space:nowrap">${lbl}${sublabel?'<span style="color:var(--pc);margin-left:4px">('+sublabel+')</span>':''}</div>
         ${hasData?`
@@ -21900,9 +21857,8 @@ function renderHomePage(){
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center">
           <span style="font-family:var(--mono);font-size:17px;font-weight:700;color:${pc}">${pct!==null?(pct*100).toFixed(1)+'%':'--'}</span>
-          <span style="font-family:var(--mono);font-size:16px;font-weight:700;color:${uc}">${perf.units>=0?'+':''}${perf.units.toFixed(1)}u</span>
         </div>`
-        :`<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:6px"><span style="font-family:var(--orb);font-size:24px;font-weight:900;color:var(--t1)">0W<span style="color:var(--t3);font-size:18px">-</span>0L</span></div><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-family:var(--mono);font-size:17px;font-weight:700;color:var(--t3)">N/A%</span><span style="font-family:var(--mono);font-size:16px;font-weight:700;color:var(--t3)">N/A u</span></div>`}
+        :`<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:6px"><span style="font-family:var(--orb);font-size:24px;font-weight:900;color:var(--t1)">0W<span style="color:var(--t3);font-size:18px">-</span>0L</span></div><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-family:var(--mono);font-size:17px;font-weight:700;color:var(--t3)">N/A%</span></div>`}
       </div>`;
     };
 
@@ -21912,7 +21868,6 @@ function renderHomePage(){
       <span style="display:inline-block;font-family:var(--mono);font-size:15px;color:#fff;background:var(--pc);padding:4px 10px;border-radius:3px">${keptBets.length} LOCKED · ${keptSettled.length} SETTLED</span>
     </div>
     <div id="home-live-track-lbl" style="font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--nc);margin-bottom:10px">LIVE TRACK RECORD — UPDATES CONTINUOUSLY</div>
-    ${_pbSummaryHTML()}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
       ${perfCard('TODAY',rtd,'rgba(255,32,0,.9)')}
       ${perfCard('YESTERDAY',ry,'rgba(0,240,255,.8)')}
@@ -23602,7 +23557,7 @@ function adaptiveTick(){
 
   // If model is performing well — surface strengths as guidance
   if(!weaknesses.length&&overallAcc>=0.57){
-    recommendations.push({priority:'LOW',action:'MAINTAIN CURRENT APPROACH',detail:`Model is performing at ${(overallAcc*100).toFixed(1)}% — no structural weaknesses detected. Continue current pick criteria and unit sizing.`});
+    recommendations.push({priority:'LOW',action:'MAINTAIN CURRENT APPROACH',detail:`Model is performing at ${(overallAcc*100).toFixed(1)}% — no structural weaknesses detected. Continue current pick criteria and stake sizing.`});
   }
 
   // Load previous state and append to history
@@ -26078,7 +26033,6 @@ async function _genPerfGraphic(periodLabel,sublabel,perf,fh,fname){
   const P='rgb(240,0,255)',C='rgb(0,240,255)',WH='rgb(232,240,255)';
   const pct=perf.pct;
   const pctCol=pct===null?WH:pct>=.62?C:pct>=.50?'rgb(187,255,0)':'rgb(255,32,144)';
-  const uCol=perf.units>=0?C:'rgb(255,32,144)';
   const dateStr=getMSTNow().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}).toUpperCase();
 
   // ── BACKGROUND ──────────────────────────────────────────────────────────
@@ -26118,11 +26072,8 @@ async function _genPerfGraphic(periodLabel,sublabel,perf,fh,fname){
     // ── STATS ROW ─────────────────────────────────────────────────────────
     const sy=recY+140;
     // Win %
-    _glowText(ctx,pct!==null?(pct*100).toFixed(1)+'%':'--',W/2-210,sy,'bold 58px Orbitron',pctCol,18);
-    _glowText(ctx,'WIN RATE',W/2-210,sy+44,'13px Orbitron','rgba(220,190,255,.5)',4);
-    // Units
-    _glowText(ctx,(perf.units>=0?'+':'')+perf.units.toFixed(1)+'u',W/2+210,sy,'bold 58px Orbitron',uCol,18);
-    _glowText(ctx,'NET UNITS',W/2+210,sy+44,'13px Orbitron','rgba(220,190,255,.5)',4);
+    _glowText(ctx,pct!==null?(pct*100).toFixed(1)+'%':'--',W/2,sy,'bold 58px Orbitron',pctCol,18);
+    _glowText(ctx,'WIN RATE',W/2,sy+44,'13px Orbitron','rgba(220,190,255,.5)',4);
 
     // ── PROGRESS BAR ──────────────────────────────────────────────────────
     const bY=sy+82,bX=80,bW=W-160,bH=10;
@@ -26296,12 +26247,11 @@ function renderTrackRecord(){
   const periodRows=exportPeriods.map(per=>{
     const p=per.perf;
     const pctStr=p.pct!==null?(p.pct*100).toFixed(1)+'%':'—';
-    const unitStr=(p.units>=0?'+':'')+p.units.toFixed(1)+'u';
     // All period sub-labels (dates/period text under TODAY, YESTERDAY,
     // MONTH TO DATE, LAST MONTH, SINCE LAUNCH) are neon cyan — previously
     // only TODAY/YESTERDAY got cyan, the rest were faded purple.
     const subColor='#00f0ff';
-    return`<div style="display:grid;grid-template-columns:2fr 1.5fr 1fr 1fr;align-items:center;gap:0;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)">
+    return`<div style="display:grid;grid-template-columns:2fr 1.5fr 1fr;align-items:center;gap:0;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)">
       <div>
         <div style="font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:1.5px;color:${per.pC};font-weight:700">${per.label}</div>
         ${per.sub?`<div style="font-family:var(--mono);font-size:11px;color:${subColor}">${per.sub}</div>`:''}
@@ -26316,10 +26266,7 @@ function renderTrackRecord(){
             <div style="width:${Math.round((p.pct||0)*100)}%;height:100%;background:rgba(230,235,255,.5);border-radius:1px"></div>
           </div>
         </div>
-        <div style="text-align:right">
-          <div style="font-family:'Orbitron',sans-serif;font-size:17px;font-weight:700;color:rgb(230,235,255)">${unitStr}</div>
-        </div>
-      `:`<div style="text-align:center"><div style="font-family:'Orbitron',sans-serif;font-size:16px;font-weight:700;color:rgba(220,190,255,.35)">0W-0L</div></div><div style="text-align:center"><div style="font-family:'Orbitron',sans-serif;font-size:16px;font-weight:700;color:rgba(220,190,255,.35)">N/A%</div></div><div style="text-align:right"><div style="font-family:'Orbitron',sans-serif;font-size:17px;font-weight:700;color:rgba(220,190,255,.35)">N/A</div></div>`}
+      `:`<div style="text-align:center"><div style="font-family:'Orbitron',sans-serif;font-size:16px;font-weight:700;color:rgba(220,190,255,.35)">0W-0L</div></div><div style="text-align:center"><div style="font-family:'Orbitron',sans-serif;font-size:16px;font-weight:700;color:rgba(220,190,255,.35)">N/A%</div></div>`}
     </div>`;
   }).join('');
 
@@ -26349,11 +26296,10 @@ function renderTrackRecord(){
     <!-- Divider -->
     <div style="height:1px;background:linear-gradient(90deg,transparent,rgba(240,0,255,.6),transparent);margin-bottom:8px;position:relative"></div>
     <!-- Column headers -->
-    <div style="display:grid;grid-template-columns:2fr 1.5fr 1fr 1fr;gap:0;margin-bottom:4px;position:relative">
+    <div style="display:grid;grid-template-columns:2fr 1.5fr 1fr;gap:0;margin-bottom:4px;position:relative">
       <div style="font-family:var(--mono);font-size:11px;color:rgba(220,190,255,.3);letter-spacing:1px">PERIOD</div>
       <div style="text-align:center;font-family:var(--mono);font-size:11px;color:rgba(220,190,255,.3);letter-spacing:1px">RECORD</div>
       <div style="text-align:center;font-family:var(--mono);font-size:11px;color:rgba(220,190,255,.3);letter-spacing:1px">WIN%</div>
-      <div style="text-align:right;font-family:var(--mono);font-size:11px;color:rgba(220,190,255,.3);letter-spacing:1px">UNITS</div>
     </div>
     <!-- Period rows -->
     <div style="flex:1;position:relative">${periodRows}</div>
@@ -26412,11 +26358,10 @@ function renderTrackRecord(){
     <!-- Divider -->
     <div style="height:1px;background:linear-gradient(90deg,transparent,rgba(240,0,255,.6),transparent);margin-bottom:8px;position:relative"></div>
     <!-- Column headers -->
-    <div style="display:grid;grid-template-columns:1.7fr 1.3fr .8fr .8fr .8fr;gap:0;margin-bottom:4px;position:relative">
+    <div style="display:grid;grid-template-columns:1.7fr 1.3fr .8fr .8fr;gap:0;margin-bottom:4px;position:relative">
       <div style="font-family:var(--mono);font-size:11px;color:rgba(220,190,255,.3);letter-spacing:1px">SPORT</div>
       <div style="text-align:center;font-family:var(--mono);font-size:11px;color:rgba(220,190,255,.3);letter-spacing:1px">RECORD</div>
       <div style="text-align:center;font-family:var(--mono);font-size:11px;color:rgba(220,190,255,.3);letter-spacing:1px">WIN%</div>
-      <div style="text-align:right;font-family:var(--mono);font-size:11px;color:rgba(220,190,255,.3);letter-spacing:1px">UNITS</div>
     </div>
     <!-- Sport rows -->
     <div style="flex:1;position:relative">${(()=>{
@@ -26496,26 +26441,22 @@ function renderTrackRecord(){
       const sportRows=sportList.slice(0,6).map(s=>{
         const p=cP(bySport[s]);
         const pctStr=p.pct!==null?(p.pct*100).toFixed(1)+'%':'—';
-        const unitStr=(p.units>=0?'+':'')+p.units.toFixed(1)+'u';
-        return'<div style="display:grid;grid-template-columns:2fr 1.5fr 1fr 1fr;align-items:center;gap:0;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)">'
+        return'<div style="display:grid;grid-template-columns:2fr 1.5fr 1fr;align-items:center;gap:0;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)">'
           +'<div><div style="font-family:\'Orbitron\',sans-serif;font-size:12px;letter-spacing:1.5px;color:#f000ff;font-weight:700;text-shadow:0 0 6px #f000ff88">'+s+'</div>'
           +'<div style="font-family:var(--mono);font-size:9px;color:#00f0ff;letter-spacing:.5px;margin-top:1px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;line-height:1.35">'+(SPORT_LEAGUES[s]||'')+'</div></div>'
           +(p.n>0
             ?'<div style="text-align:center"><div style="font-family:\'Orbitron\',sans-serif;font-size:15px;font-weight:700;color:rgb(230,235,255)">'+p.w+'W-'+p.l+'L</div></div>'
              +'<div style="text-align:center"><div style="font-family:\'Orbitron\',sans-serif;font-size:15px;font-weight:700;color:rgb(230,235,255)">'+pctStr+'</div></div>'
-             +'<div style="text-align:right"><div style="font-family:\'Orbitron\',sans-serif;font-size:16px;font-weight:700;color:rgb(230,235,255)">'+unitStr+'</div></div>'
             :'<div style="grid-column:2/-1;font-family:var(--mono);font-size:14px;color:rgba(220,190,255,.3)">NO DATA</div>')
           +'</div>';
       }).join('');
       const tPct=totalP.pct!==null?(totalP.pct*100).toFixed(1)+'%':'—';
-      const tUnit=(totalP.units>=0?'+':'')+totalP.units.toFixed(1)+'u';
-      const totalRow='<div style="display:grid;grid-template-columns:2fr 1.5fr 1fr 1fr;align-items:center;gap:0;padding:6px 0;border-top:1px solid rgba(240,0,255,.3);margin-top:2px">'
+      const totalRow='<div style="display:grid;grid-template-columns:2fr 1.5fr 1fr;align-items:center;gap:0;padding:6px 0;border-top:1px solid rgba(240,0,255,.3);margin-top:2px">'
         +'<div><div style="font-family:\'Orbitron\',sans-serif;font-size:12px;letter-spacing:1.5px;color:#00f0ff;font-weight:900;text-shadow:0 0 8px #00f0ff">'+(sportFilter?sportFilter:'TOTAL')+'</div>'
         +'<div style="font-family:var(--mono);font-size:10px;color:rgba(220,190,255,.35)">'+frameLabel+'</div></div>'
         +(totalP.n>0
           ?'<div style="text-align:center"><div style="font-family:\'Orbitron\',sans-serif;font-size:16px;font-weight:700;color:#00f0ff">'+totalP.w+'W-'+totalP.l+'L</div></div>'
            +'<div style="text-align:center"><div style="font-family:\'Orbitron\',sans-serif;font-size:16px;font-weight:700;color:#00f0ff">'+tPct+'</div></div>'
-           +'<div style="text-align:right"><div style="font-family:\'Orbitron\',sans-serif;font-size:17px;font-weight:700;color:#00f0ff">'+tUnit+'</div></div>'
           :'<div style="grid-column:2/-1;font-family:var(--mono);font-size:14px;color:rgba(220,190,255,.3)">NO DATA</div>')
         +'</div>';
       return sportFilter?totalRow:(sportRows+totalRow);
@@ -26540,7 +26481,7 @@ function renderTrackRecord(){
 
   <!-- ── LEAGUE PERFORMANCE CARD ── -->
   <div style="font-family:'Orbitron',sans-serif;font-size:15px;letter-spacing:3px;color:#f000ff;margin-bottom:6px;text-shadow:0 0 8px #f000ff">// LEAGUE PERFORMANCE CARD — SOCIAL EXPORT</div>
-  <div style="font-family:var(--mono);font-size:15px;color:rgba(220,190,255,.45);margin-bottom:10px">The 8 subscriber-facing leagues (NFL, CFB, NBA, NHL + 4 soccer leagues) · record, win%, units, streak · 1080×1350 PNG</div>
+  <div style="font-family:var(--mono);font-size:15px;color:rgba(220,190,255,.45);margin-bottom:10px">The 8 subscriber-facing leagues (NFL, CFB, NBA, NHL + 4 soccer leagues) · record, win%, streak · 1080×1350 PNG</div>
   <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap">
     ${periods.map(per=>`<button onclick="renderTrackRecord._leaguePeriod='${per.key}';renderTrackRecord()" style="padding:5px 10px;font-family:var(--mono);font-size:15px;border-radius:2px;cursor:pointer;border:1px solid rgba(240,0,255,.35);background:${(renderTrackRecord._leaguePeriod||'ALL TIME')===per.key?'rgba(240,0,255,.28)':'rgba(240,0,255,.06)'};color:#f000ff;letter-spacing:1px">${per.label}</button>`).join('')}
   </div>
@@ -26639,28 +26580,23 @@ function renderTrackRecord(){
     window._cvLeaguePeriodDataPub={LDEFS:pubActiveLDEFS,periodBets:pubPeriodBets2,activePeriod,frameLabel:frameLabel2,totalP:pubTotalP2,leagueFilter:pubLeagueFilter};
     const hdr='<div style="text-align:center;margin-bottom:8px"><div style="font-family:\'Orbitron\',sans-serif;font-size:18px;font-weight:900;color:#f000ff;text-shadow:0 0 14px #f000ff;letter-spacing:2px">CLAIRVOYANCE</div><div style="font-family:var(--mono);font-size:11px;color:rgba(220,190,255,.4);letter-spacing:3px">LEAGUE PERFORMANCE</div><div style="font-family:\'Orbitron\',sans-serif;font-size:13px;font-weight:700;color:#f000ff;letter-spacing:1.5px;margin-top:3px;text-shadow:0 0 6px #f000ff88">'+frameLabel2+'</div></div>';
     const divider='<div style="height:1px;background:linear-gradient(90deg,transparent,rgba(240,0,255,.6),transparent);margin-bottom:6px"></div>';
-    const colHdr='<div style="display:grid;grid-template-columns:2fr 1.4fr .9fr .9fr;gap:0;margin-bottom:4px"><div style="font-family:var(--mono);font-size:10px;color:rgba(220,190,255,.3);letter-spacing:1px">LEAGUE</div><div style="text-align:center;font-family:var(--mono);font-size:10px;color:rgba(220,190,255,.3)">RECORD</div><div style="text-align:center;font-family:var(--mono);font-size:10px;color:rgba(220,190,255,.3)">WIN%</div><div style="text-align:right;font-family:var(--mono);font-size:10px;color:rgba(220,190,255,.3)">UNITS</div></div>';
+    const colHdr='<div style="display:grid;grid-template-columns:2fr 1.4fr .9fr;gap:0;margin-bottom:4px"><div style="font-family:var(--mono);font-size:10px;color:rgba(220,190,255,.3);letter-spacing:1px">LEAGUE</div><div style="text-align:center;font-family:var(--mono);font-size:10px;color:rgba(220,190,255,.3)">RECORD</div><div style="text-align:center;font-family:var(--mono);font-size:10px;color:rgba(220,190,255,.3)">WIN%</div></div>';
     const rows=(leagueFilter?[]:LDEFS).map(lm=>{
       const lb=periodBets2.filter(b=>lm.codes.some(c=>_normSport(b)===c.toUpperCase()));
       const p=cP(lb);
       const pctStr=p.n>0&&p.pct!==null?(p.pct*100).toFixed(1)+'%':'—';
-      const unitStr=p.n>0?(p.units>=0?'+':'')+p.units.toFixed(1)+'u':'—';
       const col=p.n>0?rC2(p.pct):'rgba(220,190,255,.25)';
-      const ucol=p.n>0?uC2(p.units):'rgba(220,190,255,.25)';
-      return'<div style="display:grid;grid-template-columns:2fr 1.4fr .9fr .9fr;align-items:center;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.05)">'
+      return'<div style="display:grid;grid-template-columns:2fr 1.4fr .9fr;align-items:center;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.05)">'
         +'<div style="font-family:\'Orbitron\',sans-serif;font-size:11px;font-weight:700;color:#f000ff;text-shadow:0 0 6px #f000ff88">'+lm.lbl+'</div>'
         +'<div style="text-align:center;font-family:\'Orbitron\',sans-serif;font-size:12px;font-weight:700;color:rgba(230,235,255,.9)">'+(p.n>0?p.w+'W-'+p.l+'L':'0W-0L')+'</div>'
         +'<div style="text-align:center;font-family:\'Orbitron\',sans-serif;font-size:12px;font-weight:700;color:'+col+'">'+pctStr+'</div>'
-        +'<div style="text-align:right;font-family:\'Orbitron\',sans-serif;font-size:12px;font-weight:700;color:'+ucol+'">'+unitStr+'</div>'
         +'</div>';
     }).join('');
     const tPct2=totalP2.n>0&&totalP2.pct!==null?(totalP2.pct*100).toFixed(1)+'%':'—';
-    const tUnit2=totalP2.n>0?(totalP2.units>=0?'+':'')+totalP2.units.toFixed(1)+'u':'—';
-    const totalRow2='<div style="display:grid;grid-template-columns:2fr 1.4fr .9fr .9fr;align-items:center;padding:5px 0;border-top:1px solid rgba(240,0,255,.3);margin-top:2px">'
+    const totalRow2='<div style="display:grid;grid-template-columns:2fr 1.4fr .9fr;align-items:center;padding:5px 0;border-top:1px solid rgba(240,0,255,.3);margin-top:2px">'
       +'<div><div style="font-family:\'Orbitron\',sans-serif;font-size:11px;font-weight:900;color:#00f0ff;text-shadow:0 0 8px #00f0ff">'+(leagueFilter?leagueFilter.toUpperCase():'TOTAL')+'</div><div style="font-family:var(--mono);font-size:9px;color:rgba(220,190,255,.35)">'+frameLabel2+'</div></div>'
       +'<div style="text-align:center;font-family:\'Orbitron\',sans-serif;font-size:14px;font-weight:700;color:#00f0ff">'+(totalP2.n>0?totalP2.w+'W-'+totalP2.l+'L':'0W-0L')+'</div>'
       +'<div style="text-align:center;font-family:\'Orbitron\',sans-serif;font-size:14px;font-weight:700;color:#00f0ff">'+tPct2+'</div>'
-      +'<div style="text-align:right;font-family:\'Orbitron\',sans-serif;font-size:14px;font-weight:700;color:#00f0ff">'+tUnit2+'</div>'
       +'</div>';
     return hdr+divider+colHdr+rows+totalRow2;
   })()}</div>
@@ -26776,30 +26712,26 @@ function renderTrackRecord(){
     if(!eStart||!eEnd){
       return hdr3+divider3+eventHdr3+'<div style="position:relative;flex:1;display:flex;align-items:center;justify-content:center;text-align:center"><div style="font-family:var(--mono);font-size:15px;color:rgba(220,190,255,.4);padding:0 10px">Pick a preset above or set START/END dates to see this event’s performance.</div></div>'+footer3;
     }
-    const colHdr3='<div style="display:grid;grid-template-columns:2fr 1.4fr .9fr .9fr;gap:0;margin-bottom:4px;position:relative"><div style="font-family:var(--mono);font-size:11px;color:rgba(220,190,255,.3);letter-spacing:1px">LEAGUE</div><div style="text-align:center;font-family:var(--mono);font-size:11px;color:rgba(220,190,255,.3);letter-spacing:1px">RECORD</div><div style="text-align:center;font-family:var(--mono);font-size:11px;color:rgba(220,190,255,.3);letter-spacing:1px">WIN%</div><div style="text-align:right;font-family:var(--mono);font-size:11px;color:rgba(220,190,255,.3);letter-spacing:1px">UNITS</div></div>';
+    const colHdr3='<div style="display:grid;grid-template-columns:2fr 1.4fr .9fr;gap:0;margin-bottom:4px;position:relative"><div style="font-family:var(--mono);font-size:11px;color:rgba(220,190,255,.3);letter-spacing:1px">LEAGUE</div><div style="text-align:center;font-family:var(--mono);font-size:11px;color:rgba(220,190,255,.3);letter-spacing:1px">RECORD</div><div style="text-align:center;font-family:var(--mono);font-size:11px;color:rgba(220,190,255,.3);letter-spacing:1px">WIN%</div></div>';
     const rows3=activeLDEFS3.map(lm=>{
       const lb=eventBets.filter(b=>lm.codes.some(c=>_normSport(b)===c.toUpperCase()));
       const p=cP(lb);
       if(!p.n)return'';
       const pctStr=p.pct!==null?(p.pct*100).toFixed(1)+'%':'—';
-      const unitStr=(p.units>=0?'+':'')+p.units.toFixed(1)+'u';
-      return'<div style="display:grid;grid-template-columns:2fr 1.4fr .9fr .9fr;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)">'
+      return'<div style="display:grid;grid-template-columns:2fr 1.4fr .9fr;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)">'
         +'<div style="font-family:\'Orbitron\',sans-serif;font-size:15px;font-weight:700;color:#f000ff;text-shadow:0 0 6px #f000ff88">'+lm.lbl+'</div>'
         +'<div style="text-align:center;font-family:\'Orbitron\',sans-serif;font-size:15px;font-weight:700;color:rgb(230,235,255)">'+p.w+'W-'+p.l+'L</div>'
         +'<div style="text-align:center;font-family:\'Orbitron\',sans-serif;font-size:15px;font-weight:700;color:'+rC3(p.pct)+'">'+pctStr+'</div>'
-        +'<div style="text-align:right;font-family:\'Orbitron\',sans-serif;font-size:16px;font-weight:700;color:'+uC3(p.units)+'">'+unitStr+'</div>'
         +'</div>';
     }).join('')||'<div style="position:relative;flex:1;display:flex;align-items:center;justify-content:center"><div style="font-family:var(--mono);font-size:16px;color:rgba(220,190,255,.4);text-align:center">NO BETS LOCKED<br>IN THIS DATE RANGE</div></div>';
     const tPct3=totalP3.n>0&&totalP3.pct!==null?(totalP3.pct*100).toFixed(1)+'%':'—';
-    const tUnit3=totalP3.n>0?(totalP3.units>=0?'+':'')+totalP3.units.toFixed(1)+'u':'—';
     // Skip the TOTAL row when it would just duplicate a single already-shown
     // league row (activeLDEFS3.length===1) — only useful once 2+ leagues
     // are being combined (or showing everything with data).
-    const totalRow3=(totalP3.n>0&&activeLDEFS3.length!==1)?('<div style="display:grid;grid-template-columns:2fr 1.4fr .9fr .9fr;align-items:center;padding:8px 0 4px;border-top:1px solid rgba(240,0,255,.3);margin-top:2px">'
+    const totalRow3=(totalP3.n>0&&activeLDEFS3.length!==1)?('<div style="display:grid;grid-template-columns:2fr 1.4fr .9fr;align-items:center;padding:8px 0 4px;border-top:1px solid rgba(240,0,255,.3);margin-top:2px">'
       +'<div><div style="font-family:\'Orbitron\',sans-serif;font-size:15px;font-weight:900;color:#00f0ff;text-shadow:0 0 8px #00f0ff">'+totalLbl3+'</div></div>'
       +'<div style="text-align:center;font-family:\'Orbitron\',sans-serif;font-size:16px;font-weight:700;color:#00f0ff">'+totalP3.w+'W-'+totalP3.l+'L</div>'
       +'<div style="text-align:center;font-family:\'Orbitron\',sans-serif;font-size:16px;font-weight:700;color:#00f0ff">'+tPct3+'</div>'
-      +'<div style="text-align:right;font-family:\'Orbitron\',sans-serif;font-size:17px;font-weight:700;color:#00f0ff">'+tUnit3+'</div>'
       +'</div>'):'';
     return hdr3+divider3+eventHdr3+'<div style="flex:1;position:relative;display:flex;flex-direction:column">'+colHdr3+rows3+totalRow3+'</div>'+footer3;
   })()}
@@ -26842,13 +26774,12 @@ async function _genCombinedTrackGraphic(){
   _glowText(ctx,'// TRACK RECORD',80,144,'700 15px "Orbitron"','#f000ff',8,'left');
 
   // Column headers
-  const colX={label:80,record:340,pct:520,bar:590,units:W-80};
+  const colX={label:80,record:430,pct:670,bar:790};
   const hdrY=168;
   ctx.globalAlpha=.45;
   _glowText(ctx,'PERIOD',colX.label,hdrY,'500 14px "Orbitron"','rgba(220,190,255,.8)',3,'left');
   _glowText(ctx,'RECORD',colX.record,hdrY,'500 14px "Orbitron"','rgba(220,190,255,.8)',3,'center');
   _glowText(ctx,'WIN%',colX.pct,hdrY,'500 14px "Orbitron"','rgba(220,190,255,.8)',3,'center');
-  _glowText(ctx,'UNITS',colX.units,hdrY,'500 14px "Orbitron"','rgba(220,190,255,.8)',3,'right');
   ctx.globalAlpha=1;
 
   // Header underline
@@ -26886,13 +26817,11 @@ async function _genCombinedTrackGraphic(){
       const pctStr=p.pct!==null?(p.pct*100).toFixed(1)+'%':'—';
       _glowText(ctx,pctStr,colX.pct,y,'700 22px "Orbitron"',rC(p.pct),10,'center');
       // Win bar — teal fill
-      const barW=150,barX=colX.bar,barY=y+14;
+      const barW=210,barX=colX.bar,barY=y+14;
       ctx.save();ctx.fillStyle='rgba(255,255,255,.07)';ctx.fillRect(barX,barY-5,barW,5);
       ctx.fillStyle='rgba(0,240,255,.5)';ctx.shadowColor='#00f0ff';ctx.shadowBlur=6;
       ctx.fillRect(barX,barY-5,Math.round(barW*(p.pct||0)),5);ctx.restore();
       // Units — green positive, pink negative
-      const unitStr=(p.units>=0?'+':'')+p.units.toFixed(1)+'u';
-      _glowText(ctx,unitStr,colX.units,y,'700 24px "Orbitron"',uC(p.units),12,'right');
     } else {
       _glowText(ctx,'NO DATA',colX.record,y,'400 15px "Orbitron"','rgba(220,190,255,.3)',3,'center');
     }
@@ -26948,14 +26877,13 @@ async function _genSportPerfGraphic(){
   ctx.beginPath();ctx.moveTo(80,142);ctx.lineTo(W-80,142);ctx.stroke();ctx.restore();
   _glowText(ctx,'// SPORT PERFORMANCE',80,164,'700 15px "Orbitron"','#f000ff',8,'left');
 
-  // Column headers: SPORT | RECORD | WIN% | UNITS
-  const cX={sport:80,record:440,pct:670,units:W-80};
+  // Column headers: SPORT | RECORD | WIN%
+  const cX={sport:80,record:600,pct:W-150};
   const hdrY=188;
   ctx.globalAlpha=.45;
   _glowText(ctx,'SPORT',cX.sport,hdrY,'500 14px "Orbitron"','rgba(220,190,255,.8)',3,'left');
   _glowText(ctx,'RECORD',cX.record,hdrY,'500 14px "Orbitron"','rgba(220,190,255,.8)',3,'center');
   _glowText(ctx,'WIN%',cX.pct,hdrY,'500 14px "Orbitron"','rgba(220,190,255,.8)',3,'center');
-  _glowText(ctx,'UNITS',cX.units,hdrY,'500 14px "Orbitron"','rgba(220,190,255,.8)',3,'right');
   ctx.globalAlpha=1;
 
   // Header underline
@@ -26993,8 +26921,6 @@ async function _genSportPerfGraphic(){
         _glowText(ctx,p.w+'W-'+p.l+'L',cX.record,y,'700 21px "Orbitron"','#e6eaff',6,'center');
         const pctStr=p.pct!==null?(p.pct*100).toFixed(1)+'%':'—';
         _glowText(ctx,pctStr,cX.pct,y,'700 21px "Orbitron"',rC(p.pct),10,'center');
-        const unitStr=(p.units>=0?'+':'')+p.units.toFixed(1)+'u';
-        _glowText(ctx,unitStr,cX.units,y,'700 23px "Orbitron"',uC(p.units),12,'right');
       } else {
         _glowText(ctx,'NO DATA',cX.record,y,'400 15px "Orbitron"','rgba(220,190,255,.3)',3,'center');
       }
@@ -27012,8 +26938,6 @@ async function _genSportPerfGraphic(){
     _glowText(ctx,d.totalP.w+'W-'+d.totalP.l+'L',cX.record,totalY,'700 23px "Orbitron"','#e6eaff',10,'center');
     const tPct=d.totalP.pct!==null?(d.totalP.pct*100).toFixed(1)+'%':'—';
     _glowText(ctx,tPct,cX.pct,totalY,'700 23px "Orbitron"',rC(d.totalP.pct),12,'center');
-    const tUnit=(d.totalP.units>=0?'+':'')+d.totalP.units.toFixed(1)+'u';
-    _glowText(ctx,tUnit,cX.units,totalY,'700 25px "Orbitron"',uC(d.totalP.units),14,'right');
   }
 
   // Footer
@@ -27070,13 +26994,12 @@ async function _genLeaguePerfGraphic(){
   _glowText(ctx,'// LEAGUE PERFORMANCE',80,164,'700 15px "Orbitron"','#f000ff',8,'left');
 
   // Column headers
-  const cX={league:80,record:430,pct:660,units:W-60};
+  const cX={league:80,record:590,pct:W-140};
   const hdrY=190;
   ctx.globalAlpha=.45;
   _glowText(ctx,'LEAGUE',cX.league,hdrY,'500 15px "Orbitron"','rgba(220,190,255,.8)',3,'left');
   _glowText(ctx,'RECORD',cX.record,hdrY,'500 15px "Orbitron"','rgba(220,190,255,.8)',3,'center');
   _glowText(ctx,'WIN%',cX.pct,hdrY,'500 15px "Orbitron"','rgba(220,190,255,.8)',3,'center');
-  _glowText(ctx,'UNITS',cX.units,hdrY,'500 15px "Orbitron"','rgba(220,190,255,.8)',3,'right');
   ctx.globalAlpha=1;
 
   // League rows — LDEFS is already narrowed to the single filtered league
@@ -27105,8 +27028,6 @@ async function _genLeaguePerfGraphic(){
     _glowText(ctx,pctStr,cX.pct,y,'700 20px "Orbitron"',rC(p.n>0?p.pct:null),10,'center');
 
     // Units
-    const unitStr=p.n>0?(p.units>=0?'+':'')+p.units.toFixed(1)+'u':'—';
-    _glowText(ctx,unitStr,cX.units,y,'700 21px "Orbitron"',p.n>0?uC(p.units):'rgba(220,190,255,.25)',12,'right');
   });
 
   // Total row separator
@@ -27121,10 +27042,8 @@ async function _genLeaguePerfGraphic(){
   _glowText(ctx,frameLabel,cX.league,tY+18,'400 13px "Orbitron"','rgba(220,190,255,.35)',3,'left');
   const tRec=totalP.n>0?totalP.w+'W-'+totalP.l+'L':'0W-0L';
   const tPct=totalP.n>0&&totalP.pct!==null?(totalP.pct*100).toFixed(1)+'%':'—';
-  const tUnit=totalP.n>0?(totalP.units>=0?'+':'')+totalP.units.toFixed(1)+'u':'—';
   _glowText(ctx,tRec,cX.record,tY,'700 23px "Orbitron"','#00f0ff',10,'center');
   _glowText(ctx,tPct,cX.pct,tY,'700 23px "Orbitron"','#00f0ff',12,'center');
-  _glowText(ctx,tUnit,cX.units,tY,'700 25px "Orbitron"','#00f0ff',14,'right');
 
   // Footer
   const footY=totalY+rowH+28;
@@ -27177,14 +27096,13 @@ async function _exportEventPerfCard(){
 
   // Column layout + the WIN% progress bar match the Track Record card's
   // "yesterday" row exactly (same bar geometry/teal fill/glow) for visual
-  // consistency across cards — bar column sits between WIN% and UNITS.
-  const cX={league:80,record:400,pct:560,bar:630,units:W-60};
+  // consistency across cards — bar column sits right of WIN%.
+  const cX={league:80,record:470,pct:700,bar:810};
   const hdrY=214;
   ctx.globalAlpha=.45;
   _glowText(ctx,'LEAGUE',cX.league,hdrY,'500 15px "Orbitron"','rgba(220,190,255,.8)',3,'left');
   _glowText(ctx,'RECORD',cX.record,hdrY,'500 15px "Orbitron"','rgba(220,190,255,.8)',3,'center');
   _glowText(ctx,'WIN%',cX.pct,hdrY,'500 15px "Orbitron"','rgba(220,190,255,.8)',3,'center');
-  _glowText(ctx,'UNITS',cX.units,hdrY,'500 15px "Orbitron"','rgba(220,190,255,.8)',3,'right');
   ctx.globalAlpha=1;
 
   // Only draw leagues with actual bets in this window — an event card
@@ -27210,12 +27128,10 @@ async function _exportEventPerfCard(){
     _glowText(ctx,p.w+'W-'+p.l+'L',cX.record,y,'700 20px "Orbitron"','rgba(230,235,255,.9)',6,'center');
     const pctStr=p.pct!==null?(p.pct*100).toFixed(1)+'%':'—';
     _glowText(ctx,pctStr,cX.pct,y,'700 20px "Orbitron"',rC(p.pct),10,'center');
-    const barW=110,barX=cX.bar,barY=y+14;
+    const barW=210,barX=cX.bar,barY=y+14;
     ctx.save();ctx.fillStyle='rgba(255,255,255,.07)';ctx.fillRect(barX,barY-5,barW,5);
     ctx.fillStyle='rgba(0,240,255,.5)';ctx.shadowColor='#00f0ff';ctx.shadowBlur=6;
     ctx.fillRect(barX,barY-5,Math.round(barW*(p.pct||0)),5);ctx.restore();
-    const unitStr=(p.units>=0?'+':'')+p.units.toFixed(1)+'u';
-    _glowText(ctx,unitStr,cX.units,y,'700 21px "Orbitron"',uC(p.units),12,'right');
   });
 
   // Skip the TOTAL row when it would just duplicate a single already-shown
@@ -27230,14 +27146,12 @@ async function _exportEventPerfCard(){
     _glowText(ctx,totalLbl,cX.league,tY,'900 23px "Orbitron"','#00f0ff',14,'left');
     const tRec=totalP.w+'W-'+totalP.l+'L';
     const tPct=totalP.pct!==null?(totalP.pct*100).toFixed(1)+'%':'—';
-    const tUnit=(totalP.units>=0?'+':'')+totalP.units.toFixed(1)+'u';
     _glowText(ctx,tRec,cX.record,tY,'700 23px "Orbitron"','#00f0ff',10,'center');
     _glowText(ctx,tPct,cX.pct,tY,'700 23px "Orbitron"','#00f0ff',12,'center');
-    const tBarW=110,tBarX=cX.bar,tBarY=tY+15;
+    const tBarW=210,tBarX=cX.bar,tBarY=tY+15;
     ctx.save();ctx.fillStyle='rgba(255,255,255,.07)';ctx.fillRect(tBarX,tBarY-5,tBarW,5);
     ctx.fillStyle='rgba(0,240,255,.5)';ctx.shadowColor='#00f0ff';ctx.shadowBlur=6;
     ctx.fillRect(tBarX,tBarY-5,Math.round(tBarW*(totalP.pct||0)),5);ctx.restore();
-    _glowText(ctx,tUnit,cX.units,tY,'700 25px "Orbitron"','#00f0ff',14,'right');
   }
 
   const footY=(totalP.n>0&&activeRows.length!==1)?(totalY+rowH+28):activeRows.length?(totalY+28):(startY+120);

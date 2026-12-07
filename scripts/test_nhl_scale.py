@@ -58,8 +58,10 @@ class Scale(unittest.TestCase):
         self.assertGreater(m, 5.5); self.assertLess(m, 6.4)       # neutral synthetic league lands ~5.75 (the .93 norm is fitted so the REAL, spread-out league lands ~6.1)
 
     def test_current_only_signals_are_faded_by_the_prior_weight(self):
-        j = self.pg.evaluate("""() => { NHL.COL.gsax = -9; NHL.COL.hdsv = .4; NHL.COL.priorW = .9; const lo = nhlMC('BOS','COL',20000,6.5).avgT;
-          NHL.COL.priorW = 0; const hi = nhlMC('BOS','COL',20000,6.5).avgT; NHL.COL.gsax = 0; NHL.COL.hdsv = null; NHL.COL.priorW = .3; return {lo, hi}; }""")
+        # Today's real injury list is switched off for this test: when COL's rated goalie is Out/IR the model rightly ignores the very gsax/hdsv overwritten here, so lo == hi (2026-12-07).
+        j = self.pg.evaluate("""() => { const D = window.__CV_DATA || {}, inj = (D.injuries || {}).nhl; if (inj) D.injuries.nhl = [];
+          NHL.COL.gsax = -9; NHL.COL.hdsv = .4; NHL.COL.priorW = .9; const lo = nhlMC('BOS','COL',20000,6.5).avgT;
+          NHL.COL.priorW = 0; const hi = nhlMC('BOS','COL',20000,6.5).avgT; NHL.COL.gsax = 0; NHL.COL.hdsv = null; NHL.COL.priorW = .3; if (inj) D.injuries.nhl = inj; return {lo, hi}; }""")
         self.assertLess(j["lo"], j["hi"] - 0.1, j)          # same awful goalie numbers: 90% last-season weight mutes them, 0% lets them through
         self.assertLess(j["lo"], 6.6, j)
 

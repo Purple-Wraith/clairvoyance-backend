@@ -36,6 +36,7 @@
     transform:scaleX(0); animation: growLine .8s ease-out 1.3s forwards;
   }
   .stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:32px 64px; width:880px; }
+  .stats-grid .stat:nth-child(3) { grid-column:1 / -1; }
   .stat {
     background:rgba(20,10,40,.5); border:1px solid rgba(240,0,255,.25); border-radius:8px;
     padding:32px; text-align:center;
@@ -56,7 +57,6 @@
   .stat:nth-child(4) .stat-val, .stat:nth-child(4) .stat-lbl { animation: statGlitch .4s steps(4) 2.6s forwards; }
   .val-record { color:#e6eaff; }
   .val-pct { color:#00f0ff; text-shadow:0 0 14px rgba(0,240,255,.6); }
-  .val-units { color:#00da88; text-shadow:0 0 14px rgba(0,218,136,.6); }
   .val-tag { color:#ffcc00; text-shadow:0 0 14px rgba(255,204,0,.6); font-size:44px; }
   .footer {
     position:absolute; bottom:74px; left:0; right:0; text-align:center;
@@ -116,7 +116,6 @@
     <div class="stats-grid">
       <div class="stat"><div class="stat-val val-record" id="v-record">—</div><div class="stat-lbl">RECORD</div></div>
       <div class="stat"><div class="stat-val val-pct" id="v-pct">—</div><div class="stat-lbl">WIN %</div></div>
-      <div class="stat"><div class="stat-val val-units" id="v-units">—</div><div class="stat-lbl">UNITS</div></div>
       <div class="stat"><div class="stat-val val-tag" id="v-extra">7 DAYS</div><div class="stat-lbl" id="v-extra-lbl">TRACKED</div></div>
     </div>
     <div class="footer">clairvoyanceengine.info &nbsp;·&nbsp; X @clairvoyanceeng &nbsp;·&nbsp; IG @clairvoyanceengine</div>

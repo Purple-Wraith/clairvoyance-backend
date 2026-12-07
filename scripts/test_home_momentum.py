@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Home > "// MOMENTUM — LAST 7D VS ALL-TIME" (interactive, 2026-10-09): the headline numbers keep the original rules (window = lockedAt within N days, so 7D equals the ROLLING 7D card; baseline = all-time
-win% of in-scope picks; hot/cold = +/-5 points with 5+ settled bets) and every visual is interactive: window (7D / 14D / THIS MONTH / LAST MONTH) / metric / view / sport chips, tooltips on hover + tap + arrow keys, click-a-day to pin its picks.
+win% of in-scope picks; hot/cold = +/-5 points with 5+ settled bets) and every visual is interactive: window (7D / 14D / THIS MONTH / LAST MONTH) / view / sport chips, tooltips on hover + tap + arrow keys, click-a-day to pin its picks.
 
     python3 scripts/test_home_momentum.py
 """
@@ -56,7 +56,7 @@ class Momentum(unittest.TestCase):
         now = pg.evaluate("Date.now()")
         self.rows = ledger(now)
         self.now = now
-        pg.evaluate("(r)=>{window._momS={win:7,metric:'pct',view:'bars',sport:'ALL',pin:null,cur:null};saveP(r);renderHomePage()}", self.rows)
+        pg.evaluate("(r)=>{window._momS={win:7,view:'bars',sport:'ALL',pin:null,cur:null};saveP(r);renderHomePage()}", self.rows)
         pg.wait_for_selector("#mom-widget .mom-svg")
         pg.wait_for_timeout(500)
         return pg
@@ -69,13 +69,14 @@ class Momentum(unittest.TestCase):
     def test_default_numbers_follow_the_original_rules(self):
         pg = self.page()
         win = [r for r in self.rows if r["lockedAt"] >= self.now - 7 * 86400000]
-        w, l, u = self.agg(win)
+        w, l, _ = self.agg(win)
         a = self.agg(self.rows)
         txt = pg.evaluate("[...document.querySelectorAll('#mom-widget .mom-v')].map(e=>e.textContent)")
         self.assertEqual(txt[0], f"{w / (w + l) * 100:.1f}%")
-        self.assertEqual(len(txt), 2)                                                              # win % and units only -- the VS BASELINE and ALL-TIME boxes were removed (owner 2026-10-10)
-        self.assertEqual(txt[1], f"{u:+.1f}u")
+        self.assertEqual(len(txt), 1)                                                              # win % only -- units removed (owner 2026-12-07); VS BASELINE / ALL-TIME boxes earlier (2026-10-10)
         body = pg.inner_text("#mom-widget")
+        self.assertNotIn("UNITS", body)
+        self.assertEqual(pg.locator(".mom-chip[data-mom^='metric:']").count(), 0)
         self.assertNotIn("VS BASELINE", body)
         self.assertEqual(pg.locator("#mom-widget .mom-k:has-text('ALL-TIME')").count(), 0)        # no ALL-TIME tile (the all-time rate is still named in the meter caption)
         gd = pg.evaluate("document.querySelector('#mom-widget .mom-gd').textContent")             # the baseline difference lives in the meter
@@ -85,7 +86,7 @@ class Momentum(unittest.TestCase):
         self.assertEqual(self.errors, [])
         pg.close()
 
-    def test_chips_change_window_metric_view_and_sport(self):
+    def test_chips_change_window_view_and_sport(self):
         pg = self.page()
         pg.locator(".mom-chip:has-text('14D')").click()
         self.assertIn("LAST 14D", pg.inner_text("#mom-widget .mom-title"))
@@ -102,7 +103,7 @@ class Momentum(unittest.TestCase):
         self.assertEqual(pg.locator("#mom-widget .mom-bar2, #mom-widget .mom-empty").count(), today.day)   # 1st of the month .. today
         pg.locator(".mom-chip:has-text('LAST MONTH')").click()
         self.assertIn("LAST MONTH VS ALL-TIME", pg.inner_text("#mom-widget .mom-title"))
-        w, l, u = self.agg([r for r in self.rows if lmo <= r["lockedAt"] < mo])
+        w, l, _ = self.agg([r for r in self.rows if lmo <= r["lockedAt"] < mo])
         self.assertIn(f"{w}W-{l}L", pg.inner_text("#mom-widget .mom-tile"))
         days_last = (today.replace(day=1) - dt.timedelta(days=1)).day
         self.assertEqual(pg.locator("#mom-widget .mom-bar2, #mom-widget .mom-empty").count(), days_last)
@@ -114,8 +115,7 @@ class Momentum(unittest.TestCase):
         pg.locator(".mom-chip:has-text('TREND')").click()
         self.assertGreater(pg.locator("#mom-widget path.mom-line").count(), 0)
         self.assertEqual(pg.locator("#mom-widget .mom-bar2").count(), 0)
-        pg.locator(".mom-chip:has-text('UNITS')").first.click()
-        self.assertIn("CUMULATIVE UNITS", pg.inner_text("#mom-widget .mom-hint"))
+        self.assertIn("WIN % (3+ BETS)", pg.inner_text("#mom-widget .mom-hint"))
         pg.locator(".mom-chip:has-text('DAILY')").click()
         pg.locator(".mom-chip:has-text('HOCKEY')").click()
         sp = [r for r in self.rows if r["sport"] == "NHL" and r["lockedAt"] >= self.now - 14 * 86400000]
@@ -131,11 +131,11 @@ class Momentum(unittest.TestCase):
         i = 10                                                   # 14 bars: index 13 = today
         ds = (dt.datetime.fromtimestamp(self.now / 1000, MT) - dt.timedelta(days=13 - i)).strftime("%Y-%m-%d")
         day = [r for r in self.rows if r["date"] == ds]
-        w, l, u = self.agg(day)
+        w, l, _ = self.agg(day)
         pg.locator(".mom-hit").nth(i).hover()
         tip = pg.inner_text("#mom-tip")
         self.assertIn(f"{w}W-{l}L", tip)
-        self.assertIn(f"{u:+.1f}u", tip)
+        self.assertNotRegex(tip, r"\d\.\du\b")                          # no units anywhere (owner 2026-12-07)
         pg.locator(".mom-hit").nth(i).click(force=True)
         self.assertEqual(pg.locator(".mom-panel .mom-pr").count(), len(day))
         self.assertIn(f"{len(day)} BET", pg.inner_text(".mom-pinh"))
@@ -268,18 +268,16 @@ class Momentum(unittest.TestCase):
         self.assertEqual(pg.get_attribute(".mom-chip:has-text('BASKETBALL')", "aria-pressed"), "true")
         pg.close()
 
-    def test_no_nan_undefined_in_any_window_metric_view_sport(self):
+    def test_no_nan_undefined_in_any_window_view_sport(self):
         pg = self.page()
         for win in ("7D", "14D", "THIS MONTH", "LAST MONTH"):
             pg.locator(f".mom-chip:has-text('{win}')").first.click()
             for sport in ("ALL", "HOCKEY", "SOCCER"):
                 pg.locator(f".mom-chip[data-mom='sport:{sport}']").click()
-                for metric in ("WIN %", "UNITS"):
-                    pg.locator(f".mom-chip:has-text('{metric}')").first.click()
-                    for view in ("TREND", "DAILY"):
-                        pg.locator(f".mom-chip:has-text('{view}')").first.click()
-                        bad = pg.evaluate("(()=>{const t=document.getElementById('mom-widget').innerHTML;return /NaN|undefined|Infinity/.test(t)})()")
-                        self.assertFalse(bad, (win, sport, metric, view))
+                for view in ("TREND", "DAILY"):
+                    pg.locator(f".mom-chip:has-text('{view}')").first.click()
+                    bad = pg.evaluate("(()=>{const t=document.getElementById('mom-widget').innerHTML;return /NaN|undefined|Infinity/.test(t)})()")
+                    self.assertFalse(bad, (win, sport, view))
         self.assertEqual(self.errors, [])
         pg.close()
 

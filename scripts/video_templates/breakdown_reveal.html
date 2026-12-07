@@ -46,7 +46,7 @@
   }
   /* label-col is capped and allowed to wrap — a long league list (e.g.
      SOCCER's) previously had no width limit and would push horizontally
-     into the record/pct/units column, overlapping it. val is flex-shrink:0
+     into the record/pct column, overlapping it. val is flex-shrink:0
      so the numbers never compress either. */
   .row .label-col { display:flex; flex-direction:column; max-width:520px; flex-shrink:1; min-width:0; }
   .row .label { font-family:'Orbitron',sans-serif; font-weight:700; font-size:var(--label-size, 34px); color:#e6eaff; }
@@ -57,11 +57,10 @@
   .row .val { font-family:'Share Tech Mono',monospace; font-size:var(--val-size, 30px); display:flex; gap:var(--val-gap, 22px); flex-shrink:0; }
   .row .rec { color:#e6eaff; min-width:var(--val-w, 104px); text-align:right; }
   .row .pct { color:#00f0ff; min-width:calc(var(--val-w, 104px) - 16px); text-align:right; }
-  .row .units { min-width:var(--val-w, 104px); text-align:right; }
   .row.total {
     border-color:rgba(0,218,136,.5); background:rgba(0,218,136,.08); margin-top:8px;
   }
-  .row.total .label, .row.total .pct, .row.total .units { color:#00da88; }
+  .row.total .label, .row.total .pct { color:#00da88; }
   .footer {
     position:absolute; bottom:60px; left:0; right:0; text-align:center;
     font-family:'Share Tech Mono',monospace; font-size:23px; letter-spacing:0.5px; color:#f000ff; text-shadow:0 0 8px rgba(240,0,255,.5); white-space:nowrap;
@@ -119,11 +118,10 @@
     <div class="footer" id="footer" style="animation-delay:0s">clairvoyanceengine.info &nbsp;·&nbsp; X @clairvoyanceeng &nbsp;·&nbsp; IG @clairvoyanceengine</div>
   </div>
   <script>
-    // populateRows(headline, [{label, sub, record, pct, units, isTotal}]) —
+    // populateRows(headline, [{label, sub, record, pct, isTotal}]) —
     // called externally via page.evaluate() after load, so the delay-
     // staggering happens fresh relative to when data actually lands, not
-    // baked in. units is a pre-formatted string (e.g. "+11.8u"); colored
-    // green/pink by sign unless it's the (already-green) total row. "sub"
+    // baked in. "sub"
     // is optional (e.g. the leagues under a sport name — "NBA, WNBA, CBB").
     window.populateRows = function(headline, rows, range) {
       document.getElementById('headline').textContent = headline;
@@ -159,9 +157,8 @@
       rows.forEach((r, i) => {
         const div = document.createElement('div');
         div.className = 'row' + (r.isTotal ? ' total' : '');
-        const unitsColor = r.isTotal ? '' : (String(r.units).trim().startsWith('-') ? 'color:#ff2090' : 'color:#00da88');
         const subHtml = r.sub ? `<span class="sub">${_splitSub(r.sub)}</span>` : '';
-        div.innerHTML = `<span class="label-col"><span class="label">${r.label}</span>${subHtml}</span><span class="val"><span class="rec">${r.record}</span><span class="pct">${r.pct}</span><span class="units" style="${unitsColor}">${r.units || ''}</span></span>`;
+        div.innerHTML = `<span class="label-col"><span class="label">${r.label}</span>${subHtml}</span><span class="val"><span class="rec">${r.record}</span><span class="pct">${r.pct}</span></span>`;
         const rowDelay = 0.7 + i * 0.4;
         div.style.animation = `rowIn .4s ease-out ${rowDelay}s forwards, rowGlitch .35s steps(4) ${rowDelay}s forwards`;
         container.appendChild(div);

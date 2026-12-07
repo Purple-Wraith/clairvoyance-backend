@@ -19,7 +19,7 @@ conversion core (_record_template):
 
 Usage (standalone test):
   python3 scripts/generate_video_reveal.py stats --record "19W-4L" --pct "82.6%" \
-      --units "+11.8u" --headline "YESTERDAY'S PERFORMANCE" --out /tmp/reveal.mp4
+      --headline "YESTERDAY'S PERFORMANCE" --out /tmp/reveal.mp4
   python3 scripts/generate_video_reveal.py breakdown --out /tmp/breakdown.mp4
   python3 scripts/generate_video_reveal.py milestone --out /tmp/milestone.mp4
   python3 scripts/generate_video_reveal.py educational --out /tmp/edu.mp4
@@ -163,7 +163,7 @@ def record_image_glitch_reveal(image_path: Path, out_path: Path, duration_s: flo
     )
 
 
-# Daily-stats-shaped templates (headline/v-record/v-pct/v-units element
+# Daily-stats-shaped templates (headline/v-record/v-pct element
 # IDs, same setup_js works for all of them) — different visual pacing so
 # consecutive daily posts don't all look identical. Keyed by name so
 # callers/rotation logic can pick by index without knowing filenames.
@@ -198,7 +198,7 @@ _FIT_STAT_VALS_JS = """
 """
 
 
-def record_stats_reveal(headline: str, record: str, pct: str, units: str, out_path: Path,
+def record_stats_reveal(headline: str, record: str, pct: str, out_path: Path,
                          variant: str = "fade", duration_s: float | None = None, locked: str | None = None,
                          date_str: str | None = None) -> Path:
     template_name, default_duration = STATS_VARIANTS[variant]
@@ -207,7 +207,6 @@ def record_stats_reveal(headline: str, record: str, pct: str, units: str, out_pa
       document.getElementById('headline').textContent = {json.dumps(headline)};
       document.getElementById('v-record').textContent = {json.dumps(record)};
       document.getElementById('v-pct').textContent = {json.dumps(pct)};
-      document.getElementById('v-units').textContent = {json.dumps(units)};
       var lockedEl = document.getElementById('v-locked');
       if (lockedEl) lockedEl.textContent = {json.dumps(locked or "—")};
       var dateEl = document.getElementById('headline-date');
@@ -218,17 +217,16 @@ def record_stats_reveal(headline: str, record: str, pct: str, units: str, out_pa
     return _record_template(template_name, setup_js, out_path, duration_s or default_duration)
 
 
-def record_stats_still(headline: str, record: str, pct: str, units: str, out_path: Path,
+def record_stats_still(headline: str, record: str, pct: str, out_path: Path,
                         variant: str = "fade", locked: str | None = None, date_str: str | None = None) -> Path:
     """X-ready still image of record_stats_reveal's fully-settled state
-    (record/win%/units/picks locked) — same content, no animation."""
+    (record/win%/picks locked) — same content, no animation."""
     template_name, default_duration = STATS_VARIANTS[variant]
     setup_js = f"""
     () => {{
       document.getElementById('headline').textContent = {json.dumps(headline)};
       document.getElementById('v-record').textContent = {json.dumps(record)};
       document.getElementById('v-pct').textContent = {json.dumps(pct)};
-      document.getElementById('v-units').textContent = {json.dumps(units)};
       var lockedEl = document.getElementById('v-locked');
       if (lockedEl) lockedEl.textContent = {json.dumps(locked or "—")};
       var dateEl = document.getElementById('headline-date');
@@ -259,17 +257,16 @@ def record_breakdown_reveal(headline: str, rows: list[dict], out_path: Path,
 def record_breakdown_still(headline: str, rows: list[dict], out_path: Path,
                             duration_s: float | None = None, date_range: str | None = None) -> Path:
     """X-ready still of record_breakdown_reveal's fully-settled state —
-    every sport's record/win%/units row, no animation."""
+    every sport's record/win% row, no animation."""
     if duration_s is None:
         duration_s = 8.0
     setup_js = f"window.populateRows({json.dumps(headline)}, {json.dumps(rows)}, {json.dumps(date_range or '')})"
     return _screenshot_settled("breakdown_reveal.html", setup_js, out_path, duration_s)
 
 
-def record_big_recap_reveal(tag: str, date_range: str, record: str, pct: str, units: str,
+def record_big_recap_reveal(tag: str, date_range: str, record: str, pct: str,
                              extra_val: str, extra_lbl: str, out_path: Path, duration_s: float = 8.0) -> Path:
-    """Dedicated weekly/monthly style — bigger reveal, 4-stat grid instead
-    of 3 (extra_val/extra_lbl is a 4th callout, e.g. "7 DAYS"/"TRACKED" for
+    """Dedicated weekly/monthly style — bigger reveal, 3-stat grid (extra_val/extra_lbl is a 4th callout, e.g. "7 DAYS"/"TRACKED" for
     weekly or "31 DAYS"/"TRACKED" for monthly), slower cinematic pacing."""
     setup_js = f"""
     () => {{
@@ -277,7 +274,6 @@ def record_big_recap_reveal(tag: str, date_range: str, record: str, pct: str, un
       document.getElementById('range').textContent = {json.dumps(date_range)};
       document.getElementById('v-record').textContent = {json.dumps(record)};
       document.getElementById('v-pct').textContent = {json.dumps(pct)};
-      document.getElementById('v-units').textContent = {json.dumps(units)};
       document.getElementById('v-extra').textContent = {json.dumps(extra_val)};
       document.getElementById('v-extra-lbl').textContent = {json.dumps(extra_lbl)};
     }}
@@ -285,7 +281,7 @@ def record_big_recap_reveal(tag: str, date_range: str, record: str, pct: str, un
     return _record_template("big_recap_reveal.html", setup_js, out_path, duration_s)
 
 
-def record_big_recap_still(tag: str, date_range: str, record: str, pct: str, units: str,
+def record_big_recap_still(tag: str, date_range: str, record: str, pct: str,
                             extra_val: str, extra_lbl: str, out_path: Path, duration_s: float = 8.0) -> Path:
     """X-ready still of record_big_recap_reveal's fully-settled state —
     used for weekly/monthly/yearly recaps."""
@@ -295,7 +291,6 @@ def record_big_recap_still(tag: str, date_range: str, record: str, pct: str, uni
       document.getElementById('range').textContent = {json.dumps(date_range)};
       document.getElementById('v-record').textContent = {json.dumps(record)};
       document.getElementById('v-pct').textContent = {json.dumps(pct)};
-      document.getElementById('v-units').textContent = {json.dumps(units)};
       document.getElementById('v-extra').textContent = {json.dumps(extra_val)};
       document.getElementById('v-extra-lbl').textContent = {json.dumps(extra_lbl)};
     }}
@@ -435,7 +430,6 @@ def main() -> None:
     p_stats.add_argument("--headline", default="YESTERDAY'S PERFORMANCE")
     p_stats.add_argument("--record", required=True)
     p_stats.add_argument("--pct", required=True)
-    p_stats.add_argument("--units", required=True)
     p_stats.add_argument("--variant", choices=STATS_VARIANT_NAMES, default="fade")
     p_stats.add_argument("--out", default="/tmp/cv_reveal.mp4")
 
@@ -470,9 +464,9 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.kind == "stats":
-        out = record_stats_reveal(args.headline, args.record, args.pct, args.units, Path(args.out), variant=args.variant)
+        out = record_stats_reveal(args.headline, args.record, args.pct, Path(args.out), variant=args.variant)
     elif args.kind == "recap":
-        out = record_big_recap_reveal("WEEKLY RECAP", "JULY 12 – 18, 2026", "50W-13L", "79.4%", "+31.4u", "7 DAYS", "TRACKED", Path(args.out))
+        out = record_big_recap_reveal("WEEKLY RECAP", "JULY 12 – 18, 2026", "50W-13L", "79.4%", "7 DAYS", "TRACKED", Path(args.out))
     elif args.kind == "breakdown":
         demo_rows = [
             {"label": "FOOTBALL", "record": "18W-4L", "pct": "81.8%", "isTotal": False},
