@@ -288,7 +288,6 @@ def render_record(img: Image.Image, y: int, settled: list) -> tuple[Image.Image,
     wins   = sum(1 for s in settled if s.get("result") == "win")
     losses = sum(1 for s in settled if s.get("result") == "loss")
     pushes = sum(1 for s in settled if s.get("result") == "push")
-    units  = sum(s.get("units", 0) for s in settled)
     total  = wins + losses + pushes
 
     f_lbl = _font(11)
@@ -297,11 +296,9 @@ def render_record(img: Image.Image, y: int, settled: list) -> tuple[Image.Image,
     cols = [
         ("RECORD",  f"{wins}W-{losses}L" + (f"-{pushes}P" if pushes else ""),
          WIN_FG if wins >= losses else LOSS_FG),
-        ("UNITS",   f"{units:+.1f}u",
-         WIN_FG if units >= 0 else LOSS_FG),
         ("WIN %",   f"{wins/total*100:.1f}%" if total else "—", CYAN),
     ]
-    col_w = (W - 136) // 3
+    col_w = (W - 136) // 2
     for i, (lbl, val, col) in enumerate(cols):
         x = 68 + i * col_w
         draw.text((x, y),      lbl, font=f_lbl, fill=MUTED)
@@ -335,15 +332,14 @@ def _game_row(draw: ImageDraw.ImageDraw, y: int, game: dict,
     if settled:
         # ── SETTLED: pick → score → WIN / LOSS ──────────────────────────────
         result = settled.get("result", "")
-        units  = settled.get("units", 0.0)
         pick   = settled.get("pick", "")
         a_s    = game.get("awayScore", "?")
         h_s    = game.get("homeScore", "?")
 
         if result == "win":
-            bg, fg, lbl = WIN_BG, WIN_FG, f"✓ WIN  {units:+.1f}u"
+            bg, fg, lbl = WIN_BG, WIN_FG, "✓ WIN"
         elif result == "loss":
-            bg, fg, lbl = LOSS_BG, LOSS_FG, f"✗ LOSS  {units:+.1f}u"
+            bg, fg, lbl = LOSS_BG, LOSS_FG, "✗ LOSS"
         else:
             bg, fg, lbl = PUSH_BG, PUSH_FG, "PUSH"
 
