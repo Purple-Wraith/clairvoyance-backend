@@ -212,7 +212,7 @@ def _pct(x, d=0):
 def _line(label: str, r: dict) -> str:
     rec = f"{r['w']}-{r['l']}" + (f"-{r['push']}" if r["push"] else "")
     pend = f", {r['pending']} pending" if r["pending"] else ""
-    return f"{label:<42}{rec:<9}{_pct(r['pct']):>5}  (model {_pct(r['model'])}, break-even {_pct(r['breakeven'])}, {r['units']:+.1f}u est.){pend}"
+    return f"{label:<42}{rec:<9}{_pct(r['pct']):>5}  (model {_pct(r['model'])}, break-even {_pct(r['breakeven'])}){pend}"
 
 
 def verdict(s: dict) -> list[str]:

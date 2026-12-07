@@ -57,13 +57,14 @@ class Ask(unittest.TestCase):
     def test_record_for_a_sport_and_side(self):
         a = self.ask("How are NHL UNDERs doing?")
         self.assertIn("1-1 (50%)", a)                       # two NHL unders, one win one loss
-        self.assertIn("+0u", a)
+        self.assertIn("ROI +0%", a)
         self.assertIn("NHL UNDERS", a)
 
-    def test_units_follow_the_flat_unit_rule(self):
+    def test_roi_follows_the_flat_stake_rule(self):
         a = self.ask("NHL record")                           # wins at 2.0, 1.5, 1.8 and one loss -> 3-1, +1 + .5 + .8 - 1
         self.assertIn("3-1 (75%)", a)
-        self.assertIn("+1.3u", a)
+        self.assertIn("ROI +32.5%", a)                       # +1.3 over 4 settled picks
+        self.assertNotRegex(a, r"\d(\.\d+)?u\b")                # no units (owner 2026-12-07)
 
     def test_group_by_sport_is_a_table_sorted_best_first(self):
         a = self.ask("record by sport")
@@ -97,7 +98,7 @@ class Ask(unittest.TestCase):
     def test_glossary(self):
         self.assertIn("ADJ. LINE", self.ask("what is an adjusted line?"))
         self.assertIn("value grade", self.ask("what does SKIP mean?"))
-        self.assertIn("1 unit per pick", self.ask("what are units?"))
+        self.assertIn("flat stake", self.ask("what is ROI?"))
 
     def test_unanswerable_says_so_and_does_not_guess(self):
         a = self.ask("tell me a joke")

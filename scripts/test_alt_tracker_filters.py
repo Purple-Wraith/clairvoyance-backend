@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every filter on the Analytics > ADJ. LINES tab: PERIOD buttons, LEAGUE buttons, the page-wide LOCK TIMING bar and UNITS/ROI (price) BASIS bar, 'show more', and that the tab
+"""Every filter on the Analytics > ADJ. LINES tab: PERIOD buttons, LEAGUE buttons, the page-wide LOCK TIMING bar and price basis (which changes nothing here), 'show more', and that the tab
 re-renders when a bar is toggled.  Expected numbers for every combination are computed here, independently of the app, from a synthetic ledger (no network)."""
 import functools, http.server, itertools, re, socketserver, sys, threading, time, unittest
 from datetime import datetime, timedelta
@@ -120,8 +120,6 @@ def read(pg):
     m = re.search(r"LOCKED ADJ\. LINE\n(\d+)-(\d+)\n", t); out["altW"], out["altL"] = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
     m = re.search(r"SAME PICKS AT POSTED\n(\d+)-(\d+)\n", t); out["bPostW"], out["bPostL"] = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
     m = re.search(r"SAVED BY SHIFT\n(\d+)\nlost at posted, won at locked · cost (\d+)", t); out["saved"], out["cost"] = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
-    m = re.search(r"units on those (\d+): locked adj\. ([+-][\d.]+)u \(est\. price\) vs posted ([+-][\d.]+)u", t)
-    out["uN"], out["uAlt"], out["uPost"] = (int(m.group(1)), float(m.group(2)), float(m.group(3))) if m else (0, 0.0, 0.0)
     out["empty"] = "NO ADJUSTED-LINE PICKS" in t
     return out
 
@@ -164,11 +162,7 @@ class AltFilters(unittest.TestCase):
                     self.assertTrue(got["empty"], tag); checked += 1; continue
                 for k in ("n", "settled", "pending", "altW", "altL", "bPostW", "bPostL", "saved", "cost"):
                     self.assertEqual(got[k], exp[k], f"{k}: {tag}")
-                if exp["both"]:
-                    self.assertEqual(got["uN"], exp["uN"], f"uN: {tag}")
-                    if exp["uN"]:
-                        self.assertAlmostEqual(got["uAlt"], exp["uAlt"], delta=0.06, msg=f"uAlt: {tag}")
-                        self.assertAlmostEqual(got["uPost"], exp["uPost"], delta=0.06, msg=f"uPost: {tag}")
+                self.assertNotRegex(got["text"], r"(?i)\bunits\b|\d\.\du\b", tag)          # no units on this tab (owner 2026-12-07)
                 checked += 1
         self.assertEqual(checked, 4 * 3 * 3 * 5)
         self.set()
@@ -195,9 +189,7 @@ class AltFilters(unittest.TestCase):
         after = read(pg)
         self.assertEqual(after["n"], expect("all", "strict", "all", "")["n"]); self.assertNotEqual(before["n"], after["n"])
         click("document.querySelector('#tb-bar button[data-tb=\"all\"]').click()")
-        click("document.querySelector('#pb-bar button[data-pb=\"real\"]').click()")
-        self.assertEqual(read(pg)["uN"], expect("all", "all", "real", "")["uN"])
-        click("document.querySelector('#pb-bar button[data-pb=\"all\"]').click()")
+        self.assertFalse(pg.locator("#pb-bar").is_visible())          # the price basis only changes ROI, and this tab shows none
         self.assertEqual(read(pg)["n"], len(PICKS))
 
     def test_league_filter_resets_when_empty_in_period(self):
@@ -208,11 +200,11 @@ class AltFilters(unittest.TestCase):
         self.assertFalse(read(pg)["empty"])
         self.set()
 
-    def test_price_filter_only_touches_units(self):
+    def test_price_filter_changes_nothing_here(self):
         self.set("all", "all", "all"); base = read(self.pg)
-        self.set("all", "all", "real"); real = read(self.pg)
-        self.assertEqual({k: base[k] for k in ("n", "settled", "altW", "altL", "bPostW", "bPostL", "saved")}, {k: real[k] for k in ("n", "settled", "altW", "altL", "bPostW", "bPostL", "saved")})
-        self.set("all", "all", "assumed"); self.assertLess(read(self.pg)["uN"], base["uN"])
+        for pb in ("real", "assumed"):
+            self.set("all", "all", pb)
+            self.assertEqual(read(self.pg)["text"], base["text"], pb)
         self.set()
 
     def test_show_more(self):
