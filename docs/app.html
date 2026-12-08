@@ -1159,12 +1159,11 @@ body{line-height:1.5}
 button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.55)}
 .vz-cell[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)!important}
 .vz-na{padding:14px 4px;font-family:var(--mono);font-size:11px;color:var(--t3);background:rgba(255,255,255,.02);cursor:default;border-color:transparent;min-height:0}
-.vz-rp{display:grid;grid-template-columns:76px 1fr auto 58px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid rgba(255,255,255,.06);font-family:var(--mono);font-size:13px}
+.vz-rp{display:grid;grid-template-columns:76px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid rgba(255,255,255,.06);font-family:var(--mono);font-size:13px}
 .vz-rpd{color:var(--t3)}
 .vz-rpb{min-width:0}
 .vz-rpb b{font-weight:400;color:var(--t)}
 .vz-rpb small{display:block;color:var(--t3);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.vz-rpu{text-align:right}
 .vz-rb{display:grid;grid-template-columns:minmax(110px,160px) 1fr 84px;gap:10px;align-items:center;width:100%;min-height:42px;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer;color:var(--t);text-align:left;padding:3px 4px;transition:background .15s}
 .vz-rb:hover{background:rgba(255,255,255,.06)}
 .vz-rbl b{font-family:var(--orb);font-size:12px}
@@ -1197,7 +1196,7 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
   .vz-pct{order:2}
   .vz-pdots{order:3;flex-basis:100%}
   .vz-chip{padding:4px 10px;font-size:13px}
-  .vz-rp{grid-template-columns:62px 1fr auto 46px;gap:6px}
+  .vz-rp{grid-template-columns:62px 1fr auto;gap:6px}
 }
 /* classes (not inline font-size, which the app's mobile font cap would flatten to 8px) */
 .vz-cl{font-family:var(--mono);font-size:14px;letter-spacing:1px}
@@ -1350,7 +1349,7 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
   .tv-cs{font-size:13px}
   .tv-slot .vz-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tv-gridn{grid-template-columns:1fr}
-  .tv-slot .vz-rp{grid-template-columns:70px 1fr auto 56px;gap:5px}
+  .tv-slot .vz-rp{grid-template-columns:70px 1fr auto;gap:5px}
   .tv-slot .vz-rpd{white-space:nowrap;font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -2299,7 +2298,7 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
   </nav>
   <!-- PRICE BASIS (Part C): units/ROI only; record & win% never change. Default ALL = nothing hidden. -->
   <div id="pb-bar" style="flex:0 0 auto;display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:4px 12px;background:rgba(4,0,12,.7);border-bottom:1px solid rgba(255,255,255,.06)">
-    <span style="font-family:var(--mono);font-size:13px;color:var(--t3);letter-spacing:2px">UNITS / ROI BASIS</span>
+    <span style="font-family:var(--mono);font-size:13px;color:var(--t3);letter-spacing:2px">ROI BASIS</span>
     <button class="btn btn-o btn-sm act" data-pb="all" onclick="setPriceBasis('all')" style="font-size:13px!important;padding:2px 8px!important">ALL</button>
     <button class="btn btn-o btn-sm" data-pb="real" onclick="setPriceBasis('real')" style="font-size:13px!important;padding:2px 8px!important">REAL PRICES</button>
     <button class="btn btn-o btn-sm" data-pb="assumed" onclick="setPriceBasis('assumed')" style="font-size:13px!important;padding:2px 8px!important">ASSUMED PRICES</button>
@@ -2393,7 +2392,7 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
     <div id="analytics-bybet-content"><div class="loading"><span class="spi"></span></div></div>
   </div></div></div>
   <div id="analytics-visuals" class="subp"><div class="sa"><div class="tab act" style="padding:12px 12px 82px">
-    <div class="sh"><span class="nc"></span> VISUALS — 7 DATA-DRIVEN CHARTS</div>
+    <div class="sh"><span class="nc"></span> VISUALS — 6 DATA-DRIVEN CHARTS</div>
     <div id="analytics-visuals-content"><div class="loading"><span class="spi"></span></div></div>
   </div></div></div>
   <div id="analytics-adjlines" class="subp"><div class="sa"><div class="tab act" style="padding:12px 12px 82px">
@@ -3689,17 +3688,20 @@ function _pbWrapRenderers(){
     const o=window[fn];if(typeof o!=='function'||o._pbWrapped)return;
     // _aCtx>0 while an Analytics renderer runs: _aP() (below) then applies the lock-timing filter (window._TB). Sync
     // renderers only, so a plain counter + finally is enough.
-    const w=function(){window._pbLast[fn]=Array.prototype.slice.call(arguments);try{_tbKick();}catch(e){}window._aCtx=(window._aCtx||0)+1;try{return o.apply(this,arguments);}finally{window._aCtx--;}};
+    const w=function(){window._pbLast[fn]=Array.prototype.slice.call(arguments);try{_tbKick();}catch(e){}window._aCtx=(window._aCtx||0)+1;try{return o.apply(this,arguments);}finally{window._aCtx--;_pbBarShow();}};
     w._pbWrapped=true;window[fn]=w;
   });
 }
+// The price basis only changes ROI, so the bar appears only on the Analytics tabs that show ROI.
+const _PB_ROI_TABS=['analytics-bybet','analytics-visuals','analytics-trends'];
+function _pbBarShow(){const bar=document.getElementById('pb-bar'),act=document.querySelector('#sp-analytics .subp.act');if(bar&&act)bar.style.display=_PB_ROI_TABS.includes(act.id)?'flex':'none';}
 function _pbUpdateBar(){
   const bar=document.getElementById('pb-bar');if(!bar)return;
   bar.querySelectorAll('button[data-pb]').forEach(b=>b.classList.toggle('act',b.getAttribute('data-pb')===window._PB));
   let nReal=0,nAssumed=0;
   const c=_pbCounts();nReal=c.r;nAssumed=c.a;
   const note=document.getElementById('pb-note');
-  if(note)note.textContent=(window._PB==='all'?'UNITS/ROI: ALL PICKS (MIXED PRICING)':window._PB==='real'?'UNITS/ROI: REAL PRICED PICKS ONLY':'UNITS/ROI: ASSUMED-PRICE PICKS ONLY')+' · '+nReal+' REAL / '+nAssumed+' ASSUMED SETTLED · RECORD & WIN% UNAFFECTED';
+  if(note)note.textContent=(window._PB==='all'?'ROI: ALL PICKS (MIXED PRICING)':window._PB==='real'?'ROI: REAL PRICED PICKS ONLY':'ROI: ASSUMED-PRICE PICKS ONLY')+' · '+nReal+' REAL / '+nAssumed+' ASSUMED SETTLED · RECORD & WIN% UNAFFECTED';
 }
 function setPriceBasis(m){
   if(m!=='all'&&m!=='real'&&m!=='assumed')m='all';
@@ -4709,7 +4711,6 @@ function _altStats(rows){
   return s;
 }
 function _altPct(w,l){return(w+l)?Math.round(w/(w+l)*100)+'%':'--';}
-function _altU(u){return(u>=0?'+':'')+u.toFixed(1)+'u';}
 function _altShiftTxt(al,p){
   const x=Math.abs(+al.shift),n=(x%1===0?x:x.toFixed(1));
   const st=p&&String(p.betType||'').toUpperCase()==='PROP'?(/\b(PTS|REB|AST|3PM|STL|BLK)\b/i.exec(String(p.betOn||''))||[])[1]:null;   // a prop moves in its own unit (2 REB, 5 PTS)
@@ -4791,7 +4792,7 @@ function _altTrackerHTML(mode,opts){
     _altTile('LOCKED ADJ. LINE',`${s.altW}-${s.altL}`,`${_altPct(s.altW,s.altL)} · ${s.settled} settled${s.altP?' · '+s.altP+' push':''}`,'#00e644'),
     _altTile('SAME PICKS AT POSTED',s.both?`${s.bPostW}-${s.bPostL}`:'n/a',s.both?`${_altPct(s.bPostW,s.bPostL)} · locked adj. line on these ${s.both}: ${s.bAltW}-${s.bAltL} (${_altPct(s.bAltW,s.bAltL)})`:'needs final scores on the picks','var(--nc)'),
     _altTile('SAVED BY SHIFT',s.saved,s.both?`lost at posted, won at locked · cost ${s.cost}`:'—','#ffe600'),
-    _altTile('AVG SHIFT',s.shiftN?(s.shiftSum/s.shiftN).toFixed(1)+' pts':'--',full&&s.both?(s.uN?`units on those ${s.uN}: locked adj. ${_altU(s.uAlt)} (est. price) vs posted ${_altU(s.uPost)}`:'units: none match the price filter (adjusted-line prices are estimates)'):'','var(--vc)')
+    _altTile('AVG SHIFT',s.shiftN?(s.shiftSum/s.shiftN).toFixed(1)+' pts':'--','','var(--vc)')
   ].join('');
   const lst=_altListHTML(rows,full?(window._altShown||40):5);
   const filt=full?(()=>{const lgs=[...new Set(allRows.map(r=>r.league))];
@@ -5599,11 +5600,10 @@ function _evalMkts(mkts,league){
   if(laneBest)n=Math.max(n,1);
   const lbl=laneBest?HOCKEY_LANE_LABEL:n===3?'PREMIUM':n===2?'OPTIMAL':n===1?'LEAN':'SKIP';
   const col=laneBest?'var(--gc)':n===3?'var(--gc)':n===2?'var(--nc)':n===1?'var(--ic)':'var(--t3)';
-  const size=n===3?'Full':n===2?'Standard':'Half';
   const _lbl1=m=>(m.hkLane&&m.tierN<2)?HOCKEY_LANE_LABEL:['SKIP','LEAN','OPTIMAL','PREMIUM'][m.tierN];
   const sec=mkts.slice(1).filter(m=>(m.tierN>=1||m.hkLane)&&m.side!==best.side);
-  const secStr=sec.length?' · Also: '+sec.map(m=>`${m.label} (${_lbl1(m)})`).join(', '):'';
-  return{best,tierN:n,lbl,col,size,sec,secStr,mkts};
+  const secStr=sec.length?' Also: '+sec.map(m=>`${m.label} (${_lbl1(m)})`).join(', ')+'.':'';
+  return{best,tierN:n,lbl,col,sec,secStr,mkts};
 }
 // ── "Why this pick" reasoning composer (Part 3: enhanced MC breakdown) ───
 // Added 2026-10-02. Three generic MC-breakdown line builders cover every
@@ -5952,7 +5952,7 @@ async function _loadTrimmedReasoning(row){
     const r=await fetch(SUPABASE_URL+'/rest/v1/bets?select=rs:raw->>reasoning&id=eq.'+encodeURIComponent(pid),{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}});
     if(!r.ok)throw new Error('HTTP '+r.status);
     const j=await r.json();const t=j&&j[0]&&j[0].rs;
-    row.innerHTML=t?_escHtml(t).replace(/\n/g,'<br>'):'<span style="color:var(--t3)">No detailed reasoning captured for this pick.</span>';
+    row.innerHTML=t?_escHtml(_noUnitTxt(t)).replace(/\n/g,'<br>'):'<span style="color:var(--t3)">No detailed reasoning captured for this pick.</span>';
     row.setAttribute('data-rt-state','done');
   }catch(e){
     row.innerHTML='<span style="color:var(--t3)">Could not load the reasoning right now — tap again to retry.</span>';
@@ -5967,6 +5967,8 @@ function _toggleWhyPick(id){
   const arrow=document.getElementById(id+'_arrow');
   if(arrow)arrow.textContent=willOpen?'▼':'▶';
 }
+// Reasoning stored before 2026-12-07 carries stake wording ("Full-unit play"). Units are not shown anywhere (owner rule), so it is dropped on display; stored picks are not rewritten.
+function _noUnitTxt(t){return String(t||'').replace(/\b(?:Full|Standard|Half)-unit play · /g,'').replace(/ · (?:Full|Standard|Half)-unit play\./g,'.').replace(/ ?\b(?:Full|Standard|Half)-unit play\./g,'').replace(/\b(?:Full|Standard|Half)-unit sizing recommended given/g,'Based on');}
 let _whyPickSeq=0;
 function _whyThisPickHTML(pick){
   if(!pick)return'';
@@ -5978,7 +5980,7 @@ function _whyThisPickHTML(pick){
   const uid='whypick_'+(_whyPickSeq++)+'_'+String(pick.id||'').replace(/[^A-Za-z0-9]/g,'');
   const trimmed=!pick.reasoning&&pick._rt;
   const body=pick.reasoning
-    ?_escHtml(pick.reasoning).replace(/\n/g,'<br>')
+    ?_escHtml(_noUnitTxt(pick.reasoning)).replace(/\n/g,'<br>')
     :trimmed?'<span style="color:var(--t3)">Loading…</span>'
     :'<span style="color:var(--t3)">No detailed reasoning captured for this pick.</span>';
   // Touch target fix, 2026-10-02: this toggle shipped as a bare
@@ -8791,12 +8793,12 @@ function renderNHLTonight(){
         const _nhlCtx=`xGF: ${_favXGF}% vs ${_dogXGF}% | GF/60: ${_favGF60} vs ${_dogGF60} | Zone%: ${_favZone} vs ${_dogZone} | ${_gsaxStr} | GSAx gap: ${_gaxDiff}`;
         const _nhlProj=`Projected: ${_projH1}–${_projA1} (O/U ${gh.ou}: ${(_mc1?.overP*100||50).toFixed(0)}% over, OT ${_otPct1}%)`;
         const _nhlEns=`${_ensStr1} (${_sigStr1})`;
-        if(_bm1.side==='mlFav')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${favTeam} ML</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Goalies: ${_favGoalie} GSAx +${favGsax.toFixed(1)} vs ${_dogGoalie} GSAx ${dogGsax>=0?'+':''}${dogGsax.toFixed(1)} — ${parseFloat(_gaxDiff)>3?'decisive':'meaningful'} advantage. ${_nhlCtx}. ${_nhlProj}. ${_nhlEns}. Kelly ${_nhl1Kelly}%. ${_nm1.size}-unit play${_nm1.secStr}.`;
-        else if(_bm1.side==='mlDog')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${dogTeam} ML</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Underdog value: ${_dogGoalie} GSAx ${dogGsax>=0?'+':''}${dogGsax.toFixed(1)} capable of stealing game despite xGF deficit. Dog xGF ${_dogXGF}% / Zone ${_dogZone}% signal competitive game. ${_nhlCtx}. ${_nhlProj}. ${_nhlEns}. Kelly ${_nhl1Kelly}%. ${_nm1.size}-unit play${_nm1.secStr}.`;
-        else if(_bm1.side==='plFav'){const _pl1FavMC=plP,_pl1DogMC=1-plP;explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${favTeam} -1.5</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Fav covers -1.5 in ${(_pl1FavMC*100).toFixed(1)}% of 10k sims (proj ${(mc?.avgH||0).toFixed(1)}–${(mc?.avgA||0).toFixed(1)}). MC cover rate: ${(_pl1FavMC*100).toFixed(1)}% fav / ${(_pl1DogMC*100).toFixed(1)}% dog (10k sims). xGF ${_favXGF}% vs ${_dogXGF}% + GF/60 ${_favGF60}. ${_favGoalie} GSAx +${favGsax.toFixed(1)}. ${_nhlCtx}. ${_nhlEns}. Kelly ${_nhl1Kelly}%. ${_nm1.size}-unit play${_nm1.secStr}.`;}
-        else if(_bm1.side==='plDog'){const _pl1DogMC=1-plP,_pl1FavMC=plP;explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${dogTeam} +1.5</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Dog covers +1.5 in ${(_pl1DogMC*100).toFixed(1)}% of 10k sims (proj ${(mc?.avgH||0).toFixed(1)}–${(mc?.avgA||0).toFixed(1)}). MC cover rate: ${(_pl1FavMC*100).toFixed(1)}% fav / ${(_pl1DogMC*100).toFixed(1)}% dog (10k sims). ${_dogGoalie} GSAx ${dogGsax>=0?'+':''}${dogGsax.toFixed(1)} limits damage. Dog Zone% ${_dogZone} / GF60 ${_dogGF60}. ${_nhlCtx}. ${_nhlEns}. Kelly ${_nhl1Kelly}%. ${_nm1.size}-unit play${_nm1.secStr}.`;}
-        else if(_bm1.side==='over')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">OVER ${gh.ou}</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Totals play: combined GF/60 ${(parseFloat(_favGF60)+parseFloat(_dogGF60)).toFixed(2)} projects ${(parseFloat(_projH1)+parseFloat(_projA1)).toFixed(1)} goals vs ${gh.ou} line. ${_nhlCtx}. ${_nhlProj}. ${_nhlEns}. Kelly ${_nhl1Kelly}%. ${_nm1.size}-unit play${_nm1.secStr}.`;
-        else explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">UNDER ${gh.ou}</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Low-scoring game: combined ERA ${_gsaxStr} + tight zone entry data projects under the number. GF/60: ${_favGF60} vs ${_dogGF60} — both rotations defensively sound. ${_nhlCtx}. ${_nhlProj}. ${_nhlEns}. Kelly ${_nhl1Kelly}%. ${_nm1.size}-unit play${_nm1.secStr}.`;
+        if(_bm1.side==='mlFav')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${favTeam} ML</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Goalies: ${_favGoalie} GSAx +${favGsax.toFixed(1)} vs ${_dogGoalie} GSAx ${dogGsax>=0?'+':''}${dogGsax.toFixed(1)} — ${parseFloat(_gaxDiff)>3?'decisive':'meaningful'} advantage. ${_nhlCtx}. ${_nhlProj}. ${_nhlEns}. Kelly ${_nhl1Kelly}%.${_nm1.secStr}`;
+        else if(_bm1.side==='mlDog')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${dogTeam} ML</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Underdog value: ${_dogGoalie} GSAx ${dogGsax>=0?'+':''}${dogGsax.toFixed(1)} capable of stealing game despite xGF deficit. Dog xGF ${_dogXGF}% / Zone ${_dogZone}% signal competitive game. ${_nhlCtx}. ${_nhlProj}. ${_nhlEns}. Kelly ${_nhl1Kelly}%.${_nm1.secStr}`;
+        else if(_bm1.side==='plFav'){const _pl1FavMC=plP,_pl1DogMC=1-plP;explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${favTeam} -1.5</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Fav covers -1.5 in ${(_pl1FavMC*100).toFixed(1)}% of 10k sims (proj ${(mc?.avgH||0).toFixed(1)}–${(mc?.avgA||0).toFixed(1)}). MC cover rate: ${(_pl1FavMC*100).toFixed(1)}% fav / ${(_pl1DogMC*100).toFixed(1)}% dog (10k sims). xGF ${_favXGF}% vs ${_dogXGF}% + GF/60 ${_favGF60}. ${_favGoalie} GSAx +${favGsax.toFixed(1)}. ${_nhlCtx}. ${_nhlEns}. Kelly ${_nhl1Kelly}%.${_nm1.secStr}`;}
+        else if(_bm1.side==='plDog'){const _pl1DogMC=1-plP,_pl1FavMC=plP;explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${dogTeam} +1.5</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Dog covers +1.5 in ${(_pl1DogMC*100).toFixed(1)}% of 10k sims (proj ${(mc?.avgH||0).toFixed(1)}–${(mc?.avgA||0).toFixed(1)}). MC cover rate: ${(_pl1FavMC*100).toFixed(1)}% fav / ${(_pl1DogMC*100).toFixed(1)}% dog (10k sims). ${_dogGoalie} GSAx ${dogGsax>=0?'+':''}${dogGsax.toFixed(1)} limits damage. Dog Zone% ${_dogZone} / GF60 ${_dogGF60}. ${_nhlCtx}. ${_nhlEns}. Kelly ${_nhl1Kelly}%.${_nm1.secStr}`;}
+        else if(_bm1.side==='over')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">OVER ${gh.ou}</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Totals play: combined GF/60 ${(parseFloat(_favGF60)+parseFloat(_dogGF60)).toFixed(2)} projects ${(parseFloat(_projH1)+parseFloat(_projA1)).toFixed(1)} goals vs ${gh.ou} line. ${_nhlCtx}. ${_nhlProj}. ${_nhlEns}. Kelly ${_nhl1Kelly}%.${_nm1.secStr}`;
+        else explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">UNDER ${gh.ou}</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Low-scoring game: combined ERA ${_gsaxStr} + tight zone entry data projects under the number. GF/60: ${_favGF60} vs ${_dogGF60} — both rotations defensively sound. ${_nhlCtx}. ${_nhlProj}. ${_nhlEns}. Kelly ${_nhl1Kelly}%.${_nm1.secStr}`;
       }
       // "Why this pick" capture -- see _nhlGameCard's identical comment.
       // No existing _autoLockCapture call in this loop (live-data branch of
@@ -8865,12 +8867,12 @@ function renderNHLTonight(){
     const _bm2=_nm2.best,evPct=(_bm2.evVal>=0?'+':'')+(_bm2.evVal*100).toFixed(1),_bp2=(_bm2.prob*100).toFixed(1);
     let explanation='';
     if(topTier===0){explanation=`Model finds no qualifying edge (best prob ${(favP*100).toFixed(1)}%). Series pressure creates inefficiency — skip or watch live line movement before ${g.time}.`;}
-    else if(_bm2.side==='mlFav'){explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${favTeam} ML</strong> graded ${topTierLabel} (${_bp2}%, EV ${evPct}%) — top-tier edge against current market pricing. Goaltending heavily favors ${favTeam} (${_g2gsax}). ${_ensStr2} all align. ${_nm2.size}-unit play${_nm2.secStr}.`;}
-    else if(_bm2.side==='mlDog'){explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${dogTeam} ML</strong> graded ${topTierLabel} (${_bp2}%, EV ${evPct}%) — value on the underdog. ${_g2gsax} supports a closer game than the line suggests. ${_ensStr2}. ${_nm2.size}-unit play${_nm2.secStr}.`;}
-    else if(_bm2.side==='plFav'){const _pl2FavMC=plP,_pl2DogMC=1-plP;explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${favTeam} -1.5</strong> graded ${topTierLabel} (${_bp2}%, EV ${evPct}%). Fav covers -1.5 in ${(_pl2FavMC*100).toFixed(1)}% of 10k sims (proj ${(mc?.avgH||0).toFixed(1)}–${(mc?.avgA||0).toFixed(1)}). MC cover rate: ${(_pl2FavMC*100).toFixed(1)}% fav / ${(_pl2DogMC*100).toFixed(1)}% dog (10k sims). ${_g2gsax} signals dominant ${favTeam} performance. ${_ensStr2}. ${_nm2.size}-unit play${_nm2.secStr}.`;}
-    else if(_bm2.side==='plDog'){const _pl2DogMC=1-plP,_pl2FavMC=plP;explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${dogTeam} +1.5</strong> graded ${topTierLabel} (${_bp2}%, EV ${evPct}%). Dog covers +1.5 in ${(_pl2DogMC*100).toFixed(1)}% of 10k sims (proj ${(mc?.avgH||0).toFixed(1)}–${(mc?.avgA||0).toFixed(1)}). MC cover rate: ${(_pl2FavMC*100).toFixed(1)}% fav / ${(_pl2DogMC*100).toFixed(1)}% dog (10k sims). ${_g2gsax} suggests ${dogTeam} can keep this within a goal. ${_ensStr2}. ${_nm2.size}-unit play${_nm2.secStr}.`;}
-    else if(_bm2.side==='over'){const _mc2T=mc?(mc.avgH+mc.avgA).toFixed(1):'—';explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">OVER ${g.ou||5.5}</strong> graded ${topTierLabel} (${_bp2}%, EV ${evPct}%). MC projects ${_mc2T} goals vs ${g.ou||5.5} line (${(mc?.overP*100||50).toFixed(0)}% over in 10k sims). ${_g2gsax}. ${_ensStr2}. ${_nm2.size}-unit play${_nm2.secStr}.`;}
-    else{const _mc2T=mc?(mc.avgH+mc.avgA).toFixed(1):'—';explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">UNDER ${g.ou||5.5}</strong> graded ${topTierLabel} (${_bp2}%, EV ${evPct}%). MC projects ${_mc2T} goals vs ${g.ou||5.5} line (${((1-(mc?.overP||.5))*100).toFixed(0)}% under in 10k sims). ${_g2gsax} tight goaltending duel. ${_ensStr2}. ${_nm2.size}-unit play${_nm2.secStr}.`;}
+    else if(_bm2.side==='mlFav'){explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${favTeam} ML</strong> graded ${topTierLabel} (${_bp2}%, EV ${evPct}%) — top-tier edge against current market pricing. Goaltending heavily favors ${favTeam} (${_g2gsax}). ${_ensStr2} all align.${_nm2.secStr}`;}
+    else if(_bm2.side==='mlDog'){explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${dogTeam} ML</strong> graded ${topTierLabel} (${_bp2}%, EV ${evPct}%) — value on the underdog. ${_g2gsax} supports a closer game than the line suggests. ${_ensStr2}.${_nm2.secStr}`;}
+    else if(_bm2.side==='plFav'){const _pl2FavMC=plP,_pl2DogMC=1-plP;explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${favTeam} -1.5</strong> graded ${topTierLabel} (${_bp2}%, EV ${evPct}%). Fav covers -1.5 in ${(_pl2FavMC*100).toFixed(1)}% of 10k sims (proj ${(mc?.avgH||0).toFixed(1)}–${(mc?.avgA||0).toFixed(1)}). MC cover rate: ${(_pl2FavMC*100).toFixed(1)}% fav / ${(_pl2DogMC*100).toFixed(1)}% dog (10k sims). ${_g2gsax} signals dominant ${favTeam} performance. ${_ensStr2}.${_nm2.secStr}`;}
+    else if(_bm2.side==='plDog'){const _pl2DogMC=1-plP,_pl2FavMC=plP;explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${dogTeam} +1.5</strong> graded ${topTierLabel} (${_bp2}%, EV ${evPct}%). Dog covers +1.5 in ${(_pl2DogMC*100).toFixed(1)}% of 10k sims (proj ${(mc?.avgH||0).toFixed(1)}–${(mc?.avgA||0).toFixed(1)}). MC cover rate: ${(_pl2FavMC*100).toFixed(1)}% fav / ${(_pl2DogMC*100).toFixed(1)}% dog (10k sims). ${_g2gsax} suggests ${dogTeam} can keep this within a goal. ${_ensStr2}.${_nm2.secStr}`;}
+    else if(_bm2.side==='over'){const _mc2T=mc?(mc.avgH+mc.avgA).toFixed(1):'—';explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">OVER ${g.ou||5.5}</strong> graded ${topTierLabel} (${_bp2}%, EV ${evPct}%). MC projects ${_mc2T} goals vs ${g.ou||5.5} line (${(mc?.overP*100||50).toFixed(0)}% over in 10k sims). ${_g2gsax}. ${_ensStr2}.${_nm2.secStr}`;}
+    else{const _mc2T=mc?(mc.avgH+mc.avgA).toFixed(1):'—';explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">UNDER ${g.ou||5.5}</strong> graded ${topTierLabel} (${_bp2}%, EV ${evPct}%). MC projects ${_mc2T} goals vs ${g.ou||5.5} line (${((1-(mc?.overP||.5))*100).toFixed(0)}% under in 10k sims). ${_g2gsax} tight goaltending duel. ${_ensStr2}.${_nm2.secStr}`;}
     // "Why this pick" capture -- see loop 1 just above for the rationale
     // (this is renderNHLTonight's hardcoded-TONIGHT fallback loop, its
     // near-duplicate).
@@ -12042,12 +12044,12 @@ function _nhlGameCard(espnEv){
         // fav / Y% dog" -- the same two numbers, just restated). Both
         // trimmed; nothing removed that isn't shown again elsewhere on the
         // same card.
-        if(_bm3.side==='mlFav')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_nhlFav3} ML</strong> graded ${topTierLabel} (${_bp3}%, EV ${_ep3}%)${_sn} — shot quality, xGF, and GSAx all strongly favor ${_nhlFav3}. ${_nm3.size}-unit play${_nm3.secStr}.`;
-        else if(_bm3.side==='mlDog')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_nhlDog3} ML</strong> graded ${topTierLabel} (${_bp3}%, EV ${_ep3}%)${_sn} — model finds underdog value. Series context supports a closer game than the odds imply. ${_nm3.size}-unit play${_nm3.secStr}.`;
-        else if(_bm3.side==='plFav'){const _pl3FavMC=plP;explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_nhlFav3} -1.5</strong> graded ${topTierLabel} (${_bp3}%, EV ${_ep3}%)${_sn}. Fav covers -1.5 in ${(_pl3FavMC*100).toFixed(1)}% of 10k sims (proj ${(_nhlMcD?.avgH||0).toFixed(1)}–${(_nhlMcD?.avgA||0).toFixed(1)}). Dominant structural edge supports multi-goal margin. ${_nm3.size}-unit play${_nm3.secStr}.`;}
-        else if(_bm3.side==='plDog'){const _pl3DogMC=1-plP;explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_nhlDog3} +1.5</strong> graded ${topTierLabel} (${_bp3}%, EV ${_ep3}%)${_sn}. Dog covers +1.5 in ${(_pl3DogMC*100).toFixed(1)}% of 10k sims (proj ${(_nhlMcD?.avgH||0).toFixed(1)}–${(_nhlMcD?.avgA||0).toFixed(1)}). ${_nhlDog3} can stay within a goal. ${_nm3.size}-unit play${_nm3.secStr}.`;}
-        else if(_bm3.side==='over'){const _mc3T=_nhlMcD?(_nhlMcD.avgH+_nhlMcD.avgA).toFixed(1):'—';explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">OVER ${nhlOuL}</strong> graded ${topTierLabel} (${_bp3}%, EV ${_ep3}%)${_sn}. MC projects ${_mc3T} goals vs ${nhlOuL} line (${(_nhlMcD?((_nhlMcD.overP||.5)*100).toFixed(0):50)}% over in 10k sims). ${_nm3.size}-unit play${_nm3.secStr}.`;}
-        else{const _mc3T=_nhlMcD?(_nhlMcD.avgH+_nhlMcD.avgA).toFixed(1):'—';explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">UNDER ${nhlOuL}</strong> graded ${topTierLabel} (${_bp3}%, EV ${_ep3}%)${_sn}. MC projects ${_mc3T} goals vs ${nhlOuL} line (${(_nhlMcD?((1-(_nhlMcD.overP||.5))*100).toFixed(0):50)}% under in 10k sims). ${_nm3.size}-unit play${_nm3.secStr}.`;}
+        if(_bm3.side==='mlFav')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_nhlFav3} ML</strong> graded ${topTierLabel} (${_bp3}%, EV ${_ep3}%)${_sn} — shot quality, xGF, and GSAx all strongly favor ${_nhlFav3}.${_nm3.secStr}`;
+        else if(_bm3.side==='mlDog')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_nhlDog3} ML</strong> graded ${topTierLabel} (${_bp3}%, EV ${_ep3}%)${_sn} — model finds underdog value. Series context supports a closer game than the odds imply.${_nm3.secStr}`;
+        else if(_bm3.side==='plFav'){const _pl3FavMC=plP;explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_nhlFav3} -1.5</strong> graded ${topTierLabel} (${_bp3}%, EV ${_ep3}%)${_sn}. Fav covers -1.5 in ${(_pl3FavMC*100).toFixed(1)}% of 10k sims (proj ${(_nhlMcD?.avgH||0).toFixed(1)}–${(_nhlMcD?.avgA||0).toFixed(1)}). Dominant structural edge supports multi-goal margin.${_nm3.secStr}`;}
+        else if(_bm3.side==='plDog'){const _pl3DogMC=1-plP;explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_nhlDog3} +1.5</strong> graded ${topTierLabel} (${_bp3}%, EV ${_ep3}%)${_sn}. Dog covers +1.5 in ${(_pl3DogMC*100).toFixed(1)}% of 10k sims (proj ${(_nhlMcD?.avgH||0).toFixed(1)}–${(_nhlMcD?.avgA||0).toFixed(1)}). ${_nhlDog3} can stay within a goal.${_nm3.secStr}`;}
+        else if(_bm3.side==='over'){const _mc3T=_nhlMcD?(_nhlMcD.avgH+_nhlMcD.avgA).toFixed(1):'—';explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">OVER ${nhlOuL}</strong> graded ${topTierLabel} (${_bp3}%, EV ${_ep3}%)${_sn}. MC projects ${_mc3T} goals vs ${nhlOuL} line (${(_nhlMcD?((_nhlMcD.overP||.5)*100).toFixed(0):50)}% over in 10k sims).${_nm3.secStr}`;}
+        else{const _mc3T=_nhlMcD?(_nhlMcD.avgH+_nhlMcD.avgA).toFixed(1):'—';explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">UNDER ${nhlOuL}</strong> graded ${topTierLabel} (${_bp3}%, EV ${_ep3}%)${_sn}. MC projects ${_mc3T} goals vs ${nhlOuL} line (${(_nhlMcD?((1-(_nhlMcD.overP||.5))*100).toFixed(0):50)}% under in 10k sims).${_nm3.secStr}`;}
       }
       // "Why this pick" capture -- _autoLockCapture moved to AFTER
       // `explanation` is built (was right after _evalMkts above) so
@@ -12210,12 +12212,12 @@ function renderNHLGamesOffline(){
     if(topTier===0){explanation=`Model finds no qualifying edge (best prob ${(_nhlFavPOff*100).toFixed(1)}%). Skip or monitor line movement before ${g.time}.`;}
     else{
       const _bpOff=(_bmOff.prob*100).toFixed(1);
-      if(_bmOff.side==='mlFav')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_nhlFavOff} ML</strong> graded ${topTierLabel} (${_bpOff}%, EV ${evPct}%) — material market inefficiency. ${_g3gsax} is the primary driver. ${_ensStrOff}. ${_nmOff.size}-unit play${_nmOff.secStr}.`;
-      else if(_bmOff.side==='mlDog')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_nhlDogOff} ML</strong> graded ${topTierLabel} (${_bpOff}%, EV ${evPct}%) — underdog value. ${_g3gsax} supports a closer game. ${_ensStrOff}. ${_nmOff.size}-unit play${_nmOff.secStr}.`;
-      else if(_bmOff.side==='plFav'){const _plOFavMC=plP,_plODogMC=1-plP;explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_nhlFavOff} -1.5</strong> graded ${topTierLabel} (${_bpOff}%, EV ${evPct}%). Fav covers -1.5 in ${(_plOFavMC*100).toFixed(1)}% of 10k sims (proj ${(mc?.avgH||0).toFixed(1)}–${(mc?.avgA||0).toFixed(1)}). MC cover rate: ${(_plOFavMC*100).toFixed(1)}% fav / ${(_plODogMC*100).toFixed(1)}% dog (10k sims). ${_g3gsax} signals dominant ${_nhlFavOff} performance. ${_ensStrOff}. ${_nmOff.size}-unit play${_nmOff.secStr}.`;}
-      else if(_bmOff.side==='plDog'){const _plODogMC=1-plP,_plOFavMC=plP;explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_nhlDogOff} +1.5</strong> graded ${topTierLabel} (${_bpOff}%, EV ${evPct}%). Dog covers +1.5 in ${(_plODogMC*100).toFixed(1)}% of 10k sims (proj ${(mc?.avgH||0).toFixed(1)}–${(mc?.avgA||0).toFixed(1)}). MC cover rate: ${(_plOFavMC*100).toFixed(1)}% fav / ${(_plODogMC*100).toFixed(1)}% dog (10k sims). ${_g3gsax} suggests a tight game. ${_ensStrOff}. ${_nmOff.size}-unit play${_nmOff.secStr}.`;}
-      else if(_bmOff.side==='over'){const _mcOffT=mc?(mc.avgH+mc.avgA).toFixed(1):'—';explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">OVER ${_ouLOff}</strong> graded ${topTierLabel} (${_bpOff}%, EV ${evPct}%). MC projects ${_mcOffT} goals vs ${_ouLOff} line (${(mc?(mc.overP||.5)*100:50).toFixed(0)}% over in 10k sims). ${_ensStrOff}. ${_nmOff.size}-unit play${_nmOff.secStr}.`;}
-      else{const _mcOffT=mc?(mc.avgH+mc.avgA).toFixed(1):'—';explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">UNDER ${_ouLOff}</strong> graded ${topTierLabel} (${_bpOff}%, EV ${evPct}%). MC projects ${_mcOffT} goals vs ${_ouLOff} line (${(mc?(1-(mc.overP||.5))*100:50).toFixed(0)}% under in 10k sims). ${_g3gsax}. ${_ensStrOff}. ${_nmOff.size}-unit play${_nmOff.secStr}.`;}
+      if(_bmOff.side==='mlFav')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_nhlFavOff} ML</strong> graded ${topTierLabel} (${_bpOff}%, EV ${evPct}%) — material market inefficiency. ${_g3gsax} is the primary driver. ${_ensStrOff}.${_nmOff.secStr}`;
+      else if(_bmOff.side==='mlDog')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_nhlDogOff} ML</strong> graded ${topTierLabel} (${_bpOff}%, EV ${evPct}%) — underdog value. ${_g3gsax} supports a closer game. ${_ensStrOff}.${_nmOff.secStr}`;
+      else if(_bmOff.side==='plFav'){const _plOFavMC=plP,_plODogMC=1-plP;explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_nhlFavOff} -1.5</strong> graded ${topTierLabel} (${_bpOff}%, EV ${evPct}%). Fav covers -1.5 in ${(_plOFavMC*100).toFixed(1)}% of 10k sims (proj ${(mc?.avgH||0).toFixed(1)}–${(mc?.avgA||0).toFixed(1)}). MC cover rate: ${(_plOFavMC*100).toFixed(1)}% fav / ${(_plODogMC*100).toFixed(1)}% dog (10k sims). ${_g3gsax} signals dominant ${_nhlFavOff} performance. ${_ensStrOff}.${_nmOff.secStr}`;}
+      else if(_bmOff.side==='plDog'){const _plODogMC=1-plP,_plOFavMC=plP;explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_nhlDogOff} +1.5</strong> graded ${topTierLabel} (${_bpOff}%, EV ${evPct}%). Dog covers +1.5 in ${(_plODogMC*100).toFixed(1)}% of 10k sims (proj ${(mc?.avgH||0).toFixed(1)}–${(mc?.avgA||0).toFixed(1)}). MC cover rate: ${(_plOFavMC*100).toFixed(1)}% fav / ${(_plODogMC*100).toFixed(1)}% dog (10k sims). ${_g3gsax} suggests a tight game. ${_ensStrOff}.${_nmOff.secStr}`;}
+      else if(_bmOff.side==='over'){const _mcOffT=mc?(mc.avgH+mc.avgA).toFixed(1):'—';explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">OVER ${_ouLOff}</strong> graded ${topTierLabel} (${_bpOff}%, EV ${evPct}%). MC projects ${_mcOffT} goals vs ${_ouLOff} line (${(mc?(mc.overP||.5)*100:50).toFixed(0)}% over in 10k sims). ${_ensStrOff}.${_nmOff.secStr}`;}
+      else{const _mcOffT=mc?(mc.avgH+mc.avgA).toFixed(1):'—';explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">UNDER ${_ouLOff}</strong> graded ${topTierLabel} (${_bpOff}%, EV ${evPct}%). MC projects ${_mcOffT} goals vs ${_ouLOff} line (${(mc?(1-(mc.overP||.5))*100:50).toFixed(0)}% under in 10k sims). ${_g3gsax}. ${_ensStrOff}.${_nmOff.secStr}`;}
     }
     // "Why this pick" capture -- see renderNHLTonight's loops just above
     // for the rationale (this is renderNHLGamesOffline, the hardcoded-
@@ -12380,21 +12382,21 @@ function _nhlUpcomingCardRaw(g,dayIdx){
   if(topTier===0){
     explanation=`No qualifying edge (best ${bm.label} ${bp}%). Skip or monitor line movement before puck drop.`;
   }else if(bm.side==='mlFav'){
-    explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${favTeam} ML</strong> graded ${topTierLabel} (${bp}%, EV ${evPct}%). ${gsaxStr} favors ${favTeam}. ${ensStr}. ${nm.size}-unit play${nm.secStr}.`;
+    explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${favTeam} ML</strong> graded ${topTierLabel} (${bp}%, EV ${evPct}%). ${gsaxStr} favors ${favTeam}. ${ensStr}.${nm.secStr}`;
   }else if(bm.side==='mlDog'){
-    explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${dogTeam} ML</strong> graded ${topTierLabel} (${bp}%, EV ${evPct}%) — underdog value. ${gsaxStr} signals a closer game than the market price implies. ${ensStr}. ${nm.size}-unit play${nm.secStr}.`;
+    explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${dogTeam} ML</strong> graded ${topTierLabel} (${bp}%, EV ${evPct}%) — underdog value. ${gsaxStr} signals a closer game than the market price implies. ${ensStr}.${nm.secStr}`;
   }else if(bm.side==='plFav'){
     const favMC=plFavP;
-    explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${favTeam} -1.5</strong> graded ${topTierLabel} (${bp}%, EV ${evPct}%). Fav covers -1.5 in ${(favMC*100).toFixed(1)}% of sims (proj ${(mc?.avgH||0).toFixed(1)}–${(mc?.avgA||0).toFixed(1)}). ${gsaxStr}. ${ensStr}. ${nm.size}-unit play${nm.secStr}.`;
+    explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${favTeam} -1.5</strong> graded ${topTierLabel} (${bp}%, EV ${evPct}%). Fav covers -1.5 in ${(favMC*100).toFixed(1)}% of sims (proj ${(mc?.avgH||0).toFixed(1)}–${(mc?.avgA||0).toFixed(1)}). ${gsaxStr}. ${ensStr}.${nm.secStr}`;
   }else if(bm.side==='plDog'){
     const dogMC=1-plFavP;
-    explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${dogTeam} +1.5</strong> graded ${topTierLabel} (${bp}%, EV ${evPct}%). Dog covers +1.5 in ${(dogMC*100).toFixed(1)}% of sims (proj ${(mc?.avgH||0).toFixed(1)}–${(mc?.avgA||0).toFixed(1)}). ${gsaxStr} keeps this within a goal. ${ensStr}. ${nm.size}-unit play${nm.secStr}.`;
+    explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${dogTeam} +1.5</strong> graded ${topTierLabel} (${bp}%, EV ${evPct}%). Dog covers +1.5 in ${(dogMC*100).toFixed(1)}% of sims (proj ${(mc?.avgH||0).toFixed(1)}–${(mc?.avgA||0).toFixed(1)}). ${gsaxStr} keeps this within a goal. ${ensStr}.${nm.secStr}`;
   }else if(bm.side==='over'){
     const projT=mc?(mc.avgH+mc.avgA).toFixed(1):'—';
-    explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">OVER ${ouLine}</strong> graded ${topTierLabel} (${bp}%, EV ${evPct}%). MC projects ${projT} goals vs the ${ouLine} line (${((mc?.overP??.5)*100).toFixed(0)}% over in sims). ${ensStr}. ${nm.size}-unit play${nm.secStr}.`;
+    explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">OVER ${ouLine}</strong> graded ${topTierLabel} (${bp}%, EV ${evPct}%). MC projects ${projT} goals vs the ${ouLine} line (${((mc?.overP??.5)*100).toFixed(0)}% over in sims). ${ensStr}.${nm.secStr}`;
   }else{
     const projT=mc?(mc.avgH+mc.avgA).toFixed(1):'—';
-    explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">UNDER ${ouLine}</strong> graded ${topTierLabel} (${bp}%, EV ${evPct}%). MC projects ${projT} goals vs the ${ouLine} line (${((1-(mc?.overP??.5))*100).toFixed(0)}% under in sims). ${gsaxStr} points to tighter defense/goaltending. ${ensStr}. ${nm.size}-unit play${nm.secStr}.`;
+    explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">UNDER ${ouLine}</strong> graded ${topTierLabel} (${bp}%, EV ${evPct}%). MC projects ${projT} goals vs the ${ouLine} line (${((1-(mc?.overP??.5))*100).toFixed(0)}% under in sims). ${gsaxStr} points to tighter defense/goaltending. ${ensStr}.${nm.secStr}`;
   }
   // "Why this pick" capture -- see _nhlGameCard's identical comment above.
   if(topTier>0)_attachReasoning(nm,side=>_mcLineScore(mc,side,ouLine,{n:25000}),{[bm.side]:explanation});
@@ -13014,7 +13016,7 @@ function _hkPerfCrossTabHTML(sportTag){
     if(!n)return`<td style="text-align:center;color:var(--t3);opacity:.4">—</td>`;
     const acc=c.w/n;
     const col=acc>=.55?'var(--nc)':acc>=.45?'var(--vc)':'var(--hc)';
-    return`<td style="text-align:center;padding:3px 4px"><div style="color:${col};font-weight:700">${(acc*100).toFixed(0)}%</div><div style="font-size:11px;color:var(--t3)">${c.w}-${c.l} · ${c.u>=0?'+':''}${c.u.toFixed(1)}u</div></td>`;
+    return`<td style="text-align:center;padding:3px 4px"><div style="color:${col};font-weight:700">${(acc*100).toFixed(0)}%</div><div style="font-size:11px;color:var(--t3)">${c.w}-${c.l}</div></td>`;
   };
   return`<div style="margin-top:10px">
     <div style="font-family:var(--mono);font-size:14px;color:var(--t3);letter-spacing:2px;margin-bottom:4px">PERFORMANCE BY MARKET & GRADE</div>
@@ -13910,7 +13912,7 @@ function _liigaMatchCardRaw(g){
     else if(bm.side==='sprdDog')sideStr=`${dogTeam} +1.5 covers in ${(plDogP*100).toFixed(1)}% of the model's blended scoring+margin projection (fav covers ${(plFavP*100).toFixed(1)}%) -- close enough to stay within a goal.`;
     else if(bm.side==='over')sideStr=`Combined scoring rate supports goals above the ${ouL} line.`;
     else sideStr=`Combined scoring rate supports a tighter finish under the ${ouL} line.`;
-    explanation=`${ratesStr} ${bayStr} ${mcProjStr} ${sideStr} ${ensStr} ${nm.size}-unit play${nm.secStr}.`;
+    explanation=`${ratesStr} ${bayStr} ${mcProjStr} ${sideStr} ${ensStr}${nm.secStr}`;
   }
   // "Why this pick" capture -- _autoLockCapture moved to AFTER
   // `explanation` is built (was right after _evalMkts above), same
@@ -14059,7 +14061,7 @@ function _nlaMatchCardRaw(g){
     else if(bm.side==='sprdDog')sideStr=`${dogTeam} +1.5 covers in ${(plDogP*100).toFixed(1)}% of the model's blended scoring+margin projection (fav covers ${(plFavP*100).toFixed(1)}%) -- close enough to stay within a goal.`;
     else if(bm.side==='over')sideStr=`Combined scoring rate supports goals above the ${ouL} line.`;
     else sideStr=`Combined scoring rate supports a tighter finish under the ${ouL} line.`;
-    explanation=`${ratesStr} ${bayStr} ${mcProjStr} ${sideStr} ${ensStr} ${nm.size}-unit play${nm.secStr}.`;
+    explanation=`${ratesStr} ${bayStr} ${mcProjStr} ${sideStr} ${ensStr}${nm.secStr}`;
   }
   // "Why this pick" capture -- see _liigaMatchCard's identical comment
   // (this is NLA, the same near-duplicate pattern).
@@ -14199,7 +14201,7 @@ function _extraligaMatchCardRaw(g){
     else if(bm.side==='sprdDog')sideStr=`${dogTeam} +1.5 covers in ${(plDogP*100).toFixed(1)}% of the model's blended scoring+margin projection (fav covers ${(plFavP*100).toFixed(1)}%) -- close enough to stay within a goal.`;
     else if(bm.side==='over')sideStr=`Combined scoring rate supports goals above the ${ouL} line.`;
     else sideStr=`Combined scoring rate supports a tighter finish under the ${ouL} line.`;
-    explanation=`${ratesStr} ${bayStr} ${mcProjStr} ${sideStr} ${ensStr} ${nm.size}-unit play${nm.secStr}.`;
+    explanation=`${ratesStr} ${bayStr} ${mcProjStr} ${sideStr} ${ensStr}${nm.secStr}`;
   }
   // "Why this pick" capture -- see _liigaMatchCard's identical comment
   // (this is Extraliga, the same near-duplicate pattern).
@@ -14522,7 +14524,7 @@ function _shlMatchCardRaw(g){
     else if(bm.side==='sprdDog')sideStr=`${dogTeam} +1.5 covers in ${(plDogP*100).toFixed(1)}% of the model's blended scoring+margin projection (fav covers ${(plFavP*100).toFixed(1)}%) -- close enough to stay within a goal.`;
     else if(bm.side==='over')sideStr=`Combined scoring rate supports goals above the ${ouL} line.`;
     else sideStr=`Combined scoring rate supports a tighter finish under the ${ouL} line.`;
-    explanation=`${ratesStr} ${bayStr} ${mcProjStr} ${sideStr} ${ensStr} ${nm.size}-unit play${nm.secStr}.`;
+    explanation=`${ratesStr} ${bayStr} ${mcProjStr} ${sideStr} ${ensStr}${nm.secStr}`;
   }
   // "Why this pick" capture -- see _liigaMatchCard's identical comment
   // (this is SHL, the same near-duplicate pattern).
@@ -15686,13 +15688,12 @@ const espnSprdNum=-_sprdL;const sprdFav=_mktFav;const sprdLbl=sprdFav+' '+espnSp
         if(topTier===0){explanation=`No qualifying edge (${(_nbaFavP*100).toFixed(1)}% vs implied ${(1/(_bmNBA.dec||1.91)*100).toFixed(1)}%, edge ${(_nbaEdge*100).toFixed(1)}pp). Net rating: ${_favNbaN} ${_favNet} vs ${_dogNbaN} ${_dogNet}. ${_nbaEnsStr} (σ ${(_nbaSig*100).toFixed(1)}%). Line appears efficient — skip or monitor.`;}
         else{
           const _bpNBA=(_bmNBA.prob*100).toFixed(1);
-          const _sizeNBA=_nmNBA.size+'-unit play';
-          if(_bmNBA.side==='mlFav')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_nbaFav} ML</strong> · ${topTierLabel} · ${_bpNBA}% · EV ${evPct}% · edge ${_sgn(_nbaEdge*100)}pp. `+`${_nbaCtxLine}. `+`${_nbaProjLine}. ${_avgPaceN!=null?`Pace avg ${_avgPace} - ${_paceWord}. `:''}${_nbaEnsStr} (${_nbaSigStr}). Kelly ${_nbaKelly}%. ${_sizeNBA}${_nmNBA.secStr}.`;
-          else if(_bmNBA.side==='mlDog')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_nbaDog} ML</strong> · ${topTierLabel} · ${_bpNBA}% · EV ${evPct}% · edge ${_sgn(_nbaEdge*100)}pp. `+`Underdog value: ${_dogNbaN} net ${_dogNet} / DRtg ${_dogDrtg} / eFG ${_dogEFG}% — metrics don't justify the line. ${_nbaCtxLine}. ${_nbaProjLine}. ${_nbaEnsStr} (${_nbaSigStr}). Kelly ${_nbaKelly}%. ${_sizeNBA}${_nmNBA.secStr}.`;
-          else if(_bmNBA.side==='sprdFav'){const _nbaFavCoverPct=(sprdP*100).toFixed(1);explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_mktFav} -ATS (${sprdLbl})</strong> · ${topTierLabel} · ${_bpNBA}% · EV ${evPct}% · edge ${_sgn(_nbaEdge*100)}pp. `+`${_mktFav} covers -${_forceHalfLine(_sprdL)} with probability ${_nbaFavCoverPct}% (exact normal model). Projected margin for ${_mktFav}: ${_sgn(favProjMargin)} vs the -${_sprdL} line (${_sgn(favProjMargin-lineMargin)} against the number). ${_nbaCtxLine}. ${_mktFav} eFG ${_mfEFG}% vs opponent-allowed ${_mfOppEFG}%. ${_nbaEnsStr} (${_nbaSigStr}). Kelly ${_nbaKelly}%. ${_sizeNBA}${_nmNBA.secStr}.`;}
-          else if(_bmNBA.side==='sprdDog'){const _nbaDogCoverPct=((1-sprdP)*100).toFixed(1);explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_mktDog} +ATS (${sprdLbl})</strong> · ${topTierLabel} · ${_bpNBA}% · EV ${evPct}% · edge ${_sgn(_nbaEdge*100)}pp. `+`${_mktDog} covers +${_forceHalfLine(_sprdL)} with probability ${_nbaDogCoverPct}% (exact normal model). Projected margin for ${_mktFav}: ${_sgn(favProjMargin)} vs the -${_sprdL} line - ${favProjMargin<lineMargin?`${_mktFav} falls short of the number by ${(lineMargin-favProjMargin).toFixed(1)} pts`:`${_mktFav} is projected to clear the number by ${(favProjMargin-lineMargin).toFixed(1)} pts, the dog edge is the price`}. ${_nbaCtxLine}. ${_nbaEnsStr} (${_nbaSigStr}). Kelly ${_nbaKelly}%. ${_sizeNBA}${_nmNBA.secStr}.`;}
-          else if(_bmNBA.side==='over')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">OVER ${ouL}</strong> · ${topTierLabel} · ${_bpNBA}% · EV ${evPct}% · edge ${_sgn(_nbaEdge*100)}pp. `+`Totals play: projected combined ${(parseFloat(_projHScr)+parseFloat(_projAScr)).toFixed(1)} vs ${ouL} line. Pace: ${_hPace}/${_aPace} (avg ${_avgPace} pos/game). eFG: ${_hEFG}%/${_aEFG}%. ${_nbaEnsStr} (${_nbaSigStr}). Kelly ${_nbaKelly}%. ${_sizeNBA}${_nmNBA.secStr}.`;
-          else explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">UNDER ${ouL}</strong> · ${topTierLabel} · ${_bpNBA}% · EV ${evPct}% · edge ${_sgn(_nbaEdge*100)}pp. `+`Under play: projected ${(parseFloat(_projHScr)+parseFloat(_projAScr)).toFixed(1)} combined vs ${ouL} line. DRtg: ${_hDrtg}/${_aDrtg}. TOV%: ${_hTOV}/${_aTOV}. ${_nbaEnsStr} (${_nbaSigStr}). Kelly ${_nbaKelly}%. ${_sizeNBA}${_nmNBA.secStr}.`;
+          if(_bmNBA.side==='mlFav')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_nbaFav} ML</strong> · ${topTierLabel} · ${_bpNBA}% · EV ${evPct}% · edge ${_sgn(_nbaEdge*100)}pp. `+`${_nbaCtxLine}. `+`${_nbaProjLine}. ${_avgPaceN!=null?`Pace avg ${_avgPace} - ${_paceWord}. `:''}${_nbaEnsStr} (${_nbaSigStr}). Kelly ${_nbaKelly}%.${_nmNBA.secStr}`;
+          else if(_bmNBA.side==='mlDog')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_nbaDog} ML</strong> · ${topTierLabel} · ${_bpNBA}% · EV ${evPct}% · edge ${_sgn(_nbaEdge*100)}pp. `+`Underdog value: ${_dogNbaN} net ${_dogNet} / DRtg ${_dogDrtg} / eFG ${_dogEFG}% — metrics don't justify the line. ${_nbaCtxLine}. ${_nbaProjLine}. ${_nbaEnsStr} (${_nbaSigStr}). Kelly ${_nbaKelly}%.${_nmNBA.secStr}`;
+          else if(_bmNBA.side==='sprdFav'){const _nbaFavCoverPct=(sprdP*100).toFixed(1);explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_mktFav} -ATS (${sprdLbl})</strong> · ${topTierLabel} · ${_bpNBA}% · EV ${evPct}% · edge ${_sgn(_nbaEdge*100)}pp. `+`${_mktFav} covers -${_forceHalfLine(_sprdL)} with probability ${_nbaFavCoverPct}% (exact normal model). Projected margin for ${_mktFav}: ${_sgn(favProjMargin)} vs the -${_sprdL} line (${_sgn(favProjMargin-lineMargin)} against the number). ${_nbaCtxLine}. ${_mktFav} eFG ${_mfEFG}% vs opponent-allowed ${_mfOppEFG}%. ${_nbaEnsStr} (${_nbaSigStr}). Kelly ${_nbaKelly}%.${_nmNBA.secStr}`;}
+          else if(_bmNBA.side==='sprdDog'){const _nbaDogCoverPct=((1-sprdP)*100).toFixed(1);explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${_mktDog} +ATS (${sprdLbl})</strong> · ${topTierLabel} · ${_bpNBA}% · EV ${evPct}% · edge ${_sgn(_nbaEdge*100)}pp. `+`${_mktDog} covers +${_forceHalfLine(_sprdL)} with probability ${_nbaDogCoverPct}% (exact normal model). Projected margin for ${_mktFav}: ${_sgn(favProjMargin)} vs the -${_sprdL} line - ${favProjMargin<lineMargin?`${_mktFav} falls short of the number by ${(lineMargin-favProjMargin).toFixed(1)} pts`:`${_mktFav} is projected to clear the number by ${(favProjMargin-lineMargin).toFixed(1)} pts, the dog edge is the price`}. ${_nbaCtxLine}. ${_nbaEnsStr} (${_nbaSigStr}). Kelly ${_nbaKelly}%.${_nmNBA.secStr}`;}
+          else if(_bmNBA.side==='over')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">OVER ${ouL}</strong> · ${topTierLabel} · ${_bpNBA}% · EV ${evPct}% · edge ${_sgn(_nbaEdge*100)}pp. `+`Totals play: projected combined ${(parseFloat(_projHScr)+parseFloat(_projAScr)).toFixed(1)} vs ${ouL} line. Pace: ${_hPace}/${_aPace} (avg ${_avgPace} pos/game). eFG: ${_hEFG}%/${_aEFG}%. ${_nbaEnsStr} (${_nbaSigStr}). Kelly ${_nbaKelly}%.${_nmNBA.secStr}`;
+          else explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">UNDER ${ouL}</strong> · ${topTierLabel} · ${_bpNBA}% · EV ${evPct}% · edge ${_sgn(_nbaEdge*100)}pp. `+`Under play: projected ${(parseFloat(_projHScr)+parseFloat(_projAScr)).toFixed(1)} combined vs ${ouL} line. DRtg: ${_hDrtg}/${_aDrtg}. TOV%: ${_hTOV}/${_aTOV}. ${_nbaEnsStr} (${_nbaSigStr}). Kelly ${_nbaKelly}%.${_nmNBA.secStr}`;
         }
         if(_noMdl)explanation=`<strong style="color:var(--hc)">NO TEAM MODEL</strong> for ${an} @ ${hn}: a team abbreviation with no ratings (not in the ratings table or the alias list), so there is no projection and no model pick. ${_nbaProjLine}.`;
       }else if(live){explanation=`IN PROGRESS — ${an} ${as2} · ${hn} ${hs} · Q${c.status?.period||'?'} ${c.status?.displayClock||''}. Live model suspended during game.`;}
@@ -22249,7 +22250,7 @@ function renderPerformanceSection(containerId){
   const row=(lbl,p)=>{
     if(!p||p.n===0)return`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)"><span style="font-family:var(--mono);font-size:16px;color:var(--t3)">${lbl}</span><span style="font-family:var(--mono);font-size:15px;color:rgba(150,130,180,.35);letter-spacing:1px">NO BETS YET</span></div>`;
     const pctCol=p.pct===null?'var(--t3)':p.pct>=.55?'var(--nc)':p.pct>=.50?'var(--vc)':'var(--hc)';
-    return`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)"><span style="font-family:var(--mono);font-size:16px;color:var(--t3)">${lbl}</span><div style="display:flex;gap:10px"><span style="font-family:var(--mono);font-size:16px;color:var(--t)">${p.w}W-${p.l}L</span><span style="font-family:var(--mono);font-size:16px;color:${pctCol}">${(p.pct*100).toFixed(0)}%</span><span style="font-family:var(--mono);font-size:16px;color:${p.roi>=0?'var(--nc)':'var(--hc)'}">${p.roi>=0?'+':''}${p.roi.toFixed(1)}%</span><span style="font-family:var(--mono);font-size:15px;color:${p.units>=0?'var(--nc)':'var(--hc)'}">NET ${p.units>=0?'+':''}${p.units.toFixed(1)}u</span></div></div>`;
+    return`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)"><span style="font-family:var(--mono);font-size:16px;color:var(--t3)">${lbl}</span><div style="display:flex;gap:10px"><span style="font-family:var(--mono);font-size:16px;color:var(--t)">${p.w}W-${p.l}L</span><span style="font-family:var(--mono);font-size:16px;color:${pctCol}">${(p.pct*100).toFixed(0)}%</span><span style="font-family:var(--mono);font-size:16px;color:${p.roi>=0?'var(--nc)':'var(--hc)'}">${p.roi>=0?'+':''}${p.roi.toFixed(1)}%</span></div></div>`;
   }
   el.innerHTML=`<div class="card"><div style="font-family:var(--mono);font-size:14px;letter-spacing:3px;color:var(--nc);margin-bottom:10px">ENGINE PERFORMANCE</div>
     ${row('PAST WEEK',wkP)}${row('PAST MONTH ('+moLbl+')',moP)}${row('ALL TIME',allP)}
@@ -23520,7 +23521,7 @@ function adaptiveTick(){
     }
     if(perf.n>=5&&perf.acc<0.50&&perf.acc>=0.44){
       weaknesses.push({area:`${sport} CONSISTENCY`,detail:`${sport} is at ${(perf.acc*100).toFixed(0)}% — slightly below breakeven on ${perf.n} bets. Not yet alarming but trending wrong.`});
-      recommendations.push({priority:'MEDIUM',action:`REDUCE ${sport} UNIT SIZE`,detail:`Until ${sport} accuracy recovers to 53%+, reduce position size on ${sport} picks. Only lock PREMIUM chips for this sport.`});
+      recommendations.push({priority:'MEDIUM',action:`REDUCE ${sport} STAKES`,detail:`Until ${sport} accuracy recovers to 53%+, reduce position size on ${sport} picks. Only lock PREMIUM chips for this sport.`});
     }
   }
 
@@ -23535,7 +23536,7 @@ function adaptiveTick(){
   // Losing streak
   if(streak>=4){
     weaknesses.push({area:'LOSING STREAK',detail:`${streak}-game losing streak in progress. Model confidence signals may be mis-calibrated to current market conditions.`});
-    recommendations.push({priority:'URGENT',action:'RECALIBRATE NOW',detail:`After a ${streak}-game skid, reduce unit size to 0.5×, only lock PREMIUM picks (≥67% model prob, ≥8% EV), and let the model recalibrate over the next 10 bets before returning to full sizing.`});
+    recommendations.push({priority:'URGENT',action:'RECALIBRATE NOW',detail:`After a ${streak}-game skid, halve your stakes, only lock PREMIUM picks (≥67% model prob, ≥8% EV), and let the model recalibrate over the next 10 bets before returning to full sizing.`});
   }
 
   // Recent regression
@@ -27184,7 +27185,6 @@ function generatePickReasoning(pick){
   const grade=winProb>=.67?'PREMIUM':winProb>=.62?'OPTIMAL':winProb>=.55?'LEAN':'SKIP';
   const favored=ml&&parseInt(ml)<0;
   const mlStr=ml?(favored?ml:`+${ml}`.replace('++','+')):null;
-  const sz=winProb>=.67?'Full-unit':winProb>=.62?'Standard-unit':'Half-unit';
   const noteClip=note?note.slice(0,120):'';
 
   if(betType==='ML'||betType==='RL'||betType==='PL'){
@@ -27192,7 +27192,7 @@ function generatePickReasoning(pick){
     const s2=prob>=65
       ?`Monte Carlo, Bayesian, and ELO components all converge on this side — strong ensemble consensus points to a genuine structural edge.`
       :`Ensemble models are directionally aligned on ${betOn}, with the probability gap over market-implied odds confirming positive expected value.`;
-    const s3=noteClip||`${sz} sizing recommended given ${grade.toLowerCase()}-tier grade and current line value.`;
+    const s3=noteClip||`Graded ${grade.toLowerCase()}-tier at the current line.`;
     return`${s1} ${s2} ${s3}`;
   }
   if(betType==='OU'||betType==='OVER'||betType==='UNDER'){
@@ -30450,7 +30450,7 @@ function _renderSocMatchCardRaw(g,leagueKey){
     _bm.side==='under'?'Combined xG '+mc.avgT.toFixed(2)+' supports a tighter, lower-scoring line.':
     _bm.side==='ahFav'?ahFavName+'\'s projected margin comfortably clears -'+ahAbsLine.toFixed(1)+'.':
     ahDogName+' priced to survive within '+ahAbsLine.toFixed(1)+' even if outscored.')+
-    ' Kelly '+_kellyPct+'%. '+topLabel+' · '+_mkts.size+'-unit play'+_mkts.secStr+'.'+
+    ' Kelly '+_kellyPct+'%. '+topLabel+'.'+_mkts.secStr+
     _socFactorSummary(_bm.side);
   // "Why this pick" capture -- _autoLockCapture moved to AFTER
   // `explanation` is built (was right after _evalMkts above), same
@@ -30963,11 +30963,11 @@ function renderTeamResults(sportFilter='ALL'){
       else if(b.outcome==='loss'){entry.l++;entry.units-=1;}
     }
   }
-  const teams=Object.values(teamMap).filter(t=>t.n>=1).sort((a,b)=>b.units-a.units);
+  const teams=Object.values(teamMap).filter(t=>t.n>=1).sort((a,b)=>(b.w/b.n)-(a.w/a.n)||b.n-a.n);
   const top=teams.slice(0,10);const bottom=teams.slice(-5).reverse();
   const row=(t,col)=>`<div style="background:rgba(10,0,24,.40);border:1px solid rgba(77,121,255,.15);border-left:3px solid ${col};border-radius:2px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center">
     <div><div style="font-family:var(--mono);font-size:15px;color:var(--t)">${t.team}</div><div style="font-family:var(--mono);font-size:13px;color:var(--t3)">${t.w}-${t.l} (${t.n} bets)</div></div>
-    <div style="text-align:right"><div style="font-family:var(--orb);font-size:17px;font-weight:900;color:${col}">${t.units>=0?'+':''}${t.units.toFixed(2)}u</div><div style="font-family:var(--mono);font-size:13px;color:var(--t3)">${t.n?((t.w/t.n)*100).toFixed(0):'0'}% WIN</div></div>
+    <div style="text-align:right"><div style="font-family:var(--orb);font-size:17px;font-weight:900;color:${col}">${t.n?((t.w/t.n)*100).toFixed(0):'0'}%</div><div style="font-family:var(--mono);font-size:13px;color:var(--t3)">WIN</div></div>
   </div>`;
   el.innerHTML=`<div class="sh" style="margin-bottom:8px"><span class="nc"></span> TOP 10 TEAMS BY ROI</div>
   <div style="display:grid;gap:5px;margin-bottom:14px">${top.map(t=>row(t,t.units>=0?'var(--nc)':'var(--hc)')).join('')}</div>
@@ -31046,7 +31046,6 @@ function renderAnalyticsByBet(){
   var sumBar='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">'
     +'<div class="card" style="flex:1;min-width:70px;text-align:center;padding:9px"><div style="font-family:var(--orb);font-size:27px;font-weight:700;color:#00e644">'+(acc!==null?(acc*100).toFixed(1)+'%':'--')+'</div><div style="font-family:var(--mono);font-size:14px;color:var(--t3)">WIN RATE</div></div>'
     +'<div class="card" style="flex:1;min-width:70px;text-align:center;padding:9px"><div style="font-family:var(--orb);font-size:20px;font-weight:700;white-space:nowrap"><span style="color:#00e644">'+w+'W</span>-<span style="color:#ff1a1a">'+l+'L</span></div><div style="font-family:var(--mono);font-size:14px;color:var(--t3)">RECORD</div></div>'
-    +'<div class="card" style="flex:1;min-width:70px;text-align:center;padding:9px"><div style="font-family:var(--orb);font-size:27px;font-weight:700;color:'+(units>=0?'#00e644':'#ff1a1a')+'">'+(units>=0?'+':'')+units.toFixed(1)+'u</div><div style="font-family:var(--mono);font-size:14px;color:var(--t3)">NET UNITS'+_pbMixedLabel()+'</div></div>'
     +'<div class="card" style="flex:1;min-width:70px;text-align:center;padding:9px"><div style="font-family:var(--orb);font-size:27px;font-weight:700;color:'+(roi>=0?'#00e644':'#ff1a1a')+'">'+(roi>=0?'+':'')+roi.toFixed(1)+'%</div><div style="font-family:var(--mono);font-size:14px;color:var(--t3)">ROI'+_pbMixedLabel()+'</div></div>'
     +'<div class="card" style="flex:1;min-width:70px;text-align:center;padding:9px" title="Win rate among picks flagged 75%+ model probability at lock"><div style="font-family:var(--orb);font-size:27px;font-weight:700;color:'+(hhAcc!==null?'#00e644':'var(--t3)')+'">'+(hhAcc!==null?(hhAcc*100).toFixed(1)+'%':'--')+'</div><div style="font-family:var(--mono);font-size:14px;color:var(--t3)">HIGH HIT % ('+hhBets.length+')</div></div>'
     +'</div>';
@@ -31057,12 +31056,11 @@ function renderAnalyticsByBet(){
   // 6-column grid, shared by the header row and every data row, keeps
   // every column lined up regardless of value width. The Other row
   // was dropped (an empty catch-all).
-  var _BYBET_COLS='1fr 80px 60px 70px 65px 90px';
+  var _BYBET_COLS='1fr 80px 60px 70px 90px';
   var typeRows=['ML','O/U','Spread','Props'].map(function(t){
     var tb=all.filter(function(p){return getType(p)===t;});if(!tb.length)return'';
     var tw=tb.filter(function(p){return p.outcome==='win';}).length;
     var ta=tb.length?tw/tb.length:null;
-    var tu=tb.reduce(function(a,p){return a+pnl(p);},0);
     var ao=tb.filter(function(p){return p.decOdds;});
     var avgO=ao.length?ao.reduce(function(a,p){return a+p.decOdds;},0)/ao.length:null;
     var thh=tb.filter(function(p){return p.winProb!=null&&p.winProb>=0.75;});
@@ -31073,13 +31071,12 @@ function renderAnalyticsByBet(){
       +'<span style="text-align:right;white-space:nowrap"><span style="color:#00e644">'+tw+'W</span>-<span style="color:#ff1a1a">'+(tb.length-tw)+'L</span></span>'
       +'<span style="text-align:right;color:'+pC(ta||0)+';font-weight:700">'+(ta!==null?(ta*100).toFixed(1)+'%':'--')+'</span>'
       +'<span style="text-align:right;color:var(--t3)">'+(avgO?avgO.toFixed(2):'--')+'</span>'
-      +'<span style="text-align:right;color:'+(tu>=0?'#00e644':'#ff1a1a')+'">'+(tu>=0?'+':'')+tu.toFixed(1)+'u</span>'
       +'<span style="text-align:right;color:var(--gc);font-size:15px" title="High Hit % (75%+ flagged picks)">'+(thhAcc!==null?(thhAcc*100).toFixed(0)+'%·'+thh.length:'--')+'</span>'
       +'</div>';
   }).filter(Boolean).join('');
   var typeTable='<div class="card" style="margin-bottom:12px;padding:0;overflow:hidden">'
     +'<div style="display:grid;grid-template-columns:'+_BYBET_COLS+';gap:6px;padding:6px 10px;background:rgba(10,0,24,.40);font-family:var(--mono);font-size:14px;color:var(--t3);letter-spacing:2px">'
-    +'<span>BET TYPE</span><span style="text-align:right">RECORD</span><span style="text-align:right">WIN%</span><span style="text-align:right">ODDS</span><span style="text-align:right">UNITS</span><span style="text-align:right">HIGH HIT</span></div>'
+    +'<span>BET TYPE</span><span style="text-align:right">RECORD</span><span style="text-align:right">WIN%</span><span style="text-align:right">ODDS</span><span style="text-align:right">HIGH HIT</span></div>'
     +typeRows+'</div>';
   // By sport for selected type
   // Real cleanup, 2026-09-30: dropped MLB/WNBA (fully retired 2026-09-08,
@@ -31096,18 +31093,16 @@ function renderAnalyticsByBet(){
   // one HOCKEY row, matching how SOCCER here already aggregates its own
   // 4 leagues into a single row rather than listing them separately.
   var sportCodes=[{s:'HOCKEY',c:['NHL','SHL','LIIGA','NLA','EXTRALIGA'],col:'var(--ic)'},{s:'NBA',c:['NBA'],col:'var(--pc)'},{s:'NFL',c:['NFL','FB'],col:'var(--hc)'},{s:'CFB',c:['CFB'],col:'var(--hc)'},{s:'SOCCER',c:['PL','LIGA','SERIEA','CL'],col:'var(--gc)'}];
-  var _BYBET_SPORT_COLS='1fr auto 60px 65px';
+  var _BYBET_SPORT_COLS='1fr auto 60px';
   var sportRows=sportCodes.map(function(sg){
     var sb2=bets.filter(function(p){return sg.c.some(function(c){return window._normSport(p)===c;});});
     if(!sb2.length)return'';
     var sw=sb2.filter(function(p){return p.outcome==='win';}).length;
     var sa=sb2.length?sw/sb2.length:null;
-    var su=sb2.reduce(function(a,p){return a+pnl(p);},0);
     return'<div style="display:grid;grid-template-columns:'+_BYBET_SPORT_COLS+';gap:6px;align-items:center;padding:6px 10px;border-bottom:1px solid rgba(255,255,255,.04);font-family:var(--mono);font-size:17px">'
       +'<span style="color:var(--pc)">'+sg.s+'</span>'
       +'<span style="text-align:right;white-space:nowrap"><span style="color:#00e644">'+sw+'W</span>-<span style="color:#ff1a1a">'+(sb2.length-sw)+'L</span></span>'
       +'<span style="text-align:right;color:'+pC(sa||0)+';font-weight:700">'+(sa!==null?(sa*100).toFixed(1)+'%':'--')+'</span>'
-      +'<span style="text-align:right;color:'+(su>=0?'#00e644':'#ff1a1a')+'">'+(su>=0?'+':'')+su.toFixed(1)+'u</span>'
       +'</div>';
   }).filter(Boolean).join('');
   var sportTable=sportRows?'<div class="card" style="margin-bottom:12px;padding:0;overflow:hidden">'
@@ -31118,24 +31113,22 @@ function renderAnalyticsByBet(){
   ['ML','O/U','Spread','Props'].forEach(function(t){
     sportCodes.forEach(function(sg){
       var cb=all.filter(function(p){return getType(p)===t&&sg.c.some(function(c){return window._normSport(p)===c;});});
-      if(cb.length<2)return;
+      if(cb.length<10)return;
       var cw=cb.filter(function(p){return p.outcome==='win';}).length;
-      var cu=cb.reduce(function(a,p){return a+pnl(p);},0);
       var ca=cb.length?cw/cb.length:0;
-      combos.push({label:sg.s+' '+t,n:cb.length,acc:ca,units:cu});
+      combos.push({label:sg.s+' '+t,n:cb.length,acc:ca});
     });
   });
-  combos.sort(function(a,b){return b.units-a.units;});
+  combos.sort(function(a,b){return b.acc-a.acc||b.n-a.n;});
   var comboRows=combos.slice(0,8).map(function(c){
     return'<div style="display:flex;justify-content:space-between;padding:5px 10px;border-bottom:1px solid rgba(255,255,255,.04);font-family:var(--mono);font-size:16px">'
       +'<span style="color:var(--t)">'+c.label+'</span>'
       +'<span style="color:var(--t3)">'+c.n+' bets</span>'
       +'<span style="color:'+pC(c.acc)+';font-weight:700">'+(c.acc*100).toFixed(0)+'%</span>'
-      +'<span style="color:'+(c.units>=0?'#00e644':'#ff1a1a')+'">'+(c.units>=0?'+':'')+c.units.toFixed(1)+'u</span>'
       +'</div>';
   }).join('');
   var comboTable=comboRows?'<div class="card" style="margin-bottom:12px;padding:0;overflow:hidden">'
-    +'<div style="padding:6px 10px;background:rgba(10,0,24,.40);font-family:var(--mono);font-size:14px;color:var(--t3);letter-spacing:2px">// BEST SPORT + BET TYPE COMBOS (BY UNITS)</div>'
+    +'<div style="padding:6px 10px;background:rgba(10,0,24,.40);font-family:var(--mono);font-size:14px;color:var(--t3);letter-spacing:2px">// BEST SPORT + BET TYPE COMBOS (BY WIN %, 10+ BETS)</div>'
     +comboRows+'</div>':'';
   el.innerHTML=filterRow+sumBar+typeTable+sportTable+comboTable;
 }
@@ -31246,12 +31239,12 @@ function renderBySportAnalytics(key){
     // card's BY BET TYPE breakdown. Folded RL/SPREAD/ATS/PL into one
     // 'Spread' bucket, matching By Bet Analytics' own getType() and
     // Trends' typeStats convention.
-    const _TYPE_COLS='50px 1fr 44px 48px';
+    const _TYPE_COLS='50px 1fr 44px';
     const _typeOf=p=>{const bt=(p.betType||'').toUpperCase();return(bt==='RL'||bt==='SPREAD'||bt==='ATS'||bt==='PL')?'Spread':bt;};
     const typeRows=['ML','Spread','OU','PROP'].map(t=>{
       const tb=cardBets.filter(p=>_typeOf(p)===t);if(!tb.length)return'';
       const tw=tb.filter(p=>p.outcome==='win').length;const tl=tb.length-tw;const tu=tb.reduce((a,p)=>a+pnl(p),0);const ta=tb.length?tw/tb.length:null;
-      return`<div style="display:grid;grid-template-columns:${_TYPE_COLS};gap:6px;align-items:center;padding:3px 8px 3px 20px;border-top:1px solid rgba(255,255,255,.04);font-family:var(--mono);font-size:15px"><span style="color:var(--pc)">${t}</span><span style="text-align:right;white-space:nowrap"><span style="color:#00e644">${tw}W</span>-<span style="color:#ff1a1a">${tl}L</span></span><span style="text-align:right;color:${pC(ta||0)};font-weight:700">${ta!==null?(ta*100).toFixed(0)+'%':'--'}</span><span style="text-align:right;color:${tu>=0?'#00e644':'#ff1a1a'}">${tu>=0?'+':''}${tu.toFixed(1)}u</span></div>`;
+      return`<div style="display:grid;grid-template-columns:${_TYPE_COLS};gap:6px;align-items:center;padding:3px 8px 3px 20px;border-top:1px solid rgba(255,255,255,.04);font-family:var(--mono);font-size:15px"><span style="color:var(--pc)">${t}</span><span style="text-align:right;white-space:nowrap"><span style="color:#00e644">${tw}W</span>-<span style="color:#ff1a1a">${tl}L</span></span><span style="text-align:right;color:${pC(ta||0)};font-weight:700">${ta!==null?(ta*100).toFixed(0)+'%':'--'}</span></div>`;
     }).filter(Boolean).join('');
     const _CAL_COLS='1fr 44px 40px';
     // Real bug, found auditing By Sport accuracy 2026-09-30: these bands
@@ -31268,7 +31261,7 @@ function renderBySportAnalytics(key){
     let streak=0,stType='';for(let i=cardBets.length-1;i>=0;i--){const o=cardBets[i].outcome;if(!stType){stType=o;streak=1;}else if(o===stType)streak++;else break;}
     return`<div class="card" style="margin-bottom:10px;padding:0;overflow:hidden">
       <div style="padding:10px 12px;background:rgba(10,0,24,.40);border-bottom:1px solid rgba(255,255,255,.06)">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-family:var(--orb);font-size:18px;font-weight:700;color:var(--pc)">${label}</span><div style="display:flex;gap:10px;font-family:var(--mono);font-size:16px"><span><span style="color:#00e644">${w}W</span>-<span style="color:#ff1a1a">${l2}L</span></span><span style="color:${pC(acc||0)};font-weight:700">${acc!==null?(acc*100).toFixed(1)+'%':'--'}</span><span style="color:${units>=0?'#00e644':'#ff1a1a'}">${units>=0?'+':''}${units.toFixed(1)}u</span></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-family:var(--orb);font-size:18px;font-weight:700;color:var(--pc)">${label}</span><div style="display:flex;gap:10px;font-family:var(--mono);font-size:16px"><span><span style="color:#00e644">${w}W</span>-<span style="color:#ff1a1a">${l2}L</span></span><span style="color:${pC(acc||0)};font-weight:700">${acc!==null?(acc*100).toFixed(1)+'%':'--'}</span></div></div>
         <div style="height:5px;background:rgba(255,255,255,.07);border-radius:2px;margin-bottom:6px"><div style="width:${barW}%;height:100%;background:${pC(acc||0)};border-radius:2px"></div></div>
         <div style="display:flex;gap:12px;font-family:var(--mono);font-size:15px;color:var(--t3)"><span>L10: <span style="color:${pC(l10acc||0)}">${l10acc!==null?(l10acc*100).toFixed(0)+'%':'--'}</span></span><span>STREAK: <span style="color:${stType==='win'?'#00e644':'#ff1a1a'}">${streak}${stType==='win'?'W':'L'}</span></span><span>${cardBets.length} bets</span></div>
       </div>
@@ -31432,28 +31425,26 @@ function renderByTeamAnalytics(key){
       <div style="display:flex;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:16px;margin-bottom:6px">
         <span style="color:${pC(tacc||0)};font-weight:700">${tacc!==null?(tacc*100).toFixed(1)+'%':'--'}</span>
         <span>${tw}W-${tl}L</span>
-        <span style="color:${uC(tu)}">${tu>=0?'+':''}${tu.toFixed(1)}u</span>
         <span style="color:var(--t3)">${td.n} bets</span>
       </div>
       <div style="height:5px;background:rgba(255,255,255,.07);border-radius:2px"><div style="width:${tacc?Math.round(tacc*100):0}%;height:100%;background:${pC(tacc||0)};border-radius:2px"></div></div>
     </div>`;
-    if(Object.keys(typeBreak).length>0){h+=`<div class="card" style="margin-bottom:10px;padding:10px"><div style="font-family:var(--mono);font-size:14px;color:var(--t3);letter-spacing:2px;margin-bottom:6px">BY BET TYPE</div>${Object.entries(typeBreak).map(([t,d])=>{const a=d.w+d.l?d.w/(d.w+d.l):null;return`<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04);font-family:var(--mono);font-size:15px"><span style="color:var(--t3)">${t}</span><span>${d.w}W-${d.l}L</span><span style="color:${pC(a||0)};font-weight:700">${a!==null?(a*100).toFixed(0)+'%':'--'}</span><span style="color:${uC(d.u)}">${d.u>=0?'+':''}${d.u.toFixed(1)}u</span></div>`;}).join('')}</div>`;}
+    if(Object.keys(typeBreak).length>0){h+=`<div class="card" style="margin-bottom:10px;padding:10px"><div style="font-family:var(--mono);font-size:14px;color:var(--t3);letter-spacing:2px;margin-bottom:6px">BY BET TYPE</div>${Object.entries(typeBreak).map(([t,d])=>{const a=d.w+d.l?d.w/(d.w+d.l):null;return`<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04);font-family:var(--mono);font-size:15px"><span style="color:var(--t3)">${t}</span><span>${d.w}W-${d.l}L</span><span style="color:${pC(a||0)};font-weight:700">${a!==null?(a*100).toFixed(0)+'%':'--'}</span></div>`;}).join('')}</div>`;}
     h+=`<div style="font-family:var(--mono);font-size:14px;color:var(--t3);letter-spacing:2px;margin-bottom:6px">ALL BETS FOR ${td.name}</div><div style="display:grid;gap:4px">${dateBets.map(b=>{const col=b.outcome==='win'?'var(--nc)':b.outcome==='loss'?'var(--hc)':b.outcome==='push'?'var(--vc)':'var(--pc)';return`<div style="background:rgba(10,0,24,.40);border-left:2px solid ${col};border-radius:2px;padding:7px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="flex:1;min-width:0"><div style="font-family:var(--mono);font-size:15px;color:var(--t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${b.betOn||''}</div><div style="font-family:var(--mono);font-size:13px;color:var(--t3)">${b.betType||''} · ${b.ml||''} · ${b.date||''}</div></div><div style="text-align:right;flex-shrink:0"><div style="font-family:var(--mono);font-size:14px;color:${col};font-weight:700">${(b.outcome||'PENDING').toUpperCase()}</div>${b.winProb?`<div style="font-family:var(--mono);font-size:13px;color:var(--t3)">${(b.winProb*100).toFixed(0)}%</div>`:''}</div></div>`;}).join('')}</div>`;
     el.innerHTML=h;return;
   }
 
   // League / sport overview — ranked team list
   if(!allTeams.length){el.innerHTML='<div class="empty">NO BETS FOR THIS SELECTION</div>';return;}
-  const totalW=scopedBets.filter(p=>p.outcome==='win').length;const totalU=scopedBets.reduce((a,p)=>a+pnl(p),0);const acc2=scopedBets.length?totalW/scopedBets.length:null;
+  const totalW=scopedBets.filter(p=>p.outcome==='win').length;const acc2=scopedBets.length?totalW/scopedBets.length:null;
   const good=allTeams.filter(d=>d.n>=2&&d.w/d.n>=0.60);const mid=allTeams.filter(d=>d.n>=2&&d.w/d.n>=0.45&&d.w/d.n<0.60);const bad=allTeams.filter(d=>d.n>=2&&d.w/d.n<0.45);const single=allTeams.filter(d=>d.n===1);
-  const row=d=>{const a=d.n>=2?d.w/d.n:null;const col=a!==null?pC(a):'var(--t3)';const bw=a?Math.round(a*100):50;return`<div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer" onclick="window._byteam_state={sport:'${activeSport}',league:'${activeLeague||''}',team:'${d.name.replace(/'/g,"\'")}'}; renderByTeamAnalytics('${d.name.replace(/'/g,"\'")}')"><span style="font-family:var(--mono);font-size:15px;color:var(--t);min-width:80px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${d.name}</span><div style="flex:1;height:4px;background:rgba(255,255,255,.06);border-radius:2px"><div style="width:${bw}%;height:100%;background:${col};border-radius:2px"></div></div><span style="font-family:var(--mono);font-size:15px;color:${col};font-weight:700;min-width:28px;text-align:right">${a!==null?(a*100).toFixed(0)+'%':'1b'}</span><span style="font-family:var(--mono);font-size:14px;color:var(--t2);min-width:40px">${d.w}W-${d.l}L</span><span style="font-family:var(--mono);font-size:14px;color:${uC(d.u)};min-width:36px">${d.u>=0?'+':''}${d.u.toFixed(1)}u</span><span style="font-family:var(--mono);font-size:13px;color:var(--t3)">▶</span></div>`;};
+  const row=d=>{const a=d.n>=2?d.w/d.n:null;const col=a!==null?pC(a):'var(--t3)';const bw=a?Math.round(a*100):50;return`<div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer" onclick="window._byteam_state={sport:'${activeSport}',league:'${activeLeague||''}',team:'${d.name.replace(/'/g,"\'")}'}; renderByTeamAnalytics('${d.name.replace(/'/g,"\'")}')"><span style="font-family:var(--mono);font-size:15px;color:var(--t);min-width:80px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${d.name}</span><div style="flex:1;height:4px;background:rgba(255,255,255,.06);border-radius:2px"><div style="width:${bw}%;height:100%;background:${col};border-radius:2px"></div></div><span style="font-family:var(--mono);font-size:15px;color:${col};font-weight:700;min-width:28px;text-align:right">${a!==null?(a*100).toFixed(0)+'%':'1b'}</span><span style="font-family:var(--mono);font-size:14px;color:var(--t2);min-width:40px">${d.w}W-${d.l}L</span><span style="font-family:var(--mono);font-size:13px;color:var(--t3)">▶</span></div>`;};
   const sec=(title,col,list)=>!list.length?'':
     `<div style="font-family:var(--mono);font-size:14px;color:${col};letter-spacing:2px;padding:7px 12px;background:rgba(10,0,24,.6);border-bottom:1px solid rgba(255,255,255,.06)">${title} (${list.length})</div><div style="padding:0 12px">`+list.slice(0,25).map(row).join('')+`</div>`;
   el.innerHTML=`<div class="card" style="margin-bottom:10px;padding:9px"><div style="display:flex;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:15px">
     <span style="color:var(--t3)">${activeLeague||activeSport}</span>
     <span style="color:${pC(acc2||0)};font-weight:700">${acc2!==null?(acc2*100).toFixed(1)+'%':'--'}</span>
     <span>${totalW}W-${scopedBets.length-totalW}L</span>
-    <span style="color:${uC(totalU)}">${totalU>=0?'+':''}${totalU.toFixed(1)}u</span>
     <span style="color:var(--t3)">${allTeams.length} picks tracked</span>
   </div></div>
   <div style="font-family:var(--mono);font-size:14px;color:var(--t3);margin-bottom:4px">Tap a row to drill into that pick's history</div>
@@ -31503,7 +31494,7 @@ function renderByLeagueAnalytics(scope){
     const barW=acc?Math.round(acc*100):0;
     return`<div class="card" style="margin-bottom:8px;padding:0;overflow:hidden">
       <div style="padding:9px 12px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-family:var(--orb);font-size:17px;font-weight:700;color:var(--pc)">${d.label}</span><div style="display:flex;gap:10px;font-family:var(--mono);font-size:15px"><span><span style="color:#00e644">${w}W</span>-<span style="color:#ff1a1a">${l}L</span></span><span style="color:${pC(acc||0)};font-weight:700">${acc!==null?(acc*100).toFixed(1)+'%':'--'}</span><span style="color:${units>=0?'#00e644':'#ff1a1a'}">${units>=0?'+':''}${units.toFixed(1)}u</span></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-family:var(--orb);font-size:17px;font-weight:700;color:var(--pc)">${d.label}</span><div style="display:flex;gap:10px;font-family:var(--mono);font-size:15px"><span><span style="color:#00e644">${w}W</span>-<span style="color:#ff1a1a">${l}L</span></span><span style="color:${pC(acc||0)};font-weight:700">${acc!==null?(acc*100).toFixed(1)+'%':'--'}</span></div></div>
         <div style="height:4px;background:rgba(255,255,255,.07);border-radius:2px"><div style="width:${barW}%;height:100%;background:${pC(acc||0)};border-radius:2px"></div></div>
         <div style="font-family:var(--mono);font-size:13px;color:var(--t3);margin-top:5px">${bets.length} settled bets</div>
       </div>
@@ -31590,7 +31581,6 @@ function renderByPlayerAnalytics(){
       <div style="display:flex;gap:10px;font-family:var(--mono);font-size:15px;flex-shrink:0;white-space:nowrap">
         <span><span style="color:#00e644">${pl.w}W</span>-<span style="color:#ff1a1a">${pl.l}L</span></span>
         <span style="color:${pC(acc||0)};font-weight:700">${acc!==null?(acc*100).toFixed(0)+'%':'--'}</span>
-        <span style="color:${pl.u>=0?'#00e644':'#ff1a1a'}">${pl.u>=0?'+':''}${pl.u.toFixed(1)}u</span>
       </div>
     </div>`;
   }).join('');
@@ -31717,7 +31707,6 @@ function renderAnalyticsBetHistory(filter){
   let h=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
     <div class="card" style="flex:1;min-width:70px;text-align:center;padding:9px"><div style="font-family:var(--orb);font-size:26px;font-weight:700;color:#00e644">${acc!==null?(acc*100).toFixed(1)+'%':'--'}</div><div style="font-family:var(--mono);font-size:13px;color:var(--t3)">WIN RATE</div></div>
     <div class="card" style="flex:1;min-width:70px;text-align:center;padding:9px"><div style="font-family:var(--orb);font-size:20px;font-weight:700;white-space:nowrap"><span style="color:#00e644">${w}W</span>-<span style="color:#ff1a1a">${l}L</span></div><div style="font-family:var(--mono);font-size:13px;color:var(--t3)">${settled.length} SETTLED</div></div>
-    <div class="card" style="flex:1;min-width:70px;text-align:center;padding:9px"><div style="font-family:var(--orb);font-size:26px;font-weight:700;color:${units>=0?'#00e644':'#ff1a1a'}">${units>=0?'+':''}${units.toFixed(1)}u</div><div style="font-family:var(--mono);font-size:13px;color:var(--t3)">NET UNITS</div></div>
   </div>`;
   if(avgWO||avgLO){h+=`<div class="card" style="margin-bottom:10px;padding:10px"><div style="font-family:var(--mono);font-size:14px;color:var(--t3);letter-spacing:2px;margin-bottom:6px">AVERAGE ODDS</div><div style="display:flex;gap:14px;font-family:var(--mono);font-size:16px">${avgWO?`<span>Win avg: <span style="color:var(--nc)">${avgWO.toFixed(2)}</span> dec</span>`:''} ${avgLO?`<span>Loss avg: <span style="color:var(--hc)">${avgLO.toFixed(2)}</span> dec</span>`:''}</div></div>`;}
   const sbRows=Object.entries(sportBreak).filter(([,d])=>d.w+d.l>0).sort((a,b)=>(b[1].w+b[1].l)-(a[1].w+a[1].l));
@@ -31732,7 +31721,7 @@ function renderAnalyticsBetHistory(filter){
   // every row's league/record/win% in exactly the same place regardless
   // of digit count.
   if(sbRows.length>1){h+=`<div class="card" style="margin-bottom:10px;padding:10px"><div style="font-family:var(--mono);font-size:14px;color:var(--t3);letter-spacing:2px;margin-bottom:6px">BY LEAGUE</div>${sbRows.map(([s,d])=>{const a=d.w+d.l?d.w/(d.w+d.l):null;return`<div style="display:grid;grid-template-columns:1fr auto 50px;gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);font-family:var(--mono);font-size:15px"><span style="color:var(--pc)">${s}</span><span style="text-align:right;white-space:nowrap"><span style="color:#00e644">${d.w}W</span>-<span style="color:#ff1a1a">${d.l}L</span></span><span style="text-align:right;color:${pC(a||0)};font-weight:700">${a!==null?(a*100).toFixed(0)+'%':'--'}</span></div>`;}).join('')}</div>`;}
-  if(mKeys.length>1){h+=`<div class="card" style="margin-bottom:10px;padding:10px"><div style="font-family:var(--mono);font-size:14px;color:var(--t3);letter-spacing:2px;margin-bottom:6px">MONTHLY RESULTS</div>${mKeys.map(k=>{const m=monthly[k];const a=m.w+m.l?m.w/(m.w+m.l):null;const bw=a?Math.round(a*100):0;return`<div style="margin-bottom:5px"><div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:15px;margin-bottom:2px"><span style="color:var(--t3)">${k}</span><div style="display:flex;gap:8px"><span>${m.w}W-${m.l}L</span><span style="color:${pC(a||0)};font-weight:700">${a!==null?(a*100).toFixed(0)+'%':'--'}</span><span style="color:${uC(m.u)}">${m.u>=0?'+':''}${m.u.toFixed(1)}u</span></div></div><div style="height:3px;background:rgba(255,255,255,.06);border-radius:1px"><div style="width:${bw}%;height:100%;background:${pC(a||0)};border-radius:1px"></div></div></div>`;}).join('')}</div>`;}
+  if(mKeys.length>1){h+=`<div class="card" style="margin-bottom:10px;padding:10px"><div style="font-family:var(--mono);font-size:14px;color:var(--t3);letter-spacing:2px;margin-bottom:6px">MONTHLY RESULTS</div>${mKeys.map(k=>{const m=monthly[k];const a=m.w+m.l?m.w/(m.w+m.l):null;const bw=a?Math.round(a*100):0;return`<div style="margin-bottom:5px"><div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:15px;margin-bottom:2px"><span style="color:var(--t3)">${k}</span><div style="display:flex;gap:8px"><span>${m.w}W-${m.l}L</span><span style="color:${pC(a||0)};font-weight:700">${a!==null?(a*100).toFixed(0)+'%':'--'}</span></div></div><div style="height:3px;background:rgba(255,255,255,.06);border-radius:1px"><div style="width:${bw}%;height:100%;background:${pC(a||0)};border-radius:1px"></div></div></div>`;}).join('')}</div>`;}
   const sortedBets=bets.slice().sort((a,b)=>(b.lockedAt||0)-(a.lockedAt||0));
   h+=`<div style="font-family:var(--mono);font-size:14px;color:var(--t3);letter-spacing:2px;margin-bottom:6px">${filterLabel} — ${Math.min(60,sortedBets.length)} of ${sortedBets.length} BETS</div>`;
   h+=`<div style="display:grid;gap:4px">${sortedBets.slice(0,60).map(b=>{const isPend=b.outcome==='pending';const col=b.outcome==='win'?'var(--nc)':b.outcome==='loss'?'var(--hc)':b.outcome==='push'?'var(--vc)':'var(--pc)';const sc={MLB:'var(--vc)',NHL:'var(--ic)',NBA:'var(--pc)',TEN:'var(--mc)',ATP:'var(--mc)',WTA:'var(--mc)'}[b.sport]||'var(--t3)';const mu=_gameTitle(b.hA,b.awA,b.sport)||b.betOn||'';return`<div style="background:rgba(10,0,24,.40);border-left:2px solid ${col};border-radius:2px;padding:7px 10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px"><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:5px;margin-bottom:2px"><span style="font-family:var(--mono);font-size:13px;padding:1px 4px;border:1px solid ${sc};color:${sc};border-radius:2px">${b.sport}</span><span style="font-family:var(--mono);font-size:15px;color:var(--t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${mu}</span></div><div style="font-family:var(--mono);font-size:13px;color:var(--t3)">${b.betOn||''} · ${b.ml||''} · ${b.date||''}</div></div><div style="display:flex;align-items:center;gap:5px;flex-shrink:0">${isPend?`<button class="btn btn-n btn-sm" onclick="recR('${b.id}','win');renderAnalyticsBetHistory('${filter}')" style="font-size:14px;padding:2px 7px">✓ WIN</button><button class="btn btn-o btn-sm" onclick="recR('${b.id}','loss');renderAnalyticsBetHistory('${filter}')" style="font-size:14px;padding:2px 7px;color:var(--hc);border-color:var(--hc)">✗ LOSS</button><button class="btn btn-sm" onclick="removePick('${b.id}');renderAnalyticsBetHistory('${filter}')" style="font-size:14px;padding:2px 7px;color:var(--t3);border-color:var(--t3)">✕</button>`:`<div style="text-align:right"><div style="font-family:var(--mono);font-size:14px;color:${col};font-weight:700">${(b.outcome||'').toUpperCase()}</div>${b.winProb?`<div style="font-family:var(--mono);font-size:13px;color:var(--t3)">${(b.winProb*100).toFixed(0)}%</div>`:''}</div>`}</div></div>`;}).join('')}</div>`;
@@ -31936,7 +31925,7 @@ function _vzPnl(p){return _pbPnl(p);} // price-basis aware (Part C): 0 for picks
 // All settled, currently-active-league bets, sorted chronologically (date
 // then lockedAt as a same-day tiebreaker) — same ordering convention
 // renderBySportAnalytics/adaptiveTick already established, needed here so
-// the equity curve and the player/streak sparklines read oldest→newest.
+// the player/streak sparklines read oldest→newest.
 function _vzSettled(){
   return _aP().filter(p=>p.outcome!=='pending'&&_VZ_LEAGUE_CODES.includes(window._normSport(p)))
     .sort((a,b)=>{const da=a.date||'',db=b.date||'';return da<db?-1:da>db?1:(a.lockedAt||0)-(b.lockedAt||0);});
@@ -31979,11 +31968,11 @@ function _vzOpenSplinePath(pts){
 // _normSport). What changed: shared sport filter chips, hover / tap / keyboard tooltips, scrub crosshair, drill-downs, legend
 // toggles, sort options and a short first-render animation. State lives in _vzS (module scope); the chart geometry for each
 // rendered chart is kept in _vzReg so ONE set of delegated listeners (bound once on #analytics-visuals-content) can drive them.
-const _vzS={flt:'ALL',per:'ALL',lg:'ALL',roiMode:'roi',roiSort:'default',roiView:'matrix',plSort:'vol',tier:null,
+const _vzS={flt:'ALL',per:'ALL',lg:'ALL',roiSort:'default',roiView:'matrix',plSort:'vol',tier:null,
   off:{band:false,counts:false,diag:false,dd:false,win:false,loss:false,trend:false,sw:false,sl:false,sp:false}};
 let _vzCtx=null,_vzReg={},_vzUid=0,_vzHot=null,_vzRaf=0,_vzLastMove=null,_vzNoAnim=false;
 const _VZ_UP='#00e644',_VZ_DN='#ff2090',_VZ_PUSH='#ffdd00',_VZ_AX='rgba(220,190,255,.78)';
-const _VZ_KEYS=['cal','eq','tier','streak','pl','sc','roi'];
+const _VZ_KEYS=['cal','tier','streak','pl','sc','roi'];
 function _vzEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function _vzSign(v,d){d=d==null?1:d;return(v>=0?'+':'−')+Math.abs(v).toFixed(d);}
 function _vzOutCol(o){return o==='win'?_VZ_UP:o==='push'?_VZ_PUSH:_VZ_DN;}
@@ -32019,20 +32008,18 @@ function _vzTipRows(title,rows,accent){
 }
 function _vzPickTipHTML(p){
   const oc=_vzOutCol(p.outcome),g=_gradeLabel(p);
-  const pn=_pbIn(p)?_vzSign(_vzPnl(p),2)+'u':'n/a (other price basis)';
   const rows=[['GAME',_vzEsc(_vzMatchup(p))],['BET',_vzEsc(p.betOn||'—')]];
   if(p.winProb!=null)rows.push(['MODEL PROB',(p.winProb*100).toFixed(1)+'%']);
   if(parseFloat(p.decOdds)>1)rows.push(['ODDS',parseFloat(p.decOdds).toFixed(2)]);
   if(g)rows.push(['GRADE',_vzEsc(g),_gradeColVar(g)]);
-  rows.push(['RESULT',_vzEsc((p.outcome||'').toUpperCase()),oc],['UNITS',pn,oc]);
+  rows.push(['RESULT',_vzEsc((p.outcome||'').toUpperCase()),oc]);
   return _vzTipRows(_vzDate(p.date)+' · '+_vzEsc(window._normSport(p))+(p.betType?' · '+_vzEsc(p.betType):''),rows,oc);
 }
 function _vzPickDetailHTML(p){
   const oc=_vzOutCol(p.outcome),g=_gradeLabel(p);
   const cell=(k,v,c)=>`<div class="vz-dc"><span>${k}</span><b${c?` style="color:${c}"`:''}>${v}</b></div>`;
-  const u=_pbIn(p)?_vzSign(_vzPnl(p),2)+'u':'—';
   return`<div class="vz-dh"><span class="vz-res" style="color:${oc};border-color:${oc}">${_vzEsc((p.outcome||'').toUpperCase())}</span><b>${_vzEsc(p.betOn||'—')}</b>${_vzGradeChip(g)}</div>`
-    +`<div class="vz-dg">${cell('GAME',_vzEsc(_vzMatchup(p)))}${cell('DATE',_vzDate(p.date))}${cell('LEAGUE',_vzEsc(window._normSport(p)))}${cell('TYPE',_vzEsc(p.betType||'—'))}${cell('MODEL PROB',p.winProb!=null?(p.winProb*100).toFixed(1)+'%':'—')}${cell('ODDS',parseFloat(p.decOdds)>1?parseFloat(p.decOdds).toFixed(2):'—')}${cell('UNITS',u,oc)}</div>`;
+    +`<div class="vz-dg">${cell('GAME',_vzEsc(_vzMatchup(p)))}${cell('DATE',_vzDate(p.date))}${cell('LEAGUE',_vzEsc(window._normSport(p)))}${cell('TYPE',_vzEsc(p.betType||'—'))}${cell('MODEL PROB',p.winProb!=null?(p.winProb*100).toFixed(1)+'%':'—')}${cell('ODDS',parseFloat(p.decOdds)>1?parseFloat(p.decOdds).toFixed(2):'—')}</div>`;
 }
 const _VZ_DETAIL_HINT='<div class="vz-hint">TAP OR CLICK A POINT TO PIN THAT PICK HERE</div>';
 function _vzHead(icon,title){return`<div class="sh vz-sh"><span class="${icon}"></span> ${title}</div>`;}
@@ -32153,94 +32140,6 @@ function _vzCalibrationCardHTML(ctx,anim){
   </div>`;
 }
 
-// ── #2: Equity curve ───────────────────────────────────────────────────
-// Running cumulative units won/lost, in real settlement order. New: period chips (rebased to 0 at the start of the period,
-// measured back from the latest settled date in the ledger), drawdown shading, endpoint marker, scrub crosshair + tooltip.
-function _vzEqSeries(ctx){
-  let bets=ctx.f.filter(_pbIn); // price-basis filter (Part C): curve is units, so only picks on the chosen basis
-  const days={'7D':7,'30D':30,'90D':90}[_vzS.per];
-  if(days&&ctx.last){const cut=_vzShiftDate(ctx.last,-(days-1));bets=bets.filter(p=>(p.date||'')>=cut);}
-  let cum=0,peak=0,mdd=0,mddI=-1;
-  const rows=bets.map((p,i)=>{cum+=_vzPnl(p);if(cum>peak)peak=cum;const dd=peak-cum;if(dd>mdd){mdd=dd;mddI=i;}return{p,cum,peak,dd};});
-  return{bets,rows,mdd,mddI,final:cum,peak};
-}
-function _vzEquityChartSVG(ctx,s,lineBase,anim){
-  const rows=s.rows,n=rows.length;
-  if(n<2)return null;
-  const W=ctx.W,compact=W<480,H=compact?250:300,ML=compact?46:56,MR=12,MT=26,MB=28;
-  const plotW=W-ML-MR,plotH=H-MT-MB;
-  const series=rows.map(r=>r.cum);
-  const nz=_vzNice(Math.min(0,...series),Math.max(0,...series),4);
-  const span=(nz.hi-nz.lo)||1;
-  const xOf=i=>ML+(i/(n-1))*plotW,yOf=v=>MT+plotH-((v-nz.lo)/span)*plotH;
-  const zeroY=yOf(0),pts=series.map((v,i)=>[xOf(i),yOf(v)]);
-  const path=_vzOpenSplinePath(pts);
-  const gid='vzEqGlow'+(++_vzUid),gradId='vzEqGrad'+_vzUid;
-  const lineCol=s.final>=0?_VZ_UP:_VZ_DN;
-  const dec=nz.step<1?1:0;
-  const gridY=nz.ticks.map(v=>`<line x1="${ML}" y1="${yOf(v).toFixed(1)}" x2="${W-MR}" y2="${yOf(v).toFixed(1)}" stroke="rgba(255,255,255,.07)"/><text x="${ML-7}" y="${(yOf(v)+4).toFixed(1)}" text-anchor="end" class="vz-ax">${v>0?'+':v<0?'−':''}${Math.abs(v).toFixed(dec)}u</text>`).join('');
-  const xt=compact?3:5,gridX=[];
-  const yr=(Date.parse((rows[n-1].p.date||'')+'T00:00:00Z')-Date.parse((rows[0].p.date||'')+'T00:00:00Z'))>300*864e5;
-  for(let k=0;k<xt;k++){const i=Math.round(k/(xt-1)*(n-1));gridX.push(`<text x="${xOf(i).toFixed(1)}" y="${H-8}" text-anchor="${k===0?'start':k===xt-1?'end':'middle'}" class="vz-ax">${_vzDateY(rows[i].p.date,yr)}</text>`);}
-  const zeroLine=(nz.lo<0&&nz.hi>0)?`<line x1="${ML}" y1="${zeroY.toFixed(1)}" x2="${W-MR}" y2="${zeroY.toFixed(1)}" stroke="rgba(255,255,255,.3)" stroke-dasharray="3,3"/>`:'';
-  const areaPath=path+` L${pts[n-1][0].toFixed(1)},${zeroY.toFixed(1)} L${pts[0][0].toFixed(1)},${zeroY.toFixed(1)} Z`;
-  // drawdown shading: polygon between the running-peak line and the curve (only where the curve sits below its peak)
-  let dd='';
-  if(s.mdd>0){
-    const top=rows.map((r,i)=>[xOf(i),yOf(r.peak)]);
-    dd=`<path class="vz-dd vz-fade" d="M${top.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L')} L${pts.slice().reverse().map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L')} Z" fill="rgba(255,32,144,.22)" stroke="none"/>`;
-  }
-  const last=pts[n-1];
-  const id=_vzReport('eq',{W,H,ML,MR,MT,plotW,pts,rows,n,i:n-1,sc:null,
-    at(host,i,src){
-      i=Math.max(0,Math.min(n-1,i));this.i=i;const r=rows[i],c=_vzClient(host,this,pts[i][0],pts[i][1]),p=r.p;
-      const g=host.querySelector('.vz-xh');g.style.display='';
-      _vzAttr(g.children[0],{x1:pts[i][0].toFixed(1),x2:pts[i][0].toFixed(1)});
-      _vzAttr(g.children[1],{y1:pts[i][1].toFixed(1),y2:pts[i][1].toFixed(1)});
-      _vzAttr(g.children[2],{cx:pts[i][0].toFixed(1),cy:pts[i][1].toFixed(1)});
-      const oc=_vzOutCol(p.outcome),tr=[['PICK',_vzEsc(_vzMatchup(p))],['BET',_vzEsc(p.betOn||'—')],['RESULT',_vzEsc((p.outcome||'').toUpperCase())+' '+_vzSign(_vzPnl(p),2)+'u',oc],['RUNNING',_vzSign(r.cum,2)+'u',r.cum>=0?_VZ_UP:_VZ_DN]];
-      if(r.dd>0.005)tr.push(['DRAWDOWN','−'+r.dd.toFixed(2)+'u from peak',_VZ_DN]);
-      _vzTipShow(_vzTipRows(_vzDate(p.date)+' · BET '+(i+1)+' OF '+n,tr,lineCol),c.x,c.y,14);
-      host.setAttribute('aria-valuenow',i+1);host.setAttribute('aria-valuetext',_vzDate(p.date)+', running '+_vzSign(r.cum,2)+' units');
-    },
-    move(host,cx,cy,focus){
-      if(focus){this.at(host,this.i,'focus');return;}
-      const u=_vzUser(host,this,cx,cy);this.at(host,Math.round((u.x-ML)/plotW*(n-1)),'move');
-    },
-    leave(host){host.querySelector('.vz-xh').style.display='none';},
-    key(host,e){
-      const k=e.key,step=e.shiftKey?10:1;let i=this.i;
-      if(k==='ArrowLeft')i-=step;else if(k==='ArrowRight')i+=step;else if(k==='Home')i=0;else if(k==='End')i=n-1;else return false;
-      this.at(host,i,'key');return true;
-    }});
-  const svg=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" focusable="false">`
-    +`<defs>${_vzGlowDefs(gid,lineCol,3)}<linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${lineCol}" stop-opacity="0.35"/><stop offset="100%" stop-color="${lineCol}" stop-opacity="0.02"/></linearGradient></defs>`
-    +gridY+gridX.join('')+zeroLine
-    +`<path class="vz-fade" d="${areaPath}" fill="url(#${gradId})" stroke="none"/>`+dd
-    +`<path class="vz-line" pathLength="1" d="${path}" fill="none" stroke="${lineCol}" stroke-width="2.5" filter="url(#${gid})"/>`
-    +`<g class="vz-fade"><circle class="vz-pulse" cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="5" fill="none" stroke="${lineCol}" stroke-width="1.5"/><circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4.6" fill="${lineCol}" filter="url(#${gid})"/></g>`
-    +`<text x="${W-MR}" y="15" text-anchor="end" class="vz-ax vz-fin" style="fill:${lineCol}">${lineBase}: ${_vzSign(s.final)}u</text>`
-    +`<g class="vz-xh" style="display:none;pointer-events:none"><line y1="${MT}" y2="${MT+(H-MT-MB)}" stroke="rgba(255,255,255,.55)" stroke-dasharray="3,3"/><line x1="${ML}" x2="${W-MR}" stroke="rgba(255,255,255,.25)" stroke-dasharray="2,4"/><circle r="5.5" fill="#04000c" stroke="${lineCol}" stroke-width="2.5"/></g></svg>`;
-  return`<div class="vz-chart vz-scrub" data-vzid="${id}" tabindex="0" role="slider" aria-label="Equity curve over ${n} settled bets. Arrow keys scrub, shift for bigger steps." aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${n}">${svg}</div>`;
-}
-function _vzEquityCardHTML(ctx,anim){
-  const title='EQUITY CURVE — CUMULATIVE UNITS';
-  if(ctx.all.length<10)return _vzEmptyCardHTML(title,'Needs at least 10 settled bets to show a meaningful curve.','pc');
-  const s=_vzEqSeries(ctx);
-  const label=_vzS.per==='ALL'?'FINAL':'LAST '+_vzS.per;
-  const chips=['ALL','90D','30D','7D'].map(k=>_vzChip('per',k,k,_vzS.per===k,'#ff2090')).join('');
-  const svg=s.rows.length>=2?_vzEquityChartSVG(ctx,s,label,anim):null;
-  const w=s.bets.filter(p=>p.outcome==='win').length,l=s.bets.filter(p=>p.outcome==='loss').length;
-  const st=(k,v,c)=>`<div class="vz-st"><span>${k}</span><b${c?` style="color:${c}"`:''}>${v}</b></div>`;
-  const stats=s.rows.length?`<div class="vz-stats">${st('UNITS',_vzSign(s.final)+'u',s.final>=0?_VZ_UP:_VZ_DN)}${st('BETS',s.rows.length)}${st('RECORD',w+'W–'+l+'L')}${st('PEAK',_vzSign(s.peak)+'u')}${st('MAX DRAWDOWN',s.mdd>0?'−'+s.mdd.toFixed(1)+'u':'none',s.mdd>0?_VZ_DN:'')}</div>`:'';
-  const empty=ctx.f.length<5&&ctx.g?_vzEmptyChart('NOT ENOUGH '+ctx.g.label+' BETS YET'):_vzEmptyChart(_vzS.per==='ALL'?'NOT ENOUGH DATA YET':'FEWER THAN 2 SETTLED BETS IN THE LAST '+_vzS.per.replace('D',' DAYS')+' — TRY A LONGER PERIOD');
-  return`<div class="card vz-card">${_vzHead('pc',title)}
-    <div class="vz-note">Running total of units won/lost, in the order bets actually settled. Shows real drawdowns and hot streaks along the way, not just a single end number. Drag, hover or tap along the line to read any point; the pink shading is every stretch spent below the previous high. Period chips re-zero the curve at the start of that window (counted back from the latest settled date). The sport chips at the top slice this chart.</div>
-    <div class="vz-chips vz-between"><div class="vz-chips" role="group" aria-label="Period">${chips}</div><div class="vz-chips" role="group" aria-label="Chart layers">${_vzLegend('dd','DRAWDOWN','background:rgba(255,32,144,.7)')}</div></div>
-    ${stats}${svg||empty}
-  </div>`;
-}
-
 // ── #3: Sport × confidence-tier heatmap + grade bars ──────────────────
 // Each tier claims a minimum win-probability floor — the exact thresholds tier() itself grades every real pick with (LEAN 55%+,
 // OPTIMAL 62%+, PREMIUM 67%+; see tier()'s own `if(p>=.67&&e>=.05)return 3;...` ladder and renderBySportAnalytics' calBands) — used
@@ -32257,7 +32156,7 @@ function _vzTierBets(ctx,sel){
 function _vzTierTip(title,a,floor,accent){
   const rows=[['RECORD',a.w+'W–'+a.l+'L'+(a.ps?'–'+a.ps+'P':'')],['WIN %',a.pct.toFixed(1)+'%']];
   if(floor)rows.push(['CLAIMED',floor+'%+'],['VS CLAIM',_vzSign(a.pct-floor)+'pp',a.pct>=floor?_VZ_UP:_VZ_DN]);
-  rows.push(['UNITS',a.nIn?_vzSign(a.u)+'u':'—'],['ROI',a.nIn?_vzSign(a.roi)+'%':'—'],['SAMPLE','n = '+a.n]);
+  rows.push(['ROI',a.nIn?_vzSign(a.roi)+'%':'—'],['SAMPLE','n = '+a.n]);
   return _vzEsc(_vzTipRows(title,rows,accent));
 }
 function _vzTierBarsHTML(ctx){
@@ -32309,18 +32208,18 @@ function _vzTierDrillHTML(ctx){
   const st=(k,v,col)=>`<div class="vz-st"><span>${k}</span><b${col?` style="color:${col}"`:''}>${v}</b></div>`;
   const recent=bets.slice(-8).reverse().map(p=>{
     const oc=_vzOutCol(p.outcome);
-    return`<div class="vz-rp"><span class="vz-rpd">${_vzDate(p.date)}</span><span class="vz-rpb"><b>${_vzEsc(p.betOn||'—')}</b> <small>${_vzEsc(_vzMatchup(p))}${p.winProb!=null?' · '+(p.winProb*100).toFixed(0)+'%':''}</small></span><span class="vz-res" style="color:${oc};border-color:${oc}">${_vzEsc((p.outcome||'').toUpperCase())}</span><span class="vz-rpu" style="color:${oc}">${_pbIn(p)?_vzSign(_vzPnl(p),2)+'u':'—'}</span></div>`;
+    return`<div class="vz-rp"><span class="vz-rpd">${_vzDate(p.date)}</span><span class="vz-rpb"><b>${_vzEsc(p.betOn||'—')}</b> <small>${_vzEsc(_vzMatchup(p))}${p.winProb!=null?' · '+(p.winProb*100).toFixed(0)+'%':''}</small></span><span class="vz-res" style="color:${oc};border-color:${oc}">${_vzEsc((p.outcome||'').toUpperCase())}</span></div>`;
   }).join('');
   return`<div class="vz-drill" style="border-color:${c}" aria-live="polite">`
     +`<div class="vz-dh">${_vzGradeChip(sel.g)}<b>${sg?sg.label:'ALL SPORTS'}${ctx.g&&!sg?' · '+ctx.g.label:''}</b><button type="button" class="vz-x" data-vzact="tierx" data-v="x" aria-label="Close drill-down"><span class="vz-cl">✕ CLOSE</span></button></div>`
-    +(a.n?`<div class="vz-stats">${st('RECORD',a.w+'W–'+a.l+'L'+(a.ps?'–'+a.ps+'P':''))}${st('WIN %',a.pct.toFixed(1)+'%')}${st('CLAIMED',fl?fl+'%+':'—')}${st('VS CLAIM',fl?_vzSign(a.pct-fl)+'pp':'—',fl?(a.pct>=fl?_VZ_UP:_VZ_DN):'')}${st('UNITS',a.nIn?_vzSign(a.u)+'u':'—',a.nIn?(a.u>=0?_VZ_UP:_VZ_DN):'')}${st('ROI',a.nIn?_vzSign(a.roi)+'%':'—',a.nIn?(a.roi>=0?_VZ_UP:_VZ_DN):'')}${st('AVG ODDS',a.avgOdds?a.avgOdds.toFixed(2):'—')}</div><div class="vz-sub" style="margin-top:8px">LAST ${Math.min(8,a.n)} OF ${a.n} PICKS (NEWEST FIRST)</div>${recent}`:'<div class="vz-hint">NO SETTLED PICKS IN THIS SLICE</div>')
+    +(a.n?`<div class="vz-stats">${st('RECORD',a.w+'W–'+a.l+'L'+(a.ps?'–'+a.ps+'P':''))}${st('WIN %',a.pct.toFixed(1)+'%')}${st('CLAIMED',fl?fl+'%+':'—')}${st('VS CLAIM',fl?_vzSign(a.pct-fl)+'pp':'—',fl?(a.pct>=fl?_VZ_UP:_VZ_DN):'')}${st('ROI',a.nIn?_vzSign(a.roi)+'%':'—',a.nIn?(a.roi>=0?_VZ_UP:_VZ_DN):'')}${st('AVG ODDS',a.avgOdds?a.avgOdds.toFixed(2):'—')}</div><div class="vz-sub" style="margin-top:8px">LAST ${Math.min(8,a.n)} OF ${a.n} PICKS (NEWEST FIRST)</div>${recent}`:'<div class="vz-hint">NO SETTLED PICKS IN THIS SLICE</div>')
     +`</div>`;
 }
 function _vzTierCardHTML(ctx){
   const grid=_vzTierHeatmapHTML(ctx);
   if(!grid)return _vzEmptyCardHTML('SPORT × CONFIDENCE TIER — REAL VS CLAIMED',ctx.g?'No '+ctx.g.label.toLowerCase()+'/tier combination has 5+ settled bets yet — try the ALL slice.':'No sport/tier combination has 5+ settled bets yet.','vc');
   return`<div class="card vz-card">${_vzHead('vc','SPORT × CONFIDENCE TIER — REAL VS CLAIMED')}
-    <div class="vz-note">Each tier (LEAN/OPTIMAL/PREMIUM) claims a minimum win-probability floor — the same 55%/62%/67% cutoffs tier() itself grades every real pick with. Green means that sport is beating its tier's own floor in real settled results; red means it's underdelivering. Cells need at least 5 settled bets to show a number. The bars show each grade's real win rate against its claimed floor (the white tick); tap a bar or a cell to open that grade's record, units, ROI and recent picks.</div>
+    <div class="vz-note">Each tier (LEAN/OPTIMAL/PREMIUM) claims a minimum win-probability floor — the same 55%/62%/67% cutoffs tier() itself grades every real pick with. Green means that sport is beating its tier's own floor in real settled results; red means it's underdelivering. Cells need at least 5 settled bets to show a number. The bars show each grade's real win rate against its claimed floor (the white tick); tap a bar or a cell to open that grade's record, ROI and recent picks.</div>
     ${_vzTierBarsHTML(ctx)}${grid}${_vzTierDrillHTML(ctx)}
   </div>`;
 }
@@ -32376,7 +32275,7 @@ function _vzPlayerSparklineSectionHTML(ctx){
   let players=ctx.players.filter(p=>(p.w+p.l)>=3&&(!ctx.g||ctx.g.codes.includes(p.sport)));
   if(!players.length)return _vzEmptyCardHTML(title,ctx.g?'No '+ctx.g.label.toLowerCase()+' player has 3+ settled prop bets yet — try the ALL slice.':'Needs players with at least 3 settled prop bets.','mc');
   const key=_vzS.plSort,rate=p=>p.w/Math.max(1,p.w+p.l);
-  players=players.slice().sort((a,b)=>key==='hit'?(rate(b)-rate(a))||((b.w+b.l)-(a.w+a.l)):key==='units'?(b.u-a.u)||((b.w+b.l)-(a.w+a.l)):((b.w+b.l)-(a.w+a.l))).slice(0,16);
+  players=players.slice().sort((a,b)=>key==='hit'?(rate(b)-rate(a))||((b.w+b.l)-(a.w+a.l)):((b.w+b.l)-(a.w+a.l))).slice(0,16);
   const flat=[],id=_vzReport('pl',{bets:flat});
   const rows=players.map(pl=>{
     const n=pl.w+pl.l,acc=n?pl.w/n:null,recent=pl.bets.slice(-10);
@@ -32384,15 +32283,15 @@ function _vzPlayerSparklineSectionHTML(ctx){
     const ac=acc!=null&&acc>=.55?_VZ_UP:acc!=null&&acc<.45?_VZ_DN:'var(--t3)';
     return`<div class="vz-pw"><div class="vz-prow">
       <div class="vz-pname"><div class="vz-pn">${_vzEsc(pl.name)}</div>
-        <div class="vz-ps">${_vzEsc(pl.sport||'—')} · ${n} props · <span style="color:${pl.u>=0?_VZ_UP:_VZ_DN}">${_vzSign(pl.u)}u</span></div></div>
+        <div class="vz-ps">${_vzEsc(pl.sport||'—')} · ${n} props</div></div>
       <div class="vz-dots vz-pdots" role="group" aria-label="${_vzEsc(pl.name)} last ${recent.length} props">${dots}</div>
       <div class="vz-pct" style="color:${ac}">${acc!==null?(acc*100).toFixed(0)+'%':'--'}<i style="width:${acc!=null?(acc*100).toFixed(0):0}%;background:${ac}"></i></div>
     </div><div class="vz-detail" aria-live="polite"></div></div>`;
   }).join('');
-  const chips=[['vol','VOLUME'],['hit','HIT RATE'],['units','UNITS']].map(c=>_vzChip('plsort',c[0],c[1],key===c[0],'#ff7700')).join('');
+  const chips=[['vol','VOLUME'],['hit','HIT RATE']].map(c=>_vzChip('plsort',c[0],c[1],key===c[0],'#ff7700')).join('');
   const leg=_vzLegend('sw','WINS','background:'+_VZ_UP)+_vzLegend('sl','LOSSES','background:'+_VZ_DN)+_vzLegend('sp','PUSHES','background:'+_VZ_PUSH);
   return`<div class="card vz-card">${_vzHead('mc',title)}
-    <div class="vz-note">Each row's dot strip is that player's last 10 settled prop bets (oldest→newest, left→right) next to their all-time hit rate — a quick read on who's hot or cold right now. Top ${players.length} players, ranked by ${key==='hit'?'hit rate':key==='units'?'units won':'bet volume'} (3+ settled props). Tap a dot to pin that prop below.</div>
+    <div class="vz-note">Each row's dot strip is that player's last 10 settled prop bets (oldest→newest, left→right) next to their all-time hit rate — a quick read on who's hot or cold right now. Top ${players.length} players, ranked by ${key==='hit'?'hit rate':'bet volume'} (3+ settled props). Tap a dot to pin that prop below.</div>
     <div class="vz-chips vz-between"><div class="vz-chips" role="group" aria-label="Sort players">${chips}</div><div class="vz-chips" role="group" aria-label="Show or dim results">${leg}</div></div>
     ${rows}
   </div>`;
@@ -32515,24 +32414,24 @@ function _vzRoiRows(ctx){
   }).filter(r=>r.cells.some(c=>!c.empty));
 }
 function _vzRoiTip(c){
-  return _vzEsc(_vzTipRows(c.g.label+' · '+c.t,[['ROI',_vzSign(c.roi)+'%',c.roi>=0?_VZ_UP:_VZ_DN],['UNITS',_vzSign(c.units)+'u',c.units>=0?_VZ_UP:_VZ_DN],['RECORD',c.w+'W–'+c.l+'L'+(c.ps?'–'+c.ps+'P':'')],['WIN %',c.pct.toFixed(1)+'%'],['AVG ODDS',c.avgOdds?c.avgOdds.toFixed(2):'—'],['SAMPLE','n = '+c.n]],c.g.hex));
+  return _vzEsc(_vzTipRows(c.g.label+' · '+c.t,[['ROI',_vzSign(c.roi)+'%',c.roi>=0?_VZ_UP:_VZ_DN],['RECORD',c.w+'W–'+c.l+'L'+(c.ps?'–'+c.ps+'P':'')],['WIN %',c.pct.toFixed(1)+'%'],['AVG ODDS',c.avgOdds?c.avgOdds.toFixed(2):'—'],['SAMPLE','n = '+c.n]],c.g.hex));
 }
 function _vzRoiMatrixHTML(ctx){
   const rows=_vzRoiRows(ctx);
   if(!rows.length)return null;
-  const mode=_vzS.roiMode,val=c=>mode==='roi'?c.roi:c.units,sortK=_vzS.roiSort;
-  const maxU=Math.max(5,...rows.map(r=>Math.max(...r.cells.filter(c=>!c.empty).map(c=>Math.abs(c.units))))),scale=mode==='roi'?25:maxU*0.7;
-  const fmt=c=>mode==='roi'?[_vzSign(c.roi)+'%',_vzSign(c.units)+'u']:[_vzSign(c.units)+'u',_vzSign(c.roi)+'%'];
+  const val=c=>c.roi,sortK=_vzS.roiSort;
+  const scale=25;
+  const fmt=c=>_vzSign(c.roi)+'%';
   if(_vzS.roiView==='bars'){
     let list=[];rows.forEach(r=>r.cells.forEach(c=>{if(!c.empty)list.push(c);}));
     if(sortK==='best')list.sort((a,b)=>val(b)-val(a));else if(sortK==='worst')list.sort((a,b)=>val(a)-val(b));else if(sortK==='volume')list.sort((a,b)=>b.n-a.n);
     const mx=Math.max(1e-9,...list.map(c=>Math.abs(val(c))));
     return`<div class="vz-rbars" role="list">`+list.map(c=>{
       const v=val(c),pos=v>=0,col=pos?_VZ_UP:_VZ_DN,w=Math.abs(v)/mx*50,f=fmt(c);
-      return`<button type="button" class="vz-rb" role="listitem" data-vztip="${_vzRoiTip(c)}" aria-label="${c.g.label} ${c.t}: ${f[0]} (${f[1]}) over ${c.n} bets"><span class="vz-rbl"><b style="color:${c.g.color}">${c.g.label}</b> <small>${c.t}</small></span><span class="vz-rtrk"><i class="vz-bar vz-rbar" style="${pos?'left:50%':'right:50%'};width:${w.toFixed(1)}%;background:${col};transform-origin:${pos?'left':'right'} center"></i></span><span class="vz-rbv" style="color:${col}">${f[0]}<small>n${c.n}</small></span></button>`;
+      return`<button type="button" class="vz-rb" role="listitem" data-vztip="${_vzRoiTip(c)}" aria-label="${c.g.label} ${c.t}: ${f} over ${c.n} bets"><span class="vz-rbl"><b style="color:${c.g.color}">${c.g.label}</b> <small>${c.t}</small></span><span class="vz-rtrk"><i class="vz-bar vz-rbar" style="${pos?'left:50%':'right:50%'};width:${w.toFixed(1)}%;background:${col};transform-origin:${pos?'left':'right'} center"></i></span><span class="vz-rbv" style="color:${col}">${f}<small>n${c.n}</small></span></button>`;
     }).join('')+`</div>`;
   }
-  const rowVal=r=>mode==='roi'?r.tot.roi:r.tot.units;
+  const rowVal=r=>r.tot.roi;
   if(sortK==='best')rows.sort((a,b)=>rowVal(b)-rowVal(a));else if(sortK==='worst')rows.sort((a,b)=>rowVal(a)-rowVal(b));else if(sortK==='volume')rows.sort((a,b)=>b.tot.n-a.tot.n);
   const TYPES=['ML','SPREAD','OU','PROP'];
   const header=TYPES.map(t=>`<div class="vz-hh" style="color:var(--t3)">${t}</div>`).join('');
@@ -32541,7 +32440,7 @@ function _vzRoiMatrixHTML(ctx){
       if(c.empty)return`<div class="vz-cell vz-na">n/a${c.n?' (n='+c.n+')':''}</div>`;
       const v=val(c),bg=_vzDeltaColor(v,scale),f=fmt(c);
       const glow=Math.abs(v)>=scale*0.4?`0 0 14px ${v>=0?'rgba(0,230,68,.35)':'rgba(255,32,96,.35)'}`:'none';
-      return`<button type="button" class="vz-cell" style="background:${bg};box-shadow:${glow}" data-vztip="${_vzRoiTip(c)}" aria-label="${r.label} ${c.t}: ${f[0]} (${f[1]}) over ${c.n} bets"><div class="vz-cv">${f[0]}</div><div class="vz-cs">${f[1]} · n${c.n}</div></button>`;
+      return`<button type="button" class="vz-cell" style="background:${bg};box-shadow:${glow}" data-vztip="${_vzRoiTip(c)}" aria-label="${r.label} ${c.t}: ${f} over ${c.n} bets"><div class="vz-cv">${f}</div><div class="vz-cs">n${c.n}</div></button>`;
     }).join('');
     return`<div class="vz-rrow"><div class="vz-rl" style="color:${r.color}">${r.label}</div>${cellsHtml}</div>`;
   }).join('');
@@ -32552,14 +32451,14 @@ function _vzRoiCardHTML(ctx){
   if(!grid)return _vzEmptyCardHTML('BET TYPE × SPORT — ROI',ctx.g?'No '+ctx.g.label.toLowerCase()+'/bet-type combination has 5+ settled bets yet — try the ALL slice.':'No sport/bet-type combination has 5+ settled bets yet.','gc');
   const grp=(act,cur,opts,col)=>`<div class="vz-chips" role="group" aria-label="${act}">${opts.map(o=>_vzChip(act,o[0],o[1],cur===o[0],col)).join('')}</div>`;
   return`<div class="card vz-card">${_vzHead('gc','BET TYPE × SPORT — ROI')}
-    <div class="vz-note">Real return on investment per unit staked, broken out by sport and bet type. Green cells are profitable, red are not — unit total and sample size are shown underneath so a hot cell with 5 bets doesn't look as trustworthy as one with 60. Flip between ROI % and raw units, view it as a matrix or ranked bars, and re-sort; hover or tap any cell or bar for its record, win % and average odds.</div>
-    <div class="vz-chips vz-between">${grp('roimode',_vzS.roiMode,[['roi','ROI %'],['units','UNITS']],'#ffdd00')}${grp('roiview',_vzS.roiView,[['matrix','MATRIX'],['bars','BARS']],'#00f0ff')}${grp('roisort',_vzS.roiSort,[['default','DEFAULT'],['best','BEST'],['worst','WORST'],['volume','VOLUME']],'#f000ff')}</div>
+    <div class="vz-note">Real return on investment, broken out by sport and bet type. Green cells are profitable, red are not — sample size is shown underneath so a hot cell with 5 bets doesn't look as trustworthy as one with 60. View it as a matrix or ranked bars, and re-sort; hover or tap any cell or bar for its record, win % and average odds.</div>
+    <div class="vz-chips vz-between">${grp('roiview',_vzS.roiView,[['matrix','MATRIX'],['bars','BARS']],'#00f0ff')}${grp('roisort',_vzS.roiSort,[['default','DEFAULT'],['best','BEST'],['worst','WORST'],['volume','VOLUME']],'#f000ff')}</div>
     ${grid}
   </div>`;
 }
 
 // ── Top-level dispatcher — wired to the VISUALS sub-nav button/setSub ──
-const _VZ_CARDS={cal:_vzCalibrationCardHTML,eq:_vzEquityCardHTML,tier:_vzTierCardHTML,streak:_vzStreakCardHTML,pl:_vzPlayerSparklineSectionHTML,sc:_vzConfidenceScatterSectionHTML,roi:_vzRoiCardHTML};
+const _VZ_CARDS={cal:_vzCalibrationCardHTML,tier:_vzTierCardHTML,streak:_vzStreakCardHTML,pl:_vzPlayerSparklineSectionHTML,sc:_vzConfidenceScatterSectionHTML,roi:_vzRoiCardHTML};
 function _vzMakeCtx(all){
   const g=_VZ_SPORT_GROUPS.find(x=>x.k===_vzS.flt)||null,spm=new Map();
   const sp=p=>{let s=spm.get(p);if(s===undefined){s=window._normSport(p);spm.set(p,s);}return s;};
@@ -32645,10 +32544,8 @@ function _vzAct(a){
     const n=document.querySelector('[data-vzact="flt"][data-v="'+v+'"]');if(n)n.focus({preventScroll:true});
     return;
   }
-  if(act==='per'){_vzS.per=v;_vzRerender('eq',true);}
   else if(act==='lg'){_vzS.lg=v;_vzRerender('cal',true);}
   else if(act==='plsort'){_vzS.plSort=v;_vzRerender('pl',false);}
-  else if(act==='roimode'){_vzS.roiMode=v;_vzRerender('roi',false);}
   else if(act==='roisort'){_vzS.roiSort=v;_vzRerender('roi',false);}
   else if(act==='roiview'){_vzS.roiView=v;_vzRerender('roi',true);}
   else if(act==='tier'){
@@ -32766,7 +32663,6 @@ function _tvAgg(bets){
   return{n,w,l,ps,u,nIn,acc:n?w/n:null,roi:nIn?u/nIn*100:null,avgOdds:nOd?od/nOd:0};
 }
 function _tvRec(a){return a.w+'W–'+a.l+'L'+(a.ps?'–'+a.ps+'P':'');}
-function _tvUnits(a){return a.nIn?_tvSign(a.u)+'u':'—';}
 // ── base data + context ───────────────────────────────────────────────
 function _tvBase(){
   return _aP().filter(p=>p.outcome!=='pending'&&_TV_ACTIVE.has(window._normSport(p)))
@@ -32800,33 +32696,31 @@ function _tvTipRows(title,rows,accent){
   return`<div class="vz-tt" style="color:${accent||'var(--nc)'}">${title}</div>`+rows.map(r=>`<div class="vz-tr"><span>${r[0]}</span><b${r[2]?` style="color:${r[2]}"`:''}>${r[1]}</b></div>`).join('');
 }
 function _tvAggTip(title,a,accent,extra){
-  const rows=[['WIN RATE',_tvPct(a.acc,1),_tvCol(a.acc||0)],['RECORD',_tvRec(a)],['SAMPLE','n = '+a.n+(a.n<10?' (SMALL)':''),a.n<10?_TV_PUSH:''],['UNITS',_tvUnits(a),a.nIn?_tvUcol(a.u):''],['ROI',a.roi==null?'—':_tvSign(a.roi)+'%',a.roi==null?'':_tvUcol(a.roi)]];
+  const rows=[['WIN RATE',_tvPct(a.acc,1),_tvCol(a.acc||0)],['RECORD',_tvRec(a)],['SAMPLE','n = '+a.n+(a.n<10?' (SMALL)':''),a.n<10?_TV_PUSH:''],['ROI',a.roi==null?'—':_tvSign(a.roi)+'%',a.roi==null?'':_tvUcol(a.roi)]];
   if(a.avgOdds)rows.push(['AVG ODDS',a.avgOdds.toFixed(2)]);
   return _tvTipRows(title,rows.concat(extra||[]),accent);
 }
 function _tvTipAttr(html){return` data-tvtip="${_tvEsc(html)}"`;}
 function _tvPickTip(p){
   const oc=_tvOc(p.outcome),g=_gradeLabel(p);
-  const pn=_pbIn(p)?_tvSign(_pbPnl(p),2)+'u':'n/a (other price basis)';
   const rows=[['GAME',_tvEsc(_tvMatch(p))],['BET',_tvEsc(p.betOn||'—')]];
   if(p.winProb!=null)rows.push(['MODEL PROB',(p.winProb*100).toFixed(1)+'%']);
   if(parseFloat(p.decOdds)>1)rows.push(['ODDS',parseFloat(p.decOdds).toFixed(2)]);
   if(g)rows.push(['GRADE',_tvEsc(g),_gradeColVar(g)]);
-  rows.push(['RESULT',_tvEsc((p.outcome||'').toUpperCase()),oc],['UNITS',pn,oc]);
+  rows.push(['RESULT',_tvEsc((p.outcome||'').toUpperCase()),oc]);
   return _tvTipRows(_tvDate(p.date)+' · '+_tvEsc(window._normSport(p))+(p.betType?' · '+_tvEsc(p.betType):''),rows,oc);
 }
 function _tvGradeChip(g){if(!g)return'';const c=_gradeColVar(g);return`<span class="vz-gr" style="color:${c};border-color:${c}">${_tvEsc(g)}</span>`;}
 function _tvPickDetail(p,extra){
   const oc=_tvOc(p.outcome),g=_gradeLabel(p);
   const cell=(k,v,c)=>`<div class="vz-dc"><span>${k}</span><b${c?` style="color:${c}"`:''}>${v}</b></div>`;
-  const u=_pbIn(p)?_tvSign(_pbPnl(p),2)+'u':'—';
   const sc=(p.hScore!=null&&p.aScore!=null)?_tvEsc(p.awA||'AWAY')+' '+p.aScore+' – '+p.hScore+' '+_tvEsc(p.hA||'HOME'):'—';
   return`<div class="vz-dh"><span class="vz-res" style="color:${oc};border-color:${oc}">${_tvEsc((p.outcome||'').toUpperCase())}</span><b>${_tvEsc(p.betOn||'—')}</b>${_tvGradeChip(g)}</div>`
-    +`<div class="vz-dg">${cell('GAME',_tvEsc(_tvMatch(p)))}${cell('DATE',_tvDate(p.date))}${cell('LEAGUE',_tvEsc(window._normSport(p)))}${cell('TYPE',_tvEsc(p.betType||'—'))}${cell('FINAL',sc)}${cell('MODEL PROB',p.winProb!=null?(p.winProb*100).toFixed(1)+'%':'—')}${cell('ODDS',parseFloat(p.decOdds)>1?parseFloat(p.decOdds).toFixed(2):'—')}${cell('UNITS',u,oc)}${extra||''}</div>`;
+    +`<div class="vz-dg">${cell('GAME',_tvEsc(_tvMatch(p)))}${cell('DATE',_tvDate(p.date))}${cell('LEAGUE',_tvEsc(window._normSport(p)))}${cell('TYPE',_tvEsc(p.betType||'—'))}${cell('FINAL',sc)}${cell('MODEL PROB',p.winProb!=null?(p.winProb*100).toFixed(1)+'%':'—')}${cell('ODDS',parseFloat(p.decOdds)>1?parseFloat(p.decOdds).toFixed(2):'—')}${extra||''}</div>`;
 }
 function _tvPickRow(p){
   const oc=_tvOc(p.outcome);
-  return`<div class="vz-rp"><span class="vz-rpd">${_tvDate(p.date)}</span><span class="vz-rpb"><b>${_tvEsc(p.betOn||'—')}</b> <small>${_tvEsc(window._normSport(p))} · ${_tvEsc(_tvMatch(p))}${p.winProb!=null?' · '+(p.winProb*100).toFixed(0)+'%':''}</small></span><span class="vz-res" style="color:${oc};border-color:${oc}">${_tvEsc((p.outcome||'').toUpperCase())}</span><span class="vz-rpu" style="color:${oc}">${_pbIn(p)?_tvSign(_pbPnl(p),2)+'u':'—'}</span></div>`;
+  return`<div class="vz-rp"><span class="vz-rpd">${_tvDate(p.date)}</span><span class="vz-rpb"><b>${_tvEsc(p.betOn||'—')}</b> <small>${_tvEsc(window._normSport(p))} · ${_tvEsc(_tvMatch(p))}${p.winProb!=null?' · '+(p.winProb*100).toFixed(0)+'%':''}</small></span><span class="vz-res" style="color:${oc};border-color:${oc}">${_tvEsc((p.outcome||'').toUpperCase())}</span></div>`;
 }
 // Drill-down panel: the underlying picks (newest first) for whatever row / tile / band was clicked.
 function _tvDrill(sec,title,bets,accent,sub){
@@ -32836,7 +32730,7 @@ function _tvDrill(sec,title,bets,accent,sub){
   return`<div class="vz-drill tv-drill" style="border-color:${accent||'var(--nc)'}" aria-live="polite">`
     +`<div class="vz-dh"><b>${title}</b><button type="button" class="vz-x" data-tva="drillx" data-sec="${sec}" aria-label="Close drill-down"><span class="vz-cl">✕ CLOSE</span></button></div>`
     +(sub?`<div class="vz-sub" style="margin-top:-4px">${sub}</div>`:'')
-    +(a.n?`<div class="vz-stats">${st('RECORD',_tvRec(a))}${st('WIN %',_tvPct(a.acc,1),_tvCol(a.acc||0))}${st('UNITS',_tvUnits(a),a.nIn?_tvUcol(a.u):'')}${st('ROI',a.roi==null?'—':_tvSign(a.roi)+'%',a.roi==null?'':_tvUcol(a.roi))}${st('AVG ODDS',a.avgOdds?a.avgOdds.toFixed(2):'—')}</div>`:'')
+    +(a.n?`<div class="vz-stats">${st('RECORD',_tvRec(a))}${st('WIN %',_tvPct(a.acc,1),_tvCol(a.acc||0))}${st('ROI',a.roi==null?'—':_tvSign(a.roi)+'%',a.roi==null?'':_tvUcol(a.roi))}${st('AVG ODDS',a.avgOdds?a.avgOdds.toFixed(2):'—')}</div>`:'')
     +`<div class="tv-list">${rows||'<div class="vz-hint">NO PICKS</div>'}</div>`
     +(list.length>n?`<button type="button" class="vz-chip tv-more" data-tva="more" data-sec="${sec}"><span class="vz-cl">SHOW 10 MORE (${list.length-n} LEFT)</span></button>`:'')
     +`</div>`;
@@ -32891,7 +32785,7 @@ function _tvRollTip(ctx,bets,i,w,pre,avg){
 function _tvRollDetail(ctx,bets,i,w){
   const win=bets.slice(i+1-w,i+1),a=_tvAgg(win);
   return`<div class="vz-dh"><b>PINNED · BETS ${i+2-w}–${i+1} (${_tvDate(win[0].date)} → ${_tvDate(win[win.length-1].date)})</b><button type="button" class="vz-x" data-tva="unpin" aria-label="Clear pinned window"><span class="vz-cl">✕ CLEAR</span></button></div>`
-    +`<div class="vz-stats">${_tvStat('RECORD',_tvRec(a))}${_tvStat('WIN %',_tvPct(a.acc,1),_tvCol(a.acc||0))}${_tvStat('UNITS',_tvUnits(a),a.nIn?_tvUcol(a.u):'')}${_tvStat('ROI',a.roi==null?'—':_tvSign(a.roi)+'%',a.roi==null?'':_tvUcol(a.roi))}</div>`
+    +`<div class="vz-stats">${_tvStat('RECORD',_tvRec(a))}${_tvStat('WIN %',_tvPct(a.acc,1),_tvCol(a.acc||0))}${_tvStat('ROI',a.roi==null?'—':_tvSign(a.roi)+'%',a.roi==null?'':_tvUcol(a.roi))}</div>`
     +`<div class="tv-list">${win.slice().reverse().map(_tvPickRow).join('')}</div>`;
 }
 function _tvRollSVG(ctx,bets,w){
@@ -32962,7 +32856,7 @@ function _tvSumCard(ctx){
   if(!f.length)return _tvEmpty(title,'No settled bets in this slice — try a wider sport or period.','nc');
   const a=_tvAgg(f);let st=0,stT='';
   for(let i=f.length-1;i>=0;i--){const o=f[i].outcome;if(!stT){stT=o;st=1;}else if(o===stT)st++;else break;}
-  const stats=`<div class="vz-stats">${_tvStat('BETS',String(a.n))}${_tvStat('RECORD',_tvRec(a))}${_tvStat('WIN %',_tvPct(a.acc,1),_tvCol(a.acc||0))}${_tvStat('UNITS'+_pbMixedLabel().toUpperCase().replace(/[()]/g,''),_tvUnits(a),a.nIn?_tvUcol(a.u):'')}${_tvStat('STREAK',st+(stT==='win'?'W':stT==='loss'?'L':'P'),stT==='win'?_TV_UP:stT==='loss'?_TV_DN:_TV_PUSH)}</div>`;
+  const stats=`<div class="vz-stats">${_tvStat('BETS',String(a.n))}${_tvStat('RECORD',_tvRec(a))}${_tvStat('WIN %',_tvPct(a.acc,1),_tvCol(a.acc||0))}${_tvStat('STREAK',st+(stT==='win'?'W':stT==='loss'?'L':'P'),stT==='win'?_TV_UP:stT==='loss'?_TV_DN:_TV_PUSH)}</div>`;
   const w=_tvS.roll;
   const win=_tvGrp('roll',w,[[10,'10 BETS'],[25,'25 BETS'],[50,'50 BETS']],'#00f0ff','Rolling window size');
   const leg=_tvLeg('roll','ROLLING WIN %','background:#00f0ff')+_tvLeg('band','95% BAND','background:rgba(0,240,255,.35)')+_tvLeg('avg','SLICE AVERAGE','background:#ffdd00');
@@ -32988,8 +32882,8 @@ function _tvCombos(f,sp){
 function _tvHotCard(ctx){
   const title='HOT / COLD SPOTS',min=_tvS.hmin,sk=_tvS.hsort;
   const combos=_tvCombos(ctx.f,ctx.sp),by={};combos.forEach(c=>by[c.key]=c);
-  const list=combos.filter(c=>c.n>=min).sort((a,b)=>sk==='u'?b.u-a.u:(b.w/b.n)-(a.w/a.n));
-  const opts=`<div class="vz-chips vz-between">${_tvGrp('hsort',sk,[['wp','WIN %'],['u','UNITS']],'#00e644','Rank hot and cold spots by')}${_tvGrp('hmin',min,[[3,'MIN 3'],[5,'MIN 5'],[10,'MIN 10']],'#ffdd00','Minimum bets per combo')}</div>`;
+  const list=combos.filter(c=>c.n>=min).sort((a,b)=>(b.w/b.n)-(a.w/a.n));
+  const opts=`<div class="vz-chips vz-between">${_tvGrp('hmin',min,[[3,'MIN 3'],[5,'MIN 5'],[10,'MIN 10']],'#ffdd00','Minimum bets per combo')}</div>`;
   if(!list.length)return`<div class="card vz-card">${_tvHead('gc',title)}${opts}<div class="empty vz-emptyc">NEED MORE DATA<br><span class="tv-s">No sport / bet-type combination has ${min}+ settled bets in this slice yet.</span></div></div>`;
   const nh=Math.min(5,Math.ceil(list.length/2)),nc=Math.min(5,Math.floor(list.length/2));
   const hot=list.slice(0,nh),cold=nc?list.slice(-nc).reverse():[];
@@ -32999,12 +32893,12 @@ function _tvHotCard(ctx){
     return _tvRowHTML({sec:'hot',key:c.key,sel:dr===c.key,col,aria:c.sport+' '+c.type+': '+Math.round(a.acc*100)+' percent over '+c.n+' bets',
       tip:_tvAggTip(_tvEsc(c.sport)+' · '+_tvEsc(c.type),a,col),
       label:`<b class="tv-lg">${_tvEsc(c.sport)}</b><small>${_tvEsc(c.type)}</small>`,pct:a.acc*100,mark:50,barCol:col,valCol:col,val:Math.round(a.acc*100)+'%',
-      sub:`<span style="color:${_tvUcol(c.u)}">${_tvUnits(a)}</span> · ${_tvRec(a)}`});
+      sub:_tvRec(a)});
   };
   const col=(t,rows,type,note)=>`<div class="tv-col"><div class="tv-ch" style="color:${type==='hot'?_TV_UP:_TV_DN}">// ${t}</div>${rows.map(c=>row(c,type)).join('')||'<div class="vz-hint">NONE</div>'}</div>`;
   const drill=drc?_tvDrill('hot',_tvEsc(drc.sport)+' · '+_tvEsc(drc.type),drc.bets,hot.includes(drc)?_TV_UP:_TV_DN):`<div class="vz-drill vz-hint">TAP A ROW TO LIST THE PICKS BEHIND IT</div>`;
   return`<div class="card vz-card">${_tvHead('gc',title)}
-    <div class="vz-note">Sport × bet-type combinations (min ${min} settled bets), ranked by ${sk==='u'?'units':'win rate'}. The white tick marks 50%; the colour of a row follows its column. Hover, tap or focus a row for its ROI and average odds; click it to list its picks.</div>
+    <div class="vz-note">Sport × bet-type combinations (min ${min} settled bets), ranked by win rate. The white tick marks 50%; the colour of a row follows its column. Hover, tap or focus a row for its ROI and average odds; click it to list its picks.</div>
     ${opts}<div class="tv-grid2">${col('HOT SPOTS',hot,'hot')}${col('COLD SPOTS',cold,'cold')}</div>${drill}</div>`;
 }
 
@@ -33037,7 +32931,7 @@ function _tvRecencyCard(ctx){
     const sc=c.curT==='win'?_TV_UP:c.curT==='push'?_TV_PUSH:_TV_DN,sl=c.curT==='win'?'W':c.curT==='push'?'P':'L';
     const r7=c.r7n>=2?`7D: ${c.r7acc!==null?Math.round(c.r7acc*100)+'%':'--'} (${c.r7n})`:`7D: too few bets (${c.r7n})`;
     const dots=c.bets.map((p,i)=>{flat.push(p);return _tvDotHTML(id,flat.length-1,p,i===c.bets.length-1);}).join('');
-    const tip=_tvTipRows(_tvEsc(c.sp)+' · LAST '+c.n,[['WIN RATE',Math.round(c.acc*100)+'%',_tvCol(c.acc)],['RECORD',c.w+'W–'+c.l+'L'],['CURRENT RUN',c.cur+sl,sc],['BEST WIN RUN',c.bw+'W'],['UNITS',_tvSign(c.u)+'u',_tvUcol(c.u)],['LAST 7 DAYS',c.r7n>=2?Math.round(c.r7acc*100)+'% ('+c.r7n+' bets)':c.r7n+' bet'+(c.r7n===1?'':'s')+' (too few)']],'#f000ff');
+    const tip=_tvTipRows(_tvEsc(c.sp)+' · LAST '+c.n,[['WIN RATE',Math.round(c.acc*100)+'%',_tvCol(c.acc)],['RECORD',c.w+'W–'+c.l+'L'],['CURRENT RUN',c.cur+sl,sc],['BEST WIN RUN',c.bw+'W'],['LAST 7 DAYS',c.r7n>=2?Math.round(c.r7acc*100)+'% ('+c.r7n+' bets)':c.r7n+' bet'+(c.r7n===1?'':'s')+' (too few)']],'#f000ff');
     return`<div class="tv-rc"><div class="tv-rch" tabindex="0" role="group" aria-label="${_tvEsc(c.sp+': '+Math.round(c.acc*100)+' percent over the last '+c.n+' bets')}"${_tvTipAttr(tip)}>
       <div class="tv-rt"><b class="tv-lg">${_tvEsc(c.sp)}</b><b class="tv-pv" style="color:${_tvCol(c.acc)}">${Math.round(c.acc*100)}%</b></div>
       <div class="tv-s2">${c.w}W–${c.l}L L${c.n} · <span style="color:${sc}">${c.cur}${sl} streak</span></div>
@@ -33080,7 +32974,7 @@ function _tvCmpCard(ctx){
     const arrow=t.delta===null?'~':t.delta>0.04?'▲':t.delta<-0.04?'▼':'~';
     const dc=t.delta===null?'var(--t3)':t.delta>0.04?_TV_UP:t.delta<-0.04?_TV_DN:'var(--t3)';
     const cell=(a,lbl)=>a.acc!==null?`<b style="color:${_tvCol(a.acc)}">${Math.round(a.acc*100)}%</b> <small>(${a.n})</small>`:`<b style="color:var(--t3)">—</b> <small>(${a.n})</small>`;
-    const tip=_tvTipRows(_tvEsc(t.sp)+' · LAST '+_tvS.cmpw+'D vs BEFORE',[['RECENT',t.rp.acc!==null?_tvPct(t.rp.acc,1)+' · '+_tvRec(t.rp):'no bets','' ],['HISTORICAL',t.hp.acc!==null?_tvPct(t.hp.acc,1)+' · '+_tvRec(t.hp):'no bets',''],['RECENT UNITS',_tvUnits(t.rp)],['HIST UNITS',_tvUnits(t.hp)],['SWING',t.delta===null?'~ (need 2+ bets each side)':_tvSign(t.delta*100,1)+'pp',dc]],'#00f0ff');
+    const tip=_tvTipRows(_tvEsc(t.sp)+' · LAST '+_tvS.cmpw+'D vs BEFORE',[['RECENT',t.rp.acc!==null?_tvPct(t.rp.acc,1)+' · '+_tvRec(t.rp):'no bets','' ],['HISTORICAL',t.hp.acc!==null?_tvPct(t.hp.acc,1)+' · '+_tvRec(t.hp):'no bets',''],['SWING',t.delta===null?'~ (need 2+ bets each side)':_tvSign(t.delta*100,1)+'pp',dc]],'#00f0ff');
     const w=t.delta===null?0:Math.min(50,Math.abs(t.delta)/maxd*50);
     return`<button type="button" class="tv-tr" data-tva="drill" data-sec="cmp" data-k="${_tvEsc(t.sp)}" aria-pressed="${dr===t.sp?'true':'false'}" aria-label="${_tvEsc(t.sp+': recent '+(t.rp.acc!==null?Math.round(t.rp.acc*100)+' percent':'none')+', historical '+(t.hp.acc!==null?Math.round(t.hp.acc*100)+' percent':'none'))}"${_tvTipAttr(tip)}>
       <span class="tv-lg">${_tvEsc(t.sp)}</span><span class="tv-cc">${cell(t.rp)}</span><span class="tv-cc">${cell(t.hp)}</span>
@@ -33181,7 +33075,7 @@ function _tvCalCard(ctx){
     const col=b.acc!==null?_tvCol(b.acc):'var(--t3)',gc=_gradeColVar(b.g);
     const driftCol=b.drift===null?'var(--t3)':b.drift>0.04?_TV_UP:b.drift<-0.04?_TV_DN:'var(--t2)';
     const ci=b.n?_tvWilson(b.a.w,b.n):null,tw=Math.round(b.target*100);
-    const tip=_tvTipRows(_tvEsc(b.l)+' · PREDICTED '+Math.round(b.min*100)+'–'+(b.max>=1?'100':Math.round(b.max*100))+'%',[['ACTUAL WIN RATE',_tvPct(b.acc,1),col],['TARGET (TIER FLOOR)',tw+'%'],['DRIFT',b.drift===null?'—':_tvSign(b.drift*100)+'pp',driftCol],['RECORD',_tvRec(b.a)],['SAMPLE','n = '+b.n+(b.n&&b.n<10?' (SMALL)':''),b.n&&b.n<10?_TV_PUSH:''],['95% BAND',ci?ci[0].toFixed(0)+'–'+ci[1].toFixed(0)+'%':'—'],['UNITS',_tvUnits(b.a),b.a.nIn?_tvUcol(b.a.u):'']],gc);
+    const tip=_tvTipRows(_tvEsc(b.l)+' · PREDICTED '+Math.round(b.min*100)+'–'+(b.max>=1?'100':Math.round(b.max*100))+'%',[['ACTUAL WIN RATE',_tvPct(b.acc,1),col],['TARGET (TIER FLOOR)',tw+'%'],['DRIFT',b.drift===null?'—':_tvSign(b.drift*100)+'pp',driftCol],['RECORD',_tvRec(b.a)],['SAMPLE','n = '+b.n+(b.n&&b.n<10?' (SMALL)':''),b.n&&b.n<10?_TV_PUSH:''],['95% BAND',ci?ci[0].toFixed(0)+'–'+ci[1].toFixed(0)+'%':'—']],gc);
     return`<button type="button" class="tv-cb" data-tva="drill" data-sec="cal" data-k="${b.i}" aria-pressed="${dr==b.i&&dr!=null?'true':'false'}" aria-label="${_tvEsc(b.l+': '+(b.acc!==null?Math.round(b.acc*100)+' percent actual':'no bets')+', '+b.n+' bets')}"${_tvTipAttr(tip)}>
       <span class="tv-cbh"><span class="tv-cbl"><i style="background:${gc};box-shadow:0 0 6px ${gc}"></i>${_tvEsc(b.l)}</span><span class="tv-cbv"><b style="color:${col}">${b.acc!==null?Math.round(b.acc*100)+'%':'--'}</b><em style="color:${driftCol}">${b.drift!==null?(Math.round(b.drift*100)>0?'+':Math.round(b.drift*100)<0?'−':'')+Math.abs(Math.round(b.drift*100))+'% drift':''}</em><small>${b.n} bets</small></span></span>
       <span class="tv-trk tv-trk6"><i class="tv-bar" style="width:${b.acc!==null?Math.round(b.acc*100):0}%;background:${col}"></i>${ci?`<i class="tv-ci" style="left:${ci[0].toFixed(1)}%;width:${(ci[1]-ci[0]).toFixed(1)}%"></i>`:''}<u class="tv-mk tv-tg" style="left:${tw}%" title="Target: ${tw}%"></u></span></button>`;
@@ -33205,12 +33099,12 @@ function _tvSelfCard(ctx){
   const bestType=typeStats[0];
   ctx.typeStats=typeStats;
   const sk=_tvS.sasort;
-  const disp=spStats.slice().sort((a,b)=>sk==='u'?b.u-a.u:sk==='n'?b.n-a.n:(b.acc||0)-(a.acc||0));
+  const disp=spStats.slice().sort((a,b)=>sk==='n'?b.n-a.n:(b.acc||0)-(a.acc||0));
   if(!disp.length)return _tvEmpty(title,'No league has 3+ settled bets in this slice yet — try a wider sport or period.','vc');
   const dr=_tvS.dr.sa,drs=dr&&dr.indexOf('sp:')===0?spStats.find(d=>d.s===dr.slice(3)):dr&&dr.indexOf('ty:')===0?typeStats.find(d=>d.t===dr.slice(3)):null;
   const rows=disp.map(d=>{const col=_tvCol(d.acc||0);
     return _tvRowHTML({sec:'sa',key:'sp:'+d.s,sel:dr==='sp:'+d.s,aria:d.s+': '+Math.round((d.acc||0)*100)+' percent over '+d.n+' bets',tip:_tvAggTip(_tvEsc(d.s),d.a,'#f000ff'),
-      label:`<b class="tv-lg">${_tvEsc(d.s)}</b>`,pct:(d.acc||0)*100,mark:null,barCol:col,valCol:col,val:_tvPct(d.acc,1),sub:`${_tvRec(d.a)} · <span style="color:${_tvUcol(d.u)}">${_tvUnits(d.a)}</span>`});
+      label:`<b class="tv-lg">${_tvEsc(d.s)}</b>`,pct:(d.acc||0)*100,mark:null,barCol:col,valCol:col,val:_tvPct(d.acc,1),sub:_tvRec(d.a)});
   }).join('');
   const call=(key,col,txt)=>`<button type="button" class="tv-call" data-tva="drill" data-sec="sa" data-k="${_tvEsc(key)}" style="color:${col}" aria-pressed="${dr===key?'true':'false'}"><span class="tv-cs">${txt}</span></button>`;
   const sum=(bestSp?call('sp:'+bestSp.s,_TV_UP,`▲ STRONGEST: ${_tvEsc(bestSp.s)} — ${Math.round(bestSp.acc*100)}% (${bestSp.n} bets)`):'')
@@ -33218,8 +33112,8 @@ function _tvSelfCard(ctx){
     +(bestType?call('ty:'+bestType.t,'var(--vc)',`✓ BEST TYPE: ${_tvEsc(bestType.t)} — ${Math.round(bestType.acc*100)}%`):'');
   const drill=drs?_tvDrill('sa',_tvEsc(dr.indexOf('sp:')===0?drs.s:'BET TYPE · '+drs.t),drs.bets,'var(--nc)'):'<div class="vz-drill vz-hint">TAP A LEAGUE OR A CALL-OUT TO LIST ITS PICKS</div>';
   return`<div class="card vz-card tv-edge" style="--tv-e:${_TV_UP}">${_tvHead('vc',title)}
-    <div class="vz-note">Every league with 3+ settled bets, from the sport and period slice. Sort by win rate, units or volume; hover or tap a row for ROI and average odds. The call-outs always use win rate and open that league's (or bet type's) picks.</div>
-    ${_tvGrp('sasort',sk,[['wp','WIN %'],['u','UNITS'],['n','BETS']],'#00e644','Sort leagues')}${rows}<div class="tv-calls">${sum}</div>${drill}</div>`;
+    <div class="vz-note">Every league with 3+ settled bets, from the sport and period slice. Sort by win rate or volume; hover or tap a row for ROI and average odds. The call-outs always use win rate and open that league's (or bet type's) picks.</div>
+    ${_tvGrp('sasort',sk,[['wp','WIN %'],['n','BETS']],'#00e644','Sort leagues')}${rows}<div class="tv-calls">${sum}</div>${drill}</div>`;
 }
 
 // ── #8: by bet type ───────────────────────────────────────────────────
@@ -33231,7 +33125,7 @@ function _tvTypeCard(ctx){
     return`<button type="button" class="tv-tile" data-tva="drill" data-sec="bt" data-k="${_tvEsc(d.t)}" aria-pressed="${dr===d.t?'true':'false'}" aria-label="${_tvEsc(d.t+': '+Math.round((d.acc||0)*100)+' percent over '+d.n+' bets')}"${_tvTipAttr(_tvAggTip(_tvEsc(d.t),d.a,'#ff7700'))}>
       <span class="tv-tl">${_tvEsc(d.t)}</span><span class="tv-tv" style="color:${col}">${d.acc!==null?Math.round(d.acc*100)+'%':'--'}</span>
       <span class="tv-trk tv-trk4"><i class="tv-bar" style="width:${Math.round((d.acc||0)*100)}%;background:${col}"></i></span>
-      <span class="tv-s2">${_tvRec(d.a)}</span><span class="tv-s2" style="color:${_tvUcol(d.u)}">${_tvUnits(d.a)}</span></button>`;}).join('');
+      <span class="tv-s2">${_tvRec(d.a)}</span></button>`;}).join('');
   const drill=drt?_tvDrill('bt','BET TYPE · '+_tvEsc(drt.t),drt.bets,'#ff7700'):'<div class="vz-drill vz-hint">TAP A BET TYPE TO LIST ITS PICKS</div>';
   return`<div class="card vz-card">${_tvHead('mc',title)}
     <div class="vz-note">ML, Spread (RL / SPREAD / ATS / PL combined), O/U and props with 3+ settled bets, best win rate first.</div>
@@ -33302,17 +33196,17 @@ function _tvJournalCard(ctx){
   const sk=_tvS.jrs,rows=_tvJournal(ctx.jb);
   if(!ctx.jHas)return''; // no journal reasons anywhere: the section never appeared before either
   if(!rows.length)return _tvEmpty(title,'No journal reason has 2+ settled bets in this slice.','mc');
-  rows.sort((a,b)=>sk==='u'?b[1].u-a[1].u:sk==='n'?b[1].n-a[1].n:(b[1].w/b[1].n)-(a[1].w/a[1].n));
+  rows.sort((a,b)=>sk==='n'?b[1].n-a[1].n:(b[1].w/b[1].n)-(a[1].w/a[1].n));
   const dr=_tvS.dr.jr,drr=dr?rows.find(r=>r[0]===dr):null;
   const html=rows.map(([r,d])=>{
     const acc=d.w/d.n,a=_tvAgg(d.bets);
-    return _tvRowHTML({sec:'jr',key:r,sel:dr===r,aria:r+': '+Math.round(acc*100)+' percent over '+d.n+' bets',tip:_tvTipRows(_tvEsc(r),[['WIN RATE',_tvPct(acc,1),_tvCol(acc)],['RECORD',_tvRec(a)],['SAMPLE','n = '+d.n],['UNITS (RAW)',_tvSign(d.u)+'u',_tvUcol(d.u)]],'#ff7700'),
-      label:`<span class="tv-rsn">${_tvEsc(r)}</span>`,pct:acc*100,mark:50,barCol:_tvCol(acc),valCol:_tvCol(acc),val:Math.round(acc*100)+'%',sub:`<span style="color:${_tvUcol(d.u)}">${_tvSign(d.u)}u</span> · ${d.n} bets`});
+    return _tvRowHTML({sec:'jr',key:r,sel:dr===r,aria:r+': '+Math.round(acc*100)+' percent over '+d.n+' bets',tip:_tvTipRows(_tvEsc(r),[['WIN RATE',_tvPct(acc,1),_tvCol(acc)],['RECORD',_tvRec(a)],['SAMPLE','n = '+d.n]],'#ff7700'),
+      label:`<span class="tv-rsn">${_tvEsc(r)}</span>`,pct:acc*100,mark:50,barCol:_tvCol(acc),valCol:_tvCol(acc),val:Math.round(acc*100)+'%',sub:`${d.n} bets`});
   }).join('');
   const drill=drr?_tvDrill('jr',_tvEsc(drr[0]),drr[1].bets,'#ff7700'):'<div class="vz-drill vz-hint">TAP A REASON TO LIST ITS PICKS</div>';
   return`<div class="card vz-card">${_tvHead('mc',title)}
-    <div class="vz-note">Win rate by the reason tagged when each bet was locked (2+ bets). Journal units use the raw per-bet result, as before, and are not affected by the price-basis bar.</div>
-    ${_tvGrp('jrs',sk,[['wp','WIN %'],['u','UNITS'],['n','BETS']],'#ff7700','Sort reasons')}<div class="tv-rows">${html}</div>${drill}</div>`;
+    <div class="vz-note">Win rate by the reason tagged when each bet was locked (2+ bets).</div>
+    ${_tvGrp('jrs',sk,[['wp','WIN %'],['n','BETS']],'#ff7700','Sort reasons')}<div class="tv-rows">${html}</div>${drill}</div>`;
 }
 
 // ── #12: player props ─────────────────────────────────────────────────
@@ -33332,7 +33226,7 @@ function _tvPropsCard(ctx){
   const propAcc=(propW+propL)?propW/(propW+propL):null;
   const sk=_tvS.prs;
   const list=Object.entries(pm).filter(([,d])=>d.w+d.l>=2).map(([k,d])=>({k,...d,a:_tvAgg(d.bets)}));
-  list.sort((a,b)=>sk==='wp'?(b.w/(b.w+b.l))-(a.w/(a.w+a.l)):sk==='u'?b.a.u-a.a.u:(b.w+b.l)-(a.w+a.l));
+  list.sort((a,b)=>sk==='wp'?(b.w/(b.w+b.l))-(a.w/(a.w+a.l)):(b.w+b.l)-(a.w+a.l));
   const CAP=15,vis=_tvS.prAll?list:list.slice(0,CAP);
   const dr=_tvS.dr.pr,drp=dr?list.find(d=>d.k===dr):null;
   const html=vis.map(d=>{const tot=d.w+d.l,acc=d.w/tot,col=_tvCol(acc);
@@ -33342,7 +33236,7 @@ function _tvPropsCard(ctx){
   const drill=drp?_tvDrill('pr',_tvEsc(drp.k),drp.bets,'#ff7700'):(list.length?'<div class="vz-drill vz-hint">TAP A PLAYER TO LIST THEIR PROP PICKS</div>':'');
   return`<div class="card vz-card">${_tvHead('mc',title)}
     <div class="vz-note">OVERALL: <b style="color:${_tvCol(propAcc||0)}">${propAcc!==null?Math.round(propAcc*100)+'%':'--'}</b> · ${propW}W/${propL}L · ${propBets.length} props. Players (or player + stat) with 2+ settled props, from the slice.</div>
-    ${list.length?_tvGrp('prs',sk,[['n','VOLUME'],['wp','WIN %'],['u','UNITS']],'#ff7700','Sort players'):''}<div class="tv-rows">${html}</div>
+    ${list.length?_tvGrp('prs',sk,[['n','VOLUME'],['wp','WIN %']],'#ff7700','Sort players'):''}<div class="tv-rows">${html}</div>
     ${list.length>CAP?`<button type="button" class="vz-chip tv-more" data-tva="prall" aria-pressed="${_tvS.prAll?'true':'false'}"><span class="vz-cl">${_tvS.prAll?'SHOW TOP '+CAP:'SHOW ALL '+list.length}</span></button>`:''}${drill}</div>`;
 }
 
@@ -34475,7 +34369,7 @@ function exportBetsCSV(){
   bets.sort(function(a,b){return (a.lockedAt||0)-(b.lockedAt||0);});
 
   /* Build CSV rows */
-  var headers=['Date','Locked At','Sport','Matchup','Bet Type','Bet On','ML','Dec Odds','Model %','Wager ($)','Outcome','P/L (units)','Running Units','ROI %','Note','Price Basis'];
+  var headers=['Date','Locked At','Sport','Matchup','Bet Type','Bet On','ML','Dec Odds','Model %','Wager ($)','Outcome','ROI %','Note','Price Basis'];
   var rows=[headers];
   var runningUnits=0;
   var totalWagered=0;
@@ -34510,8 +34404,6 @@ function exportBetsCSV(){
       p.winProb?Math.round(parseFloat(p.winProb)*100)+'%':'',
       wager.toFixed(2),
       p.outcome||'PENDING',
-      pl!==null?(pl>=0?'+':'')+pl:'--',
-      pl!==null?(runningUnits>=0?'+':'')+runningUnits:'--',
       pl!==null?roi:'--',
       (p.note||'').replace(/,/g,';'),
       p.priceSource==='market'?'REAL':'ASSUMED'
@@ -34525,7 +34417,7 @@ function exportBetsCSV(){
   var finalROI=totalWagered>0?(runningUnits/totalWagered*100).toFixed(1)+'%':'--';
   rows.push([]);
   rows.push(['SUMMARY','','','','','','','','','','','','','','']);
-  rows.push(['Total Bets',bets.length,'','Settled',settled.length,'','W',wins,'L',losses,'','Total Units',(runningUnits>=0?'+':'')+runningUnits,'ROI',finalROI]);
+  rows.push(['Total Bets',bets.length,'','Settled',settled.length,'','W',wins,'L',losses,'','ROI',finalROI]);
   rows.push(['Exported',new Date().toLocaleString(),'','','','','','','','','','','','','Clairvoyance Engine']);
 
   /* Encode CSV */
@@ -37281,7 +37173,7 @@ function _chatT_ledger_query(a){
     return true;
   });
   const raw=rows;
-  const out={raw:raw,matched:rows.length,summary:_chatSum(rows),ledgerSize:all.length,note:'units: 1 flat unit per pick (win = decimal odds - 1, loss = -1)'};
+  const out={raw:raw,matched:rows.length,summary:_chatSum(rows),ledgerSize:all.length,note:'roi: same flat stake on every pick'};
   if(a.group_by){
     const keyOf={sport:_chatTag,bet_type:p=>p.betType||'?',month:p=>String(p.date||'').slice(0,7),week:p=>_chatWeek(String(p.date||'')),date:p=>p.date,sport_and_type:p=>_chatTag(p)+' '+(p.betType||'?'),
       prob_band:p=>{const x=Math.floor((p.winProb||0)*20)*5;return x+'-'+(x+5)+'%';},outcome:p=>p.outcome||'?',side:_chatSide}[a.group_by];
@@ -37299,7 +37191,7 @@ function _chatT_get_pick(a){
   if(!p)return{error:'no pick with that id'};
   const r=_chatRow(p);
   return Object.assign(r,{lockedAt:_chatIso(p.lockedAt),settledAt:_chatIso(p.settledAt),startMs:_chatIso(p.startMs),source:p.source||null,priceSource:p.priceSource||null,
-    modelProb:p.modelProb??null,marketProb:p.marketProb??null,reasoning:p.reasoning?String(p.reasoning).slice(0,3500):null,altLine:p.altLine||null});
+    modelProb:p.modelProb??null,marketProb:p.marketProb??null,reasoning:p.reasoning?_noUnitTxt(p.reasoning).slice(0,3500):null,altLine:p.altLine||null});
 }
 const _chatMT=iso=>{try{return new Date(iso).toLocaleDateString('sv-SE',{timeZone:'America/Denver'});}catch(e){return'';}};
 const _chatMTtime=iso=>{try{return new Date(iso).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Denver'});}catch(e){return'';}};
@@ -37424,18 +37316,18 @@ const _CHAT_GLOSS=[
   [/\b(grades?|premium|optimal|lean)\b/,'**Grades** rank a pick by its win probability and its price edge: PREMIUM above OPTIMAL above LEAN. Each sport has its own probability and EV bands. Player props use probability bands only: PREMIUM 67%+, OPTIMAL 62%+, LEAN 55%+.'],
   [/\bskip\b/,'**SKIP** is the value grade: there is no price edge at the posted line. It does not mean the pick is unlikely to win; a SKIP can carry a high win probability.'],
   [/adj\.? ?line|adjusted line|alt(?:ernate|ernative)? line/,'**ADJ. LINE (adjusted line)** moves a pick\'s line toward safety, to a target of about 67% win probability (62% floor): an OVER line comes down, an UNDER line goes up. NBA props shift 5-6 points for PTS and 2-3 for REB/AST; CFB/NFL/NBA spreads and totals and hockey totals have their own bands. The price is an ESTIMATE (fair price plus about 4.5% vig), so you win more often but at shorter odds.'],
-  [/\bunits?\b|\broi\b|\bprofit\b/,'**Units** are flat: 1 unit per pick. A win pays (decimal odds - 1), a loss costs 1, a push 0; a pick with no stored price counts at 2.0, like the Home tiles. ROI is units divided by settled picks.'],
+  [/\bunits?\b|\broi\b|\bprofit\b/,'**ROI** assumes the same flat stake on every pick: a win pays at the pick\'s price, a loss costs the stake and a push returns it. A pick with no stored price counts at 2.0, like the Home tiles. ROI is the net result divided by settled picks.'],
   [/pre.?start|published (basis|figures?)|late (lock|manual)/,'**Published basis = pre-start locks only.** Picks known to have been locked after their game started are left out of every published figure, because the result was largely known. ASK shows the all-picks number and, when it differs, the published one next to it.'],
   [/retired|archiv/,'**Retired leagues** (MLB, WNBA, tennis, MLS, Bundesliga, World Cup...) are excluded from every figure in the app and their settled picks are archived. ASK follows the same rule: active leagues only.'],
   [/\bev\b|expected value/,'**EV (expected value)** = win probability x decimal odds - 1. Positive EV means the price pays more than the model thinks the pick is worth.'],
   [/win prob|hit rate|probabilit|monte carlo|\bmc\b|simulat/,'**Win probability / MC** is the model\'s chance the pick wins, computed exactly from the game\'s scoring model (a Poisson or normal distribution, so it never changes between refreshes; or the player\'s stat distribution for props). For props it is directional, not market-calibrated, and capped at 68%.'],
-  [/\bpush\b/,'A **push** is a tie with the line (for example a total of exactly 6 on a 6.0 line). The stake is returned, so it counts 0 units.'],
+  [/\bpush\b/,'A **push** is a tie with the line (for example a total of exactly 6 on a 6.0 line). The stake is returned, so it neither wins nor loses.'],
   [/\block(?:s|ed|ing)?\b|auto.?lock/,'A **lock** records a pick at its line and price so it can be tracked and settled. Auto-lock runs on a schedule and locks the qualifying picks (PREMIUM/OPTIMAL and the hockey high-probability lane); you can also lock by hand from a card.'],
   [/\bsettle|\bpending\b/,'**Pending** means the game has not finished or has not been graded yet. Settlement runs automatically after games end and marks each pick win, loss or push.'],
   [/spread|puck ?line|run ?line/,'A **spread** (puck line / run line in hockey and baseball) is a bet on the winning margin: a -7.5 favourite must win by 8 or more, a +7.5 underdog must lose by 7 or fewer (or win).'],
   [/\bsigma\b|stdev|standard deviation/,'**Sigma / stdev** is how much a player\'s stat swings from game to game; the prop simulation uses it to turn a projection into a probability.']];
 const _chatU=u=>(u>=0?'+':'')+u;
-function _chatFmtSum(s){return`${s.wins}-${s.losses}${s.pushes?'-'+s.pushes:''}${s.winPct!=null?' ('+s.winPct+'%)':''} · ${_chatU(s.units)}u`+(s.roi!=null?` · ROI ${_chatU(s.roi)}%`:'')+(s.pending?` · ${s.pending} pending`:'');}
+function _chatFmtSum(s){return`${s.wins}-${s.losses}${s.pushes?'-'+s.pushes:''}${s.winPct!=null?' ('+s.winPct+'%)':''}`+(s.roi!=null?` · ROI ${_chatU(s.roi)}%`:'')+(s.pending?` · ${s.pending} pending`:'');}
 function _chatRange(e){return e.when||'all time';}
 const _chatTitle=s=>String(s||'').replace(/_/g,' ').toUpperCase();
 function _chatRowsMd(rows,max){
@@ -37472,7 +37364,7 @@ const _chatChips=(...l)=>l.map(x=>typeof x==='string'?{label:x,q:x}:x);
 
 // ── intents ───────────────────────────────────────────────────────────────────────────────────────────────────
 function _chatHelp(){
-  return'I answer from Clairvoyance\'s own data, with no outside service and nothing sent anywhere. Figures follow the app\'s rules: active leagues only, flat 1-unit picks. Try:\n- **Records:** "How are NHL UNDERs doing this month?", "record by sport", "NHL vs NBA", "overs vs unders", "units last 7 days", "record on Oct 20"\n- **Trends:** "current streak", "what is working?", "are the probabilities accurate?"\n- **Results:** "what lost yesterday?", "last 10 picks", "biggest wins this month"\n- **Today:** "picks for games tonight" (moneyline, spread and total for every game), "NHL spreads tonight", "picks for CLE PHI", "What is locked today?", "pending bets", "NBA games tonight", "who plays tomorrow in the NHL?"\n- **A pick or player:** "Why Jokic UNDER?", "Jokic stats", "best NBA props today"\n- **A team:** "How is Toronto doing?"\n- **Terms and engine:** "what is an adjusted line?", "what does published basis mean?", "is the automation healthy?"\nI can only read data, never lock, settle or change anything. Follow-ups work: after a record, try "what about NBA?" or "this month".';
+  return'I answer from Clairvoyance\'s own data, with no outside service and nothing sent anywhere. Figures follow the app\'s rules: active leagues only. Try:\n- **Records:** "How are NHL UNDERs doing this month?", "record by sport", "NHL vs NBA", "overs vs unders", "record last 7 days", "record on Oct 20"\n- **Trends:** "current streak", "what is working?", "are the probabilities accurate?"\n- **Results:** "what lost yesterday?", "last 10 picks", "biggest wins this month"\n- **Today:** "picks for games tonight" (moneyline, spread and total for every game), "NHL spreads tonight", "picks for CLE PHI", "What is locked today?", "pending bets", "NBA games tonight", "who plays tomorrow in the NHL?"\n- **A pick or player:** "Why Jokic UNDER?", "Jokic stats", "best NBA props today"\n- **A team:** "How is Toronto doing?"\n- **Terms and engine:** "what is an adjusted line?", "what does published basis mean?", "is the automation healthy?"\nI can only read data, never lock, settle or change anything. Follow-ups work: after a record, try "what about NBA?" or "this month".';
 }
 async function _chatPerf(e){
   const a=_chatQueryArgs(e,{limit:1});
@@ -37486,13 +37378,13 @@ async function _chatPerf(e){
   const lines=[pre+`**${_chatTitle(scope)} · ${_chatRange(e)}** — ${_chatFmtSum(r.summary)} (${r.matched} picks)`];
   if(kept&&(kept.wins+kept.losses+kept.pushes)!==(r.summary.wins+r.summary.losses+r.summary.pushes))lines.push(`Published basis (pre-start locks only): ${_chatFmtSum(kept)} — ${(r.summary.wins+r.summary.losses+r.summary.pushes)-(kept.wins+kept.losses+kept.pushes)} late-locked pick(s) excluded.`);
   if(r.groups&&r.groups.length){
-    lines.push('','| '+_chatTitle(e.group)+' | W-L | Win % | Units | Pending |','|---|---|---|---|---|');
-    const gs=r.groups.slice();if(['sport','bet_type','prob_band','side'].includes(e.group))gs.sort((x,y)=>y.units-x.units);   // best first; months/weeks/days stay newest first
-    gs.forEach(g=>lines.push(`| ${g.key==='?'?'OTHER':g.key} | ${g.wins}-${g.losses}${g.pushes?'-'+g.pushes:''} | ${g.winPct!=null?g.winPct+'%':'-'} | ${_chatU(g.units)} | ${g.pending||0} |`));
+    lines.push('','| '+_chatTitle(e.group)+' | W-L | Win % | Pending |','|---|---|---|---|');
+    const gs=r.groups.slice();if(['sport','bet_type','prob_band','side'].includes(e.group))gs.sort((x,y)=>(y.winPct||0)-(x.winPct||0)||y.n-x.n);   // best first; months/weeks/days stay newest first
+    gs.forEach(g=>lines.push(`| ${g.key==='?'?'OTHER':g.key} | ${g.wins}-${g.losses}${g.pushes?'-'+g.pushes:''} | ${g.winPct!=null?g.winPct+'%':'-'} | ${g.pending||0} |`));
   }
   const sm=_chatSmall(r.summary);if(sm)lines.push(sm.trim());
   if(e.side==='underdog'||e.side==='favourite')lines.push('_Favourite = giving points on a spread or priced shorter than even money on a moneyline; underdog = the other side. Over/under picks are not included._');
-  lines.push('','_Units: 1 flat unit per pick (no stored price counts at 2.0); active leagues only. Win % ignores pending picks and pushes._');
+  lines.push('','_Active leagues only. Win % ignores pending picks and pushes._');
   _chat.last=e;
   return{text:lines.join('\n'),used:['ledger'],chips:_chatChips('this month','last 7 days','yesterday','by sport','by bet type','overs vs unders','what is working?','are the probabilities accurate?')};
 }
@@ -37551,8 +37443,8 @@ function _chatWorking(e){
   const r=_chatT_ledger_query(_chatQueryArgs(Object.assign({},e,{group:'sport_and_type'}),{limit:1}));
   const g=(r.groups||[]).filter(x=>x.wins+x.losses>=15);
   if(g.length<2)return{text:'Not enough settled picks per market yet (need 15+ in a sport and bet type).',used:['ledger']};
-  const byU=g.slice().sort((a,b)=>b.units-a.units),k=Math.min(3,Math.floor(g.length/2)),f=x=>`- **${x.key}** — ${x.wins}-${x.losses} (${x.winPct}%) · ${_chatU(x.units)}u`;
-  return{text:`**What is working · ${_chatRange(e)}** (sport and bet type with 15+ settled picks)\n**Best by units**\n${byU.slice(0,k).map(f).join('\n')}\n**Weakest by units**\n${byU.slice(-k).reverse().map(f).join('\n')}\n_Units use flat 1-unit picks; weak cells with few picks can be luck._`,used:['ledger']};
+  const byR=g.slice().sort((a,b)=>b.roi-a.roi),k=Math.min(3,Math.floor(g.length/2)),f=x=>`- **${x.key}** — ${x.wins}-${x.losses} (${x.winPct}%) · ROI ${_chatU(x.roi)}%`;
+  return{text:`**What is working · ${_chatRange(e)}** (sport and bet type with 15+ settled picks)\n**Best by ROI**\n${byR.slice(0,k).map(f).join('\n')}\n**Weakest by ROI**\n${byR.slice(-k).reverse().map(f).join('\n')}\n_Weak cells with few picks can be luck._`,used:['ledger']};
 }
 function _chatWhy(q,e){
   const pool=_chatLedger();
@@ -37778,7 +37670,7 @@ async function _chatAnswerCore(q){
   if(hits.length)return{text:hits.slice(0,2).map(h=>h[1]).join('\n\n'),used:['glossary']};
   const names=_chatNames(q),found=_chatFindPicks(names,_chatLedger());
   if(found.length){const rows=found.slice(0,10).map(_chatRow);return{text:`**Picks matching "${names.join(' ')}"**\n`+_chatRowsMd(rows,10),used:['ledger']};}
-  return{text:'I can\'t answer that from Clairvoyance\'s data. I can do records and units (by sport, bet type, side, week or month), streaks, what is working, calibration, recent results, what is locked or pending, today\'s games, the best NBA props, a player, why a pick was made, team stats, the engine\'s status, and what terms like ADJ. LINE or SKIP mean. Say "help" for examples.',used:[]};
+  return{text:'I can\'t answer that from Clairvoyance\'s data. I can do records and ROI (by sport, bet type, side, week or month), streaks, what is working, calibration, recent results, what is locked or pending, today\'s games, the best NBA props, a player, why a pick was made, team stats, the engine\'s status, and what terms like ADJ. LINE or SKIP mean. Say "help" for examples.',used:[]};
 }
 
 async function _chatAnswer(q){                // never returns an empty answer: the UI treats null as an error
@@ -37792,10 +37684,10 @@ async function _chatAnswer(q){                // never returns an empty answer: 
 // ═══ UI ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 const _CHAT_IDEAS=[
   {g:'TONIGHT',q:['Picks for games tonight','NHL picks tonight','NBA picks tonight','Spreads tonight','Over/unders tonight','Moneylines tonight','Best NBA props today','What is locked today?','Who plays tomorrow in the NHL?','What are the pending bets?']},
-  {g:'RECORD',q:['How are we doing this month?','Record by sport','Record by bet type','NHL vs NBA','Overs vs unders','How did we do yesterday?','Units last 7 days','How are underdogs doing?','How are NHL UNDERs doing?','NBA props record','Record by month','Hockey totals record']},
+  {g:'RECORD',q:['How are we doing this month?','Record by sport','Record by bet type','NHL vs NBA','Overs vs unders','How did we do yesterday?','Record last 7 days','How are underdogs doing?','How are NHL UNDERs doing?','NBA props record','Record by month','Hockey totals record']},
   {g:'TRENDS',q:['What is working?','Current streak','Are the probabilities accurate?','Record on picks stated 70%+','What lost yesterday?','Last 10 picks','Biggest wins this month','Most confident losses','Is the model profitable?','Record last week']},
   {g:'PLAYERS & TEAMS',q:['Jokic stats','LeBron James','Why was the top pick locked?','Why Jokic UNDER?','How is Toronto doing?','How is Boston doing?','How is Farjestad doing?','Picks for DEN OKC']},
-  {g:'LEARN',q:['What is an adjusted line?','What does SKIP mean?','What are units?','What is the published basis?','What are the grades?','What are retired leagues?','Is the automation healthy?','Help']}];
+  {g:'LEARN',q:['What is an adjusted line?','What does SKIP mean?','What is ROI?','What is the published basis?','What are the grades?','What are retired leagues?','Is the automation healthy?','Help']}];
 const _CHAT_POOL=[].concat(..._CHAT_IDEAS.map(x=>x.q));
 const _CHAT_SUGGEST=_CHAT_POOL;
 // follow-up ideas shown under an answer that did not supply its own: a few from the pool, never the question just asked

@@ -146,10 +146,14 @@ class Audit(unittest.TestCase):
             if not exp:
                 self.assertIn("No ", text, q)
                 continue
-            m = re.search(r"— (\d+)-(\d+)(?:-(\d+))? (?:\(([\d.]+)%\) )?· ([+-][\d.]+)u", text)
+            m = re.search(r"— (\d+)-(\d+)(?:-(\d+))?(?: \(([\d.]+)%\))?(?: · ROI ([+-][\d.]+)%)?", text)
             self.assertIsNotNone(m, f"{q!r} -> {text[:200]}")
             self.assertEqual((int(m.group(1)), int(m.group(2)), int(m.group(3) or 0)), (w, l, ps), q)
-            self.assertAlmostEqual(float(m.group(5)), u, places=1, msg=q)
+            if w + l + ps:                                              # ROI = flat-stake net / settled picks; absent when nothing has settled
+                self.assertAlmostEqual(float(m.group(5)), u / (w + l + ps) * 100, delta=0.11, msg=q)
+            else:
+                self.assertIsNone(m.group(5), q)
+            self.assertNotRegex(text, r"\d(\.\d+)?u\b")                       # no units (owner 2026-12-07)
             mp = re.search(r"· (\d+) pending", text)
             self.assertEqual(int(mp.group(1)) if mp else 0, pe, q)
             checked += 1
@@ -175,7 +179,7 @@ class Audit(unittest.TestCase):
         pg = self.page(rows=[{"id": "x1", "date": "2026-10-01", "sport": "NHL", "league": "NHL", "betType": "ML", "betOn": "A ML", "outcome": "win", "winProb": .6, "lockedAt": 1790000000000},
                              {"id": "x2", "date": "2026-10-01", "sport": "NHL", "league": "NHL", "betType": "ML", "betOn": "B ML", "outcome": "loss", "winProb": .6, "lockedAt": 1790000000001}])
         t = self.ask("NHL record", pg)["text"]
-        self.assertIn("1-1 (50%) · +0u", t)         # +1 (price 2.0) - 1
+        self.assertIn("1-1 (50%) · ROI +0%", t)    # +1 (price 2.0) - 1
         pg.close()
 
     def test_published_basis_line_appears_only_when_late_locks_exist(self):
@@ -417,7 +421,7 @@ class Audit(unittest.TestCase):
                  "hA": "H", "awA": "A", "lockedAt": 1790000000000 + i} for sp in ("NHL", "NBA") for i in range(20)]
         pg = self.page(rows=rows)
         t = self.ask("what is working?", pg)["text"]
-        best, weak = t.split("**Weakest by units**")
+        best, weak = t.split("**Weakest by ROI**")
         for cell in ("NHL ML", "NBA ML"):
             self.assertFalse(cell in best and cell in weak, t)
         pg.close()

@@ -188,11 +188,10 @@ def _record_str(data: dict) -> str | None:
     wins   = sum(1 for s in settled if s.get("result") == "win")
     losses = sum(1 for s in settled if s.get("result") == "loss")
     pushes = sum(1 for s in settled if s.get("result") == "push")
-    units  = sum(s.get("units", 0) for s in settled)
     rec = f"{wins}W-{losses}L"
     if pushes:
         rec += f"-{pushes}P"
-    return f"{rec} ({units:+.1f}u)"
+    return rec
 
 def _today_record(data: dict) -> str | None:
     """Record only from today's settled bets."""
@@ -206,11 +205,10 @@ def _today_record(data: dict) -> str | None:
     wins   = sum(1 for s in settled if s.get("result") == "win")
     losses = sum(1 for s in settled if s.get("result") == "loss")
     pushes = sum(1 for s in settled if s.get("result") == "push")
-    units  = sum(s.get("units", 0) for s in settled)
     rec = f"{wins}W-{losses}L"
     if pushes:
         rec += f"-{pushes}P"
-    return f"{rec} ({units:+.1f}u)"
+    return rec
 
 def _top_weather(data: dict) -> tuple[str, dict] | None:
     weather = data.get("weather", {})
@@ -767,7 +765,7 @@ def _build_live(data: dict) -> dict:
     else:
         tw3 = f"Full late slate underway.\n\nModel win probability updates in real time. Full results and accuracy recap at 10 PM MT."
 
-    tw4 = "Full day recap at 10 PM MT — results, accuracy, units, and forward look.\n\nAll picks tracked transparently. Season record updated after finals."
+    tw4 = "Full day recap at 10 PM MT — results, accuracy, and forward look.\n\nAll picks tracked transparently. Season record updated after finals."
     if record:
         tw4 = f"Season record so far: {record}\n\nFull today recap at 10 PM MT."
 
@@ -779,7 +777,7 @@ def _build_live(data: dict) -> dict:
         )
         if pick:
             ig += f"The engine is tracking {pick.get('game','')} live — {pick.get('pick','')} was the flagged edge. "
-        ig += f"Full accountability recap at 10 PM Mountain with results, accuracy, and units."
+        ig += f"Full accountability recap at 10 PM Mountain with results and accuracy."
     elif upcoming:
         ig = (
             f"Evening model check — {DATE_DISPLAY}. "
@@ -796,7 +794,7 @@ def _build_live(data: dict) -> dict:
     else:
         ig = (
             f"Evening update for {DATE_DISPLAY}. Games wrapping up — full accountability recap at 10 PM Mountain. "
-            f"Results, model accuracy, and units tracked transparently."
+            f"Results and model accuracy tracked transparently."
         )
 
     bullets = []
@@ -868,7 +866,7 @@ def _build_recap(data: dict) -> dict:
         if len(finals) > 6:
             tw2 += f"\n+ {len(finals)-6} more"
     else:
-        tw2 = "Scores still pending.\n\nModel accuracy and units will update once all games are final."
+        tw2 = "Scores still pending.\n\nModel accuracy will update once all games are final."
 
     # Model accuracy for the day
     today_str  = DATE_MT.strftime("%Y-%m-%d")
@@ -876,15 +874,14 @@ def _build_recap(data: dict) -> dict:
     if today_bets:
         wins   = sum(1 for s in today_bets if s.get("result") == "win")
         losses = sum(1 for s in today_bets if s.get("result") == "loss")
-        units  = sum(s.get("units", 0) for s in today_bets)
         win_pct = wins / len(today_bets) * 100 if today_bets else 0
         best_today = max(today_bets, key=lambda s: s.get("units", 0), default=None)
         tw3 = (
             f"Model performance today:\n\n"
-            f"{wins}W-{losses}L | {units:+.1f} units | {win_pct:.0f}% accuracy\n"
+            f"{wins}W-{losses}L | {win_pct:.0f}% accuracy\n"
         )
         if best_today and best_today.get("result") == "win":
-            tw3 += f"\nBest call: {best_today.get('game','')} → {best_today.get('pick','')} ({best_today.get('units',0):+.1f}u)"
+            tw3 += f"\nBest call: {best_today.get('game','')} → {best_today.get('pick','')}"
     elif picks:
         tw3 = (
             f"Model tracked {len(picks)} edge{'s' if len(picks)!=1 else ''} today.\n\n"
@@ -917,7 +914,7 @@ def _build_recap(data: dict) -> dict:
     if record:
         ig += f"Season: {record}. "
     ig += (
-        f"The engine tracks every projection transparently — results, accuracy, and units "
+        f"The engine tracks every projection transparently — results and accuracy "
         f"updated in real time. Morning preview tomorrow at 10 AM Mountain."
     )
 

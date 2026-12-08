@@ -240,7 +240,10 @@ class Trends(unittest.TestCase):
         self.assertEqual(self.stat(pg, "BETS"), str(len(LEDGER)))
         self.assertEqual(self.stat(pg, "RECORD"), rec(a))
         self.assertEqual(self.stat(pg, "WIN %"), "%.1f%%" % (100.0 * a["acc"]))
-        self.assertEqual(self.stat(pg, "UNITS"), sgn(a["u"]) + "u")
+        self.assertIsNone(self.stat(pg, "UNITS"))                      # units removed (owner 2026-12-07)
+        body = pg.locator("#analytics-trends-content").inner_text()
+        self.assertNotIn("UNITS", body.upper())
+        self.assertNotRegex(body, r"[+−-]\d+\.\d+u\b")
         self.done(pg)
 
     def test_chips_are_real_buttons_with_aria_pressed(self):
@@ -259,7 +262,6 @@ class Trends(unittest.TestCase):
         a = agg(hk)
         self.assertEqual(self.stat(pg, "BETS"), str(len(hk)))
         self.assertEqual(self.stat(pg, "RECORD"), rec(a))
-        self.assertEqual(self.stat(pg, "UNITS"), sgn(a["u"]) + "u")
         self.assertIn("%d OF %d" % (len(hk), len(LEDGER)), pg.locator("#tv-count").inner_text())
         sa = pg.locator("#tv-c-sa .tv-row").all_inner_texts()
         self.assertEqual(len(sa), 2)
@@ -280,7 +282,6 @@ class Trends(unittest.TestCase):
             a = agg(want)
             self.assertEqual(self.stat(pg, "BETS"), str(len(want)), per)
             self.assertEqual(self.stat(pg, "RECORD"), rec(a), per)
-            self.assertEqual(self.stat(pg, "UNITS"), sgn(a["u"]) + "u", per)
             self.assertEqual(pg.locator(".vz-filter [data-tva=per][data-v='%s'] small" % per).inner_text(), str(len(want)))
         self.assertGreater(len(LEDGER), len(in_days(LEDGER, 90)))
         pg.click(".vz-filter [data-tva=per][data-v=ALL]"); pg.wait_for_timeout(300)
@@ -391,11 +392,9 @@ class Trends(unittest.TestCase):
         row.hover(); pg.wait_for_timeout(150)
         t = self.tip(pg)
         self.assertIn("WIN RATE", t); self.assertIn("ROI", t); self.assertIn("RECORD", t)
-        pg.click("#tv-c-hot [data-tva=hsort][data-v=u]"); pg.wait_for_timeout(200)
-        lst = sorted(self.combos(LEDGER), key=lambda kv: -agg(kv[1])["u"])
-        self.assertEqual(keys(0), [k for k, _ in lst[:5]])
+        self.assertEqual(pg.locator("#tv-c-hot [data-tva=hsort]").count(), 0)               # ranked by win rate only: no units sort (owner 2026-12-07)
         pg.click("#tv-c-hot [data-tva=hmin][data-v='10']"); pg.wait_for_timeout(200)
-        lst = sorted(self.combos(LEDGER, 10), key=lambda kv: -agg(kv[1])["u"])
+        lst = sorted(self.combos(LEDGER, 10), key=lambda kv: -(agg(kv[1])["w"] / len(kv[1])))
         nh = min(5, (len(lst) + 1) // 2)
         self.assertEqual(keys(0), [k for k, _ in lst[:nh]])
         self.done(pg)
@@ -577,9 +576,7 @@ class Trends(unittest.TestCase):
         top = order[0]
         self.assertIn("%.1f%%" % (100.0 * stats[top]["acc"]), rows.first.inner_text())
         self.assertIn(rec(stats[top]), rows.first.inner_text())
-        pg.click("#tv-c-sa [data-tva=sasort][data-v=u]"); pg.wait_for_timeout(200)
-        order = [x.get_attribute("data-k")[3:] for x in pg.locator("#tv-c-sa .tv-row").all()]
-        self.assertEqual(order, sorted(stats, key=lambda k: -stats[k]["u"]))
+        self.assertEqual(pg.locator("#tv-c-sa [data-tva=sasort][data-v=u]").count(), 0)         # no units sort (owner 2026-12-07)
         pg.click("#tv-c-sa [data-tva=sasort][data-v=n]"); pg.wait_for_timeout(200)
         order = [x.get_attribute("data-k")[3:] for x in pg.locator("#tv-c-sa .tv-row").all()]
         self.assertEqual([stats[k]["n"] for k in order], sorted([stats[k]["n"] for k in order], reverse=True))
@@ -599,7 +596,7 @@ class Trends(unittest.TestCase):
         self.assertEqual(tiles.count(), 4)
         sp = pg.locator("#tv-c-bt .tv-tile[data-k=Spread]")
         self.assertIn(rec(want["SPREAD"]), sp.inner_text())
-        self.assertIn(sgn(want["SPREAD"]["u"]) + "u", sp.inner_text())
+        self.assertNotRegex(sp.inner_text(), r"\d\.\du\b")
         sp.hover(); pg.wait_for_timeout(150)
         self.assertIn("WIN RATE", self.tip(pg))
         sp.click(); pg.wait_for_timeout(250)
@@ -675,16 +672,20 @@ class Trends(unittest.TestCase):
         self.done(pg)
 
     # ---------------------------------------------------------------- price basis, empty state, touch, layout
-    def test_price_basis_real_only_changes_units_not_record(self):
+    def test_price_basis_real_only_changes_roi_not_record(self):
         pg = self.open()
         before = self.stat(pg, "RECORD")
+        ml = [p for p in ordered(LEDGER) if p["betType"] == "ML"]
+        real = [p for p in ml if p.get("priceSource") == "market"]
+        roi = lambda picks: sgn(sum(map(pnl, picks)) / len(picks) * 100) + "%"
+        self.assertNotEqual(roi(real), roi(ml))                          # the filter has something to change
+        pg.locator("#tv-c-bt .tv-tile[data-k=ML]").click(); pg.wait_for_timeout(300)
         pg.evaluate("setPriceBasis('real')"); pg.wait_for_timeout(500)
-        real = [p for p in ordered(LEDGER) if p.get("priceSource") == "market"]
         self.assertEqual(self.stat(pg, "RECORD"), before)
-        self.assertEqual(self.stat(pg, "UNITS"), sgn(sum(map(pnl, real))) + "u")
+        self.assertEqual(self.stat(pg, "ROI", "bt"), roi(real))
         self.assertEqual(self.stat(pg, "BETS"), str(len(LEDGER)))
         pg.evaluate("setPriceBasis('all')"); pg.wait_for_timeout(500)
-        self.assertEqual(self.stat(pg, "UNITS"), sgn(agg(LEDGER)["u"]) + "u")
+        self.assertEqual(self.stat(pg, "ROI", "bt"), roi(ml))
         self.done(pg)
 
     def test_tiny_and_empty_ledgers_degrade_gracefully(self):

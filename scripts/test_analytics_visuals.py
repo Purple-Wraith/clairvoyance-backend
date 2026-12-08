@@ -13,7 +13,7 @@ import datetime, functools, http.server, random, re, threading, unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CARDS = ["cal", "eq", "tier", "streak", "pl", "sc", "roi"]
+CARDS = ["cal", "tier", "streak", "pl", "sc", "roi"]
 HOCKEY = ("NHL", "SHL")
 
 
@@ -140,7 +140,7 @@ class Visuals(unittest.TestCase):
             self.assertNotIn("CHART UNAVAILABLE", txt, k)
             self.assertNotIn("NOT ENOUGH DATA YET", txt, k)
         body = pg.locator("#analytics-visuals-content").inner_text()
-        for title in ["RELIABILITY CURVE", "EQUITY CURVE", "SPORT × CONFIDENCE TIER", "RECENT FORM", "PLAYER PROP FORM", "MODEL CONFIDENCE VS OUTCOME", "BET TYPE × SPORT"]:
+        for title in ["RELIABILITY CURVE", "SPORT × CONFIDENCE TIER", "RECENT FORM", "PLAYER PROP FORM", "MODEL CONFIDENCE VS OUTCOME", "BET TYPE × SPORT"]:
             self.assertIn(title, body)
         self.assertEqual(pg.locator(".vz-filter .vz-chip").count(), 5)
         self.assertGreaterEqual(pg.locator("#vz-c-cal svg circle").count(), 5)          # calibration dots
@@ -151,10 +151,8 @@ class Visuals(unittest.TestCase):
     def test_filter_chips_replot_every_card(self):
         pg = self.open()
         n_all = len(LEDGER)
-        self.assertEqual(self.stat(pg, "BETS"), str(n_all))
         pg.click(".vz-filter [data-v=HOCKEY]"); pg.wait_for_timeout(300)
         n_hk = len([p for p in LEDGER if p["sport"] in HOCKEY])
-        self.assertEqual(self.stat(pg, "BETS"), str(n_hk))
         self.assertEqual(pg.locator("#vz-c-streak .vz-strip").count(), 1)
         self.assertIn("HOCKEY", pg.locator("#vz-c-streak .vz-strip").inner_text())
         self.assertEqual(pg.locator("#vz-c-sc .vz-g-win circle").count() + pg.locator("#vz-c-sc .vz-g-loss circle").count(), n_hk)
@@ -162,70 +160,7 @@ class Visuals(unittest.TestCase):
         self.assertEqual(pg.locator(".vz-filter [aria-pressed=true]").inner_text().split()[0], "HOCKEY")
         self.assertEqual(pg.evaluate("document.activeElement.dataset.v"), "HOCKEY")      # focus survives the re-render
         pg.click(".vz-filter [data-v=ALL]"); pg.wait_for_timeout(300)
-        self.assertEqual(self.stat(pg, "BETS"), str(n_all))
-        self.done(pg)
-
-    def stat(self, pg, label):
-        return pg.evaluate("""l=>{for(const s of document.querySelectorAll('#vz-c-eq .vz-st')){if(s.querySelector('span').textContent===l)return s.querySelector('b').textContent}return null}""", label)
-
-    # ---------------------------------------------------------------- equity
-    def test_equity_hover_shows_the_right_running_units(self):
-        pg = self.open()
-        self.hover_in(pg, "#vz-c-eq .vz-chart", 0.5)
-        t = self.tip(pg)
-        m = re.search(r"BET (\d+) OF (\d+)", t)
-        self.assertTrue(m, t)
-        i, n = int(m.group(1)), int(m.group(2))
-        self.assertEqual(n, len(LEDGER))
-        run = sum(pnl(p) for p in ordered(LEDGER)[:i])
-        got = float(re.search(r"RUNNING\s*([+−-][\d.]+)u", t).group(1).replace("−", "-"))
-        self.assertAlmostEqual(got, run, delta=0.011)
-        pick = ordered(LEDGER)[i - 1]
-        self.assertIn(pick["awA"] + " @ " + pick["hA"], t)
-        self.assertTrue(pg.locator("#vz-c-eq .vz-xh").evaluate("e=>e.style.display!=='none'"))   # crosshair is up
-        box = pg.locator("#vz-tip").bounding_box()
-        self.assertTrue(box["x"] >= 0 and box["x"] + box["width"] <= 1300)
-        pg.mouse.move(5, 5); pg.wait_for_timeout(150)
-        self.assertEqual(self.tip(pg), "")
-        self.done(pg)
-
-    def test_equity_period_chips_and_final_marker(self):
-        pg = self.open()
-        last = ordered(LEDGER)[-1]["date"]
-
-        cut = (datetime.date.fromisoformat(last) - datetime.timedelta(days=29)).isoformat()
-        want = [p for p in LEDGER if p["date"] >= cut]
-        pg.click("#vz-c-eq [data-vzact=per][data-v='30D']"); pg.wait_for_timeout(300)
-        self.assertEqual(self.stat(pg, "BETS"), str(len(want)))
-        self.assertEqual(self.stat(pg, "UNITS"), ("+" if sum(map(pnl, want)) >= 0 else "−") + "%.1f" % abs(sum(map(pnl, want))) + "u")
-        self.assertIn("LAST 30D", pg.locator("#vz-c-eq svg").text_content())
-        self.assertEqual(pg.locator("#vz-c-eq [data-vzact=per][aria-pressed=true]").inner_text(), "30D")
-        pg.click("#vz-c-eq [data-vzact=per][data-v='ALL']"); pg.wait_for_timeout(300)
-        self.assertEqual(self.stat(pg, "BETS"), str(len(LEDGER)))
-        self.done(pg)
-
-    def test_equity_drawdown_toggle_and_stats(self):
-        pg = self.open()
-        run = peak = mdd = 0.0
-        for p in ordered(LEDGER):
-            run += pnl(p); peak = max(peak, run); mdd = max(mdd, peak - run)
-        self.assertEqual(self.stat(pg, "MAX DRAWDOWN"), "−%.1fu" % mdd)
-        self.assertEqual(pg.locator("#vz-c-eq .vz-dd").count(), 1)
-        pg.click("#vz-c-eq [data-vzact=leg][data-v=dd]")
-        self.assertEqual(pg.locator("#vz-c-eq [data-v=dd]").get_attribute("aria-pressed"), "false")
-        self.assertIn("vz-off-dd", pg.locator("#vz-c-eq").get_attribute("class"))
-        self.expect_op(pg, "#vz-c-eq .vz-dd", "0")
-        self.done(pg)
-
-    def test_equity_keyboard_scrub(self):
-        pg = self.open()
-        host = pg.locator("#vz-c-eq .vz-chart")
-        host.scroll_into_view_if_needed(); host.focus()
-        pg.keyboard.press("End"); pg.keyboard.press("ArrowLeft")
-        self.assertEqual(host.get_attribute("aria-valuenow"), str(len(LEDGER) - 1))
-        self.assertIn("BET %d OF %d" % (len(LEDGER) - 1, len(LEDGER)), self.tip(pg))
-        pg.keyboard.press("Escape")
-        self.assertEqual(self.tip(pg), "")
+        self.assertEqual(pg.locator("#vz-c-sc .vz-g-win circle").count() + pg.locator("#vz-c-sc .vz-g-loss circle").count(), n_all)
         self.done(pg)
 
     # ---------------------------------------------------------------- calibration
@@ -291,7 +226,7 @@ class Visuals(unittest.TestCase):
         self.assertIn(grade, txt)
         self.assertIn("%dW–%dL" % (want["w"], want["l"]), txt)
         self.assertIn("%.1f%%" % (100.0 * want["w"] / want["n"]), txt)
-        self.assertIn("UNITS", txt); self.assertIn("ROI", txt); self.assertIn("CLAIMED", txt)
+        self.assertNotIn("UNITS", txt); self.assertIn("ROI", txt); self.assertIn("CLAIMED", txt)
         self.assertLessEqual(d.locator(".vz-rp").count(), 8)
         self.assertGreaterEqual(d.locator(".vz-rp").count(), 1)
         self.assertEqual(pg.locator("#vz-c-tier .vz-tb[aria-pressed=true]").get_attribute("data-v"), grade)
@@ -384,25 +319,27 @@ class Visuals(unittest.TestCase):
         self.done(pg)
 
     # ---------------------------------------------------------------- ROI
-    def test_roi_units_toggle_sort_and_bars(self):
+    def test_roi_sort_and_bars_show_no_units(self):
         pg = self.open()
-        cells = pg.locator("#vz-c-roi button.vz-cell")
-        before = cells.first.inner_text()
-        self.assertIn("%", before.split("\n")[0])
-        pg.click("#vz-c-roi [data-vzact=roimode][data-v=units]"); pg.wait_for_timeout(200)
-        self.assertTrue(pg.locator("#vz-c-roi button.vz-cell").first.inner_text().split("\n")[0].endswith("u"))
+        self.assertIn("%", pg.locator("#vz-c-roi button.vz-cell").first.inner_text().split("\n")[0])
+        self.assertEqual(pg.locator("#vz-c-roi [data-vzact=roimode]").count(), 0)          # units removed (owner 2026-12-07)
         pg.click("#vz-c-roi [data-vzact=roiview][data-v=bars]"); pg.wait_for_timeout(200)
+        read = lambda: [float(re.search(r"([+−-][\d.]+)%", x).group(1).replace("−", "-")) for x in pg.locator("#vz-c-roi .vz-rbv").all_inner_texts()]
         pg.click("#vz-c-roi [data-vzact=roisort][data-v=best]"); pg.wait_for_timeout(200)
-        vals = [float(re.search(r"([+−-][\d.]+)u", x).group(1).replace("−", "-")) for x in pg.locator("#vz-c-roi .vz-rbv").all_inner_texts()]
+        vals = read()
         self.assertGreaterEqual(len(vals), 5)
         self.assertEqual(vals, sorted(vals, reverse=True))
         pg.click("#vz-c-roi [data-vzact=roisort][data-v=worst]"); pg.wait_for_timeout(200)
-        vals = [float(re.search(r"([+−-][\d.]+)u", x).group(1).replace("−", "-")) for x in pg.locator("#vz-c-roi .vz-rbv").all_inner_texts()]
+        vals = read()
         self.assertEqual(vals, sorted(vals))
         pg.locator("#vz-c-roi .vz-rb").first.hover(); pg.wait_for_timeout(120)
         t = self.tip(pg)
-        for k in ("ROI", "UNITS", "RECORD", "WIN %", "AVG ODDS"):
+        for k in ("ROI", "RECORD", "WIN %", "AVG ODDS"):
             self.assertIn(k, t)
+        self.assertNotIn("UNITS", t)
+        body = pg.locator("#analytics-visuals-content").inner_text()
+        self.assertNotIn("UNITS", body.upper())
+        self.assertNotRegex(body, r"[+−-]\d+\.\du\b")
         self.done(pg)
 
     def test_roi_cell_numbers_match_fixture(self):
@@ -417,16 +354,26 @@ class Visuals(unittest.TestCase):
     # ---------------------------------------------------------------- price basis, empty state, touch, layout
     def test_price_basis_real_only_uses_real_priced_picks(self):
         pg = self.open()
+        def row():      # a sport with no cell of 5+ picks on the chosen basis is left out of the grid entirely
+            r = pg.locator("#vz-c-roi .vz-rrow", has_text="HOCKEY")
+            return r.inner_text() if r.count() else "n/a"
+        def want(picks):
+            n = len(picks)
+            if n < 5:
+                return "n/a"
+            r = sum(map(pnl, picks)) / n * 100
+            return "%s%.1f%%" % ("+" if r >= 0 else "−", abs(r))
+        hk = [p for p in LEDGER if p["sport"] in HOCKEY and p["betType"] == "ML"]
+        self.assertNotEqual(len(hk), len([p for p in hk if p.get("priceSource") == "market"]))      # the filter has something to remove
         pg.evaluate("setPriceBasis('real')"); pg.wait_for_timeout(500)
-        real = [p for p in LEDGER if p.get("priceSource") == "market"]
-        self.assertEqual(self.stat(pg, "BETS"), str(len(real)))
+        self.assertIn(want([p for p in hk if p.get("priceSource") == "market"]), row())
         pg.evaluate("setPriceBasis('all')"); pg.wait_for_timeout(500)
-        self.assertEqual(self.stat(pg, "BETS"), str(len(LEDGER)))
+        self.assertIn(want(hk), row())
         self.done(pg)
 
     def test_empty_and_tiny_ledgers_degrade_gracefully(self):
         pg = self.open(ledger=LEDGER[:4])
-        self.assertIn("NOT ENOUGH DATA YET", pg.locator("#vz-c-eq").inner_text())
+        self.assertIn("NOT ENOUGH DATA YET", pg.locator("#vz-c-streak").inner_text())
         self.done(pg)
         pg = self.open(ledger=[])
         self.assertIn("No settled bets yet", pg.locator("#analytics-visuals-content").inner_text())
@@ -437,20 +384,10 @@ class Visuals(unittest.TestCase):
         pg = self.open(ledger=led)
         pg.click(".vz-filter [data-v=SOCCER]"); pg.wait_for_timeout(300)
         self.assertIn("NOT ENOUGH DATA YET", pg.locator("#vz-c-streak").inner_text())
-        self.assertIn("NOT ENOUGH", pg.locator("#vz-c-eq").inner_text())
         self.done(pg)
 
-    def test_touch_tap_shows_tooltip_and_taps_elsewhere_hide_it(self):
+    def test_touch_tap_pins_a_pick(self):
         pg = self.open(width=390, height=2800, touch=True)
-        host = pg.locator("#vz-c-eq .vz-chart")
-        host.scroll_into_view_if_needed()
-        bb = host.bounding_box()
-        pg.touchscreen.tap(bb["x"] + bb["width"] * 0.6, bb["y"] + 60); pg.wait_for_timeout(200)
-        self.assertRegex(self.tip(pg), r"BET \d+ OF %d" % len(LEDGER))
-        tb = pg.locator("#vz-tip").bounding_box()
-        self.assertTrue(tb["x"] >= 0 and tb["x"] + tb["width"] <= 390)
-        pg.touchscreen.tap(190, 5); pg.wait_for_timeout(150)
-        self.assertEqual(self.tip(pg), "")
         dot = pg.locator("#vz-c-streak .vz-dot").nth(3)
         dot.scroll_into_view_if_needed(); dot.tap(); pg.wait_for_timeout(200)
         self.assertRegex(pg.locator("#vz-c-streak .vz-detail:not(:empty)").inner_text(), r"WIN|LOSS")
@@ -476,17 +413,14 @@ class Visuals(unittest.TestCase):
         pg.wait_for_timeout(800)          # let the app's own start-up (ledger load / first render) finish before the ledger is replaced -- seeding during boot raced it and flaked
         pg.evaluate("d=>saveP(d)", LEDGER)
         pg.evaluate("""()=>{navTap(document.querySelector('[onclick*="analytics"]'),'analytics');setSub('analytics','visuals');renderAnalyticsVisuals();try{hideAllND()}catch(e){}}""")
-        pg.wait_for_selector("#vz-c-eq .vz-line")
-        self.assertEqual(pg.locator("#vz-c-eq .vz-line").evaluate("e=>getComputedStyle(e).animationName"), "none")
-        self.assertEqual(pg.locator("#vz-c-eq .vz-pulse").evaluate("e=>getComputedStyle(e).animationName"), "none")
+        pg.wait_for_selector("#vz-c-cal .vz-line")
+        self.assertEqual(pg.locator("#vz-c-cal .vz-line").first.evaluate("e=>getComputedStyle(e).animationName"), "none")
         ctx.close()
 
     def test_aria_labels_on_charts(self):
         pg = self.open()
-        for sel in ("#vz-c-cal .vz-chart", "#vz-c-eq .vz-chart", "#vz-c-sc .vz-chart"):
+        for sel in ("#vz-c-cal .vz-chart", "#vz-c-sc .vz-chart"):
             self.assertTrue((pg.locator(sel).get_attribute("aria-label") or "").strip(), sel)
-        self.assertEqual(pg.locator("#vz-c-eq .vz-chart").get_attribute("role"), "slider")
-        self.assertEqual(pg.locator("#vz-c-eq .vz-chart").get_attribute("tabindex"), "0")
         self.assertTrue(pg.locator("#vz-c-cal .vz-pt").first.get_attribute("aria-label"))
         self.done(pg)
 
