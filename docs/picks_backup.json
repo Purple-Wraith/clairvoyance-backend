@@ -221122,6 +221122,51 @@
     "priceSource": "market"
   },
   {
+    "id": "2026-12-11_DET_NYR_NHL_NYR+1.5",
+    "date": "2026-12-11",
+    "hA": "DET",
+    "awA": "NYR",
+    "sport": "NHL",
+    "league": "NHL",
+    "betType": "SPREAD",
+    "betOn": "NYR +1.5",
+    "winProb": 0.6824716190763115,
+    "ml": "-250",
+    "decOdds": 1.4,
+    "wager": 0,
+    "outcome": "pending",
+    "lockedAt": 1797027140170,
+    "hScore": null,
+    "aScore": null,
+    "source": "manual",
+    "lockOrigin": "auto",
+    "reasoning": "PICK: NYR +1.5 \u2014 HIGH PROB (70.4% win prob, EV -1.5% \u00b7 MARKET PRICE -250 (EV at market -1.5%) \u00b7 MARKET-BLENDED: model 75.1% \u00b7 no-vig market 68.2% \u2192 70.4% (alpha 0.70))\nMODEL: Projected 3.1\u20132.7 (total 5.9) (OT/SO in 17% of outcomes) \u2014 underdog covers +1.5 in 75.1% of outcomes (incl. late-game empty-net margin calibration), from an exact Poisson distribution (not a simulation).\nWHY: Best market: NYR +1.5 graded HIGH PROB (70.4%, EV -1.5%). Dog covers +1.5 in 70.4% of sims (proj 2.7\u20133.1). GSAx: -8.6 vs +1.9 (injury adj: NYR: Pavel Dorofeyev RW OUT, Gabe Perreault RW OUT, Oliver Bjorkstrand RW OUT -> scoring -4.7%) keeps this within a goal. MC 44% / xGF 49% / hv -0.9pp / ST -7.2pp / SQ -1.4pp \u00b7 ML market blend (alpha 0.75): model 46.6% \u00b7 no-vig market 54.3% \u2192 52.4%; Puck line market blend (alpha 0.70): model 24.9% \u00b7 no-vig market 31.8% \u2192 29.6%; O/U market blend (alpha 0.65): model 39.0% \u00b7 no-vig market 45.1% \u2192 43.0%. Also: UNDER 6.5 (HIGH PROB). LINEUP: DET: Daniil Tarasov confirmed (gsax +7.2); model rates John Gibson (gsax -8.6); NYR: Joonas Korpisalo confirmed (gsax -0.3); model rates Dylan Garand (gsax +1.9) -- win probability 70.4% -> 68.2%.",
+    "priceSource": "market",
+    "lineup": {
+      "status": "confirmed",
+      "notes": [
+        "DET: Daniil Tarasov confirmed (gsax +7.2); model rates John Gibson (gsax -8.6)",
+        "NYR: Joonas Korpisalo confirmed (gsax -0.3); model rates Dylan Garand (gsax +1.9)",
+        "market blend alpha 0.70: model-level swing -6.4 pts reaches the pick as -2.13",
+        "DET v NYR goalie change (opp. scoring x1.041/x0.864): est. -2.1 pts (70.4% -> 68.2%), still qualifies"
+      ],
+      "checkedAt": "2026-12-11T22:12:19Z",
+      "src": "espn",
+      "action": "reprice",
+      "adj": {
+        "pBefore": 0.7038,
+        "pAfter": 0.6825,
+        "swing": -0.0213
+      }
+    },
+    "modelProb": 0.7514,
+    "marketProb": 0.6818,
+    "blendAlpha": 0.7,
+    "startMs": 1797033600000,
+    "leadMin": 108,
+    "lockTiming": "pre"
+  },
+  {
     "hA": "Elche",
     "id": "2026-12-11_Elche_Sevilla_LIGA_Elche+2.5",
     "ml": "-408",
@@ -221130,8 +221175,8 @@
     "betOn": "Elche +2.5",
     "sport": "LIGA",
     "wager": 0,
-    "aScore": null,
-    "hScore": null,
+    "aScore": 0,
+    "hScore": 0,
     "league": "LIGA",
     "source": "manual",
     "altLine": {
@@ -221148,7 +221193,7 @@
     "betType": "SPREAD",
     "decOdds": 1.245,
     "leadMin": 2095,
-    "outcome": "pending",
+    "outcome": "win",
     "startMs": 1797019200000,
     "winProb": 0.758,
     "lockedAt": 1796893511263,
@@ -221185,7 +221230,8 @@
         "home": 0.94
       }
     },
-    "priceSource": "estimated"
+    "priceSource": "estimated",
+    "settledAt": 1797027131244
   },
   {
     "hA": "Elche",
@@ -221196,14 +221242,14 @@
     "betOn": "OVER 2.5",
     "sport": "LIGA",
     "wager": 0,
-    "aScore": null,
-    "hScore": null,
+    "aScore": 0,
+    "hScore": 0,
     "league": "LIGA",
     "source": "manual",
     "betType": "OU",
     "decOdds": 1.91,
     "leadMin": 2095,
-    "outcome": "pending",
+    "outcome": "loss",
     "startMs": 1797019200000,
     "winProb": 0.68,
     "lockedAt": 1796893510868,
@@ -221239,7 +221285,8 @@
         "away": 1.06,
         "home": 0.94
       }
-    }
+    },
+    "settledAt": 1797027131245
   },
   {
     "hA": "Elche",
@@ -221250,8 +221297,8 @@
     "betOn": "Sevilla Win",
     "sport": "LIGA",
     "wager": 0,
-    "aScore": null,
-    "hScore": null,
+    "aScore": 0,
+    "hScore": 0,
     "league": "LIGA",
     "mktRef": {
       "p": 0.4981,
@@ -221261,7 +221308,7 @@
     "betType": "ML",
     "decOdds": 1.91,
     "leadMin": 2095,
-    "outcome": "pending",
+    "outcome": "loss",
     "startMs": 1797019200000,
     "winProb": 0.6856781105303915,
     "lockedAt": 1796893510645,
@@ -221297,7 +221344,8 @@
         "away": 1.06,
         "home": 0.94
       }
-    }
+    },
+    "settledAt": 1797027131246
   },
   {
     "id": "2026-12-11_JYP_Jokerit_LIIGA_JYPML",
@@ -221431,6 +221479,34 @@
     "priceSource": "estimated"
   },
   {
+    "id": "2026-12-11_SJS_LAK_NHL_SJS+1.5",
+    "date": "2026-12-11",
+    "hA": "SJS",
+    "awA": "LAK",
+    "sport": "NHL",
+    "league": "NHL",
+    "betType": "SPREAD",
+    "betOn": "SJS +1.5",
+    "winProb": 0.6609508410577365,
+    "ml": "-227",
+    "decOdds": 1.44,
+    "wager": 0,
+    "outcome": "pending",
+    "lockedAt": 1797027140760,
+    "hScore": null,
+    "aScore": null,
+    "source": "manual",
+    "lockOrigin": "auto",
+    "reasoning": "PICK: SJS +1.5 \u2014 HIGH PROB (66.1% win prob, EV -4.8% \u00b7 MARKET PRICE -227 (EV at market -4.8%) \u00b7 MARKET-BLENDED: model 65.8% \u00b7 no-vig market 66.2% \u2192 66.1% (alpha 0.70))\nMODEL: Projected 3.3\u20133.1 (total 6.4) (OT/SO in 16% of outcomes) \u2014 underdog covers +1.5 in 72.6% of outcomes (incl. late-game empty-net margin calibration), from an exact Poisson distribution (not a simulation).\nWHY: Best market: SJS +1.5 graded HIGH PROB (66.1%, EV -4.8%). Dog covers +1.5 in 66.1% of sims (proj 3.1\u20133.3). GSAx: -5.8 vs -4.6 (injury adj: SJS: Igor Chernyshov LW OUT -> scoring -1.8% | LAK: Erik Gustafsson D OUT -> scoring -1.1%) keeps this within a goal. MC 46% / xGF 48% / hv -7.1pp / ST -1.1pp / SQ -0.6pp \u00b7 ML market blend (alpha 0.75): model 45.9% \u00b7 no-vig market 44.8% \u2192 45.1%; Puck line market blend (alpha 0.70): model 34.2% \u00b7 no-vig market 33.8% \u2192 33.9%; O/U market blend (alpha 0.65): model 47.8% \u00b7 no-vig market 50.6% \u2192 49.6%.",
+    "priceSource": "market",
+    "modelProb": 0.6576,
+    "marketProb": 0.6624,
+    "blendAlpha": 0.7,
+    "startMs": 1797044400000,
+    "leadMin": 288,
+    "lockTiming": "pre"
+  },
+  {
     "hA": "SJS",
     "id": "2026-12-11_SJS_LAK_NHL_UNDER7.5",
     "ml": "-345",
@@ -221512,8 +221588,8 @@
     "betOn": "UNDER 4.5",
     "sport": "SERIEA",
     "wager": 0,
-    "aScore": null,
-    "hScore": null,
+    "aScore": 3,
+    "hScore": 2,
     "league": "SERIEA",
     "source": "manual",
     "altLine": {
@@ -221530,7 +221606,7 @@
     "betType": "OU",
     "decOdds": 1.28,
     "leadMin": 2080,
-    "outcome": "pending",
+    "outcome": "loss",
     "startMs": 1797018300000,
     "winProb": 0.736,
     "lockedAt": 1796893511820,
@@ -221567,7 +221643,8 @@
         "home": 0.94
       }
     },
-    "priceSource": "estimated"
+    "priceSource": "estimated",
+    "settledAt": 1797027131300
   },
   {
     "hA": "Udinese",
@@ -221578,8 +221655,8 @@
     "betOn": "Udinese +1.5",
     "sport": "SERIEA",
     "wager": 0,
-    "aScore": null,
-    "hScore": null,
+    "aScore": 3,
+    "hScore": 2,
     "league": "SERIEA",
     "source": "manual",
     "altLine": {
@@ -221596,7 +221673,7 @@
     "betType": "SPREAD",
     "decOdds": 1.245,
     "leadMin": 2080,
-    "outcome": "pending",
+    "outcome": "win",
     "startMs": 1797018300000,
     "winProb": 0.758,
     "lockedAt": 1796893511450,
@@ -221633,7 +221710,8 @@
         "home": 0.94
       }
     },
-    "priceSource": "estimated"
+    "priceSource": "estimated",
+    "settledAt": 1797027131301
   },
   {
     "id": "2026-12-11_Vaasan Sport_Jukurit_LIIGA_Jukurit+1.5",
