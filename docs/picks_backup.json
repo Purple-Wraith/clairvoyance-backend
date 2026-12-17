@@ -231209,10 +231209,10 @@
     "ml": "-266",
     "decOdds": 1.376,
     "wager": 0,
-    "outcome": "pending",
+    "outcome": "loss",
     "lockedAt": 1797437585650,
-    "hScore": null,
-    "aScore": null,
+    "hScore": 119,
+    "aScore": 114,
     "source": "manual",
     "lockOrigin": "auto",
     "reasoning": "PICK: BOS -5.5 \u2014 ADJUSTED LINE (68.2% estimated win prob at this line)\nADJUSTED LINE: moved 6 pts from the posted BOS -11.5 to BOS -5.5 for a safer cover. The price is an estimate (fair price + vig), not a bookmaker quote, so no edge or EV is claimed.\nWHY: at the posted line the model rated this side 62.1%; the 6-pt cushion is priced from the historical margin curve for this market (about 68% to cover).\nMODEL: Projected 101.3\u2013116.8 (total 218.0), from an exact normal distribution (not a simulation).",
@@ -231228,7 +231228,8 @@
     },
     "startMs": 1797465600000,
     "leadMin": 467,
-    "lockTiming": "pre"
+    "lockTiming": "pre",
+    "settledAt": 1797475889609
   },
   {
     "hA": "BOS",
@@ -231239,8 +231240,8 @@
     "betOn": "BOS ML",
     "sport": "NBA",
     "wager": 0,
-    "aScore": null,
-    "hScore": null,
+    "aScore": 114,
+    "hScore": 119,
     "league": "NBA",
     "lineup": {
       "src": "espn",
@@ -231255,13 +231256,14 @@
     "betType": "ML",
     "decOdds": 1.1841620626151013,
     "leadMin": 148,
-    "outcome": "pending",
+    "outcome": "win",
     "startMs": 1797465600000,
     "winProb": 0.8213773238247446,
     "lockedAt": 1797456709011,
     "reasoning": "PICK: BOS ML \u2014 SKIP (82.1% win prob, EV -2.7%)\nMODEL: Projected 101.7\u2013116.8 (total 218.5), from an exact normal distribution (not a simulation).",
     "lockOrigin": "auto",
-    "lockTiming": "pre"
+    "lockTiming": "pre",
+    "settledAt": 1797475889610
   },
   {
     "id": "2026-12-16_BOS_WSH_NBA_OVER208.5",
@@ -231276,10 +231278,10 @@
     "ml": "-251",
     "decOdds": 1.399,
     "wager": 0,
-    "outcome": "pending",
+    "outcome": "win",
     "lockedAt": 1797437585896,
-    "hScore": null,
-    "aScore": null,
+    "hScore": 119,
+    "aScore": 114,
     "source": "manual",
     "lockOrigin": "auto",
     "reasoning": "PICK: OVER 208.5 \u2014 ADJUSTED LINE (67.0% estimated win prob at this line)\nADJUSTED LINE: moved 8 pts from the posted OVER 216.5 to OVER 208.5 for a safer cover. The price is an estimate (fair price + vig), not a bookmaker quote, so no edge or EV is claimed.\nWHY: at the posted line the model rated this side 53.2%; the 8-pt cushion is priced from the historical margin curve for this market (about 67% to cover).\nBEST ADJUSTED TOTAL OF THE GAME: the highest-probability adjusted total, either side, locked alongside the game's best adjusted line (a spread).",
@@ -231297,7 +231299,8 @@
     },
     "startMs": 1797465600000,
     "leadMin": 467,
-    "lockTiming": "pre"
+    "lockTiming": "pre",
+    "settledAt": 1797475889610
   },
   {
     "id": "2026-12-16_Bern_Lugano_NLA_OVER5.5",
@@ -251199,7 +251202,7 @@
     "conf": 0.68,
     "ml": "-213",
     "lockedAt": 1797437594227,
-    "outcome": "pending",
+    "outcome": "win",
     "date": "2026-12-16",
     "sport": "NBA",
     "league": "NBA",
@@ -251226,7 +251229,10 @@
         "AST": 6.8
       }
     },
-    "reasoning": "PICK: Jayson Tatum OVER REB 6.5 \u2014 PREMIUM (68% model hit rate)\nMODEL: projection 8.3 REB (season average 7.2, last-5 form 10.2, opponent adjustment +1.1) vs the 6.5 line, spread \u03c3 3.08, from an exact normal distribution (not a simulation).\nWHY: Jayson Tatum averages 7.2 rpg across 23 games this season. Opp WSH DRtg 118.0 vs a 114.5 league average computed from every currently-loaded team, a 3% boost folded into the projection. Game pace 96.3 (+1.3%), BOS offense 117.6 vs a 114.5 league average. No head-to-head history vs WSH this season or historically is factored in yet \u2014 likelihood is directional (modeled variance assumption), not a market-calibrated probability.\nPRICE: the line is the player's own season average rounded to a half point (about where a book would post it) and the price is derived from the model's probability -- no sportsbook prop line or price is captured, so no edge or EV is claimed."
+    "reasoning": "PICK: Jayson Tatum OVER REB 6.5 \u2014 PREMIUM (68% model hit rate)\nMODEL: projection 8.3 REB (season average 7.2, last-5 form 10.2, opponent adjustment +1.1) vs the 6.5 line, spread \u03c3 3.08, from an exact normal distribution (not a simulation).\nWHY: Jayson Tatum averages 7.2 rpg across 23 games this season. Opp WSH DRtg 118.0 vs a 114.5 league average computed from every currently-loaded team, a 3% boost folded into the projection. Game pace 96.3 (+1.3%), BOS offense 117.6 vs a 114.5 league average. No head-to-head history vs WSH this season or historically is factored in yet \u2014 likelihood is directional (modeled variance assumption), not a market-calibrated probability.\nPRICE: the line is the player's own season average rounded to a half point (about where a book would post it) and the price is derived from the model's probability -- no sportsbook prop line or price is captured, so no edge or EV is claimed.",
+    "settledAt": 1797475891399,
+    "playerResult": 7,
+    "playerMin": 40
   },
   {
     "id": "prop_2026-12-16_NBA_Karl-AnthonyTowns_REB_12.5_O",
