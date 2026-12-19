@@ -54,6 +54,9 @@
 window._cb=function(minutes){return Math.floor(Date.now()/(Math.max(1,minutes||1)*60000));};
 </script>
 <script src="config.js"></script>
+<!-- NCAAB (ledger tag CBB): possession simulator, then its tab. Both read only this site's own data files. -->
+<script src="cbb_engine.js"></script>
+<script src="cbb_ui.js" defer></script>
 <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet">
 <style>
 
@@ -2040,7 +2043,7 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
 </div>
 </div>
 <div id="sp-nba" class="spane">
-  <nav class="snav"><button class="sb2 act" onclick="setSub('nba','nba')">NBA</button><button class="btn btn-sm btn-p" onclick="doUpdate()" style="float:right;margin:3px 6px;background:var(--pc);color:#fff">↻ SYNC</button></nav>
+  <nav class="snav"><button class="sb2 act" onclick="setSub('nba','nba')">NBA</button><button class="sb2" data-cbb onclick="setSub('nba','cbb')">NCAAB</button><button class="btn btn-sm btn-p" onclick="doUpdate()" style="float:right;margin:3px 6px;background:var(--pc);color:#fff">↻ SYNC</button></nav>
   <div id="nba-nba" class="subp act" style="overflow:hidden">
     <nav class="inav" id="nba-in">
       <button class="nb act" onclick="T('nba','games')">MATCHES</button>
@@ -2125,6 +2128,28 @@ button.vz-cell:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5
       <button class="mb" onclick="T('nba','config')"><span class="mbi"></span>CONFIG</button>
     </nav>
 
+  </div>
+  <div id="nba-cbb" class="subp" style="overflow:hidden">
+    <nav class="inav" id="cbb-in">
+      <button class="nb act" onclick="T('cbb','games')">MATCHES</button>
+      <button class="nb" onclick="T('cbb','trial')">TRIAL</button>
+      <button class="nb" onclick="T('cbb','model')">MODEL</button>
+    </nav>
+    <div class="sa" id="cbb-sa">
+      <div id="cbb-tab-games" class="tab act">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <div class="sh" style="margin:0"><span class="i"></span> SCHEDULE · NCAAB</div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <select id="cbb-filter-conf" aria-label="Conference" onchange="cbbUI.conf(this.value)" style="padding:6px 8px;background:rgba(4,0,12,.9);border:1px solid rgba(0,240,255,.25);color:var(--t);font-family:var(--mono);font-size:15px;border-radius:2px;max-width:230px"></select>
+            <select id="cbb-filter-day" aria-label="Game day" onchange="cbbUI.day(this.value)" style="padding:6px 8px;background:rgba(4,0,12,.9);border:1px solid rgba(0,240,255,.25);color:var(--t);font-family:var(--mono);font-size:15px;border-radius:2px"></select>
+            <button class="btn btn-o btn-sm" aria-label="Reload NCAAB data" onclick="cbbUI.refresh()">↻</button>
+          </div>
+        </div>
+        <div id="cbb-root"></div>
+      </div>
+      <div id="cbb-tab-trial" class="tab"><div id="cbb-trial"></div></div>
+      <div id="cbb-tab-model" class="tab"><div id="cbb-model"></div></div>
+    </div>
   </div>
 </div>
 
@@ -4576,19 +4601,19 @@ function _gradeChipHtml(p){
 }
 // ── Per-sport LOCKED tab (2026-10-03): each sport / league page gets a LOCKED tab listing that sport's locked picks in the same uniform row (pending first,
 // then the most recent settled). The tab button + panel are injected once at load so every sport shares one implementation.
-const _SPORT_LOCK_TAG={nhl:'NHL',nba:'NBA',shl:'SHL',liiga:'LIIGA',nla:'NLA',extraliga:'EXTRALIGA',pl:'PL',liga:'LIGA',ita:'SERIEA',cl:'CL',cfb:'CFB',nfl:'NFL'};
+const _SPORT_LOCK_TAG={nhl:'NHL',nba:'NBA',shl:'SHL',liiga:'LIIGA',nla:'NLA',extraliga:'EXTRALIGA',pl:'PL',liga:'LIGA',ita:'SERIEA',cl:'CL',cfb:'CFB',nfl:'NFL',cbb:'CBB'};
 function _renderSportLocked(sport){
   const el=document.getElementById(sport+'-locked-list');if(!el)return;
-  const tag=_SPORT_LOCK_TAG[sport];
+  const tag=_SPORT_LOCK_TAG[sport],tagName=tag==='CBB'?'NCAAB':tag;
   const all=getP().filter(p=>p&&p.outcome!=='_removed'&&String(window._normSport(p)||'').toUpperCase()===tag);
-  if(!all.length){el.innerHTML=`<div class="empty">NO LOCKED ${tag} BETS</div>`;return;}
+  if(!all.length){el.innerHTML=`<div class="empty">NO LOCKED ${tagName} BETS</div>`;return;}
   const pend=all.filter(p=>p.outcome==='pending').sort((a,b)=>(a.date||'').localeCompare(b.date||'')||((a.lockedAt||0)-(b.lockedAt||0)));
   const setl=all.filter(p=>p.outcome!=='pending').sort((a,b)=>(b.date||'').localeCompare(a.date||'')||((b.lockedAt||0)-(a.lockedAt||0)));
   const shown=setl.slice(0,60);
   const w=setl.filter(p=>p.outcome==='win').length,l=setl.filter(p=>p.outcome==='loss').length;
   const after=`setTimeout(()=>_renderSportLocked('${sport}'),400)`;
   const row=p=>_pickRowHTML(p,{mode:p.outcome==='pending'?'pending':'settled',wrapClass:'card',dateLbl:p.outcome==='pending'?(p.date||''):'',why:true,actions:_pickBtnsHTML(p,after),removeHtml:_pickRemoveHTML(p,after)});
-  el.innerHTML=`<div class="nhlgk" style="margin-bottom:8px"><span class="nhlgk-l">${tag} LOCKED</span><span class="nhlgk-i">${pend.length} <small>pending</small></span><span class="nhlgk-i">${w}W-${l}L <small>settled</small></span></div>`
+  el.innerHTML=`<div class="nhlgk" style="margin-bottom:8px"><span class="nhlgk-l">${tagName} LOCKED</span><span class="nhlgk-i">${pend.length} <small>pending</small></span><span class="nhlgk-i">${w}W-${l}L <small>settled</small></span></div>`
     +(pend.length?`<div class="sh" style="margin:6px 0"><span class="g"></span> PENDING</div>`+pend.map(row).join(''):'')
     +(shown.length?`<div class="sh" style="margin:10px 0 6px"><span class="g"></span> SETTLED${setl.length>shown.length?` · LATEST ${shown.length} OF ${setl.length}`:''}</div>`+shown.map(row).join(''):'');
 }
@@ -7513,7 +7538,7 @@ async function lockPick(hA,awA,type,betOn,p,ml,d,date,source,betTypeOverride,ext
   // of the same missed promotion step.
   else if(type==='NLA')sportTag='NLA';
   else if(type==='EXTRALIGA')sportTag='EXTRALIGA';
-  // CBB/NCAAH have no lock button wired up anywhere in the app yet, but
+  // CBB locks come from the NCAAB tab (cbb_ui.js passes type 'CBB'). NCAAH has no lock button yet, but
   // _classifyTeamsSport()'s fallback guesser (below) only knows WNBA/MLB/
   // NHL/NBA -- with zero real KHL/SHL/LIIGA/NCAAH/CBB team-abbreviation
   // coverage, so a future lock path for either of these that DOESN'T
@@ -19777,6 +19802,7 @@ async function autoSettleAll(btn){
     try{await autoSettleNBA();}catch(e){}
     try{await autoSettleNHL();}catch(e){}
     try{await autoSettleCFB();}catch(e){}
+    try{if(window.autoSettleCBB)await window.autoSettleCBB();}catch(e){}
     try{await autoSettleNFL2();}catch(e){}
     try{await autoSettleSoccer();}catch(e){}
     // Phase 2: text-format bets (hA contains "@", betOn has "TEAM ML -xxx")
@@ -22353,6 +22379,7 @@ function setSub(sport,sub){
   // Auto-jump to TODAY tab when switching to a live sub-league
   if(sport==='hk'&&sub==='nhl'){try{T('nhl','games');renderNHLTonight();renderNHLGames();}catch(e){}}
   if(sport==='nba'&&sub==='nba'){try{T('nba','games');}catch(e){}}
+  if(sport==='nba'&&sub==='cbb'){try{T('cbb','games');window.cbbRender();}catch(e){console.warn('NCAAB tab:',e);}}
   // Soccer league tabs (cl/pl/liga/bl/mls) start with a static "LOADING…"
   // placeholder baked into the HTML and only ever get replaced with real
   // content when T(key,'matches') fires — which normally only happens via
@@ -22380,8 +22407,8 @@ function setSub(sport,sub){
 // still use it.
 
 function T(sport,tabId){const D=window.__CV_DATA||{};
-  const saMap={nhl:'nhl-sa',nba:'nba-sa',ovr:'ovr-sa',live:'live-sa',news:'news-sa',hk:'nhl-sa',pl:'pl-sa',liga:'liga-sa',bl:'bl-sa',mls:'mls-sa',cl:'cl-sa',ita:'ita-sa',ncaah:'ncaah-sa',khl:'khl-sa',shl:'shl-sa',liiga:'liiga-sa',nla:'nla-sa',extraliga:'extraliga-sa'};
-  const navMap={nhl:'nhl-in',nba:'nba-in',ovr:'ovr-in',live:'live-in',news:'news-in',hk:'nhl-in',ncaah:'ncaah-in',khl:'khl-in',shl:'shl-in',liiga:'liiga-in',cl:'cl-in',pl:'pl-in',liga:'liga-in',bl:'bl-in',mls:'mls-in',ita:'ita-in',nla:'nla-in',extraliga:'extraliga-in'};
+  const saMap={cbb:'cbb-sa',nhl:'nhl-sa',nba:'nba-sa',ovr:'ovr-sa',live:'live-sa',news:'news-sa',hk:'nhl-sa',pl:'pl-sa',liga:'liga-sa',bl:'bl-sa',mls:'mls-sa',cl:'cl-sa',ita:'ita-sa',ncaah:'ncaah-sa',khl:'khl-sa',shl:'shl-sa',liiga:'liiga-sa',nla:'nla-sa',extraliga:'extraliga-sa'};
+  const navMap={cbb:'cbb-in',nhl:'nhl-in',nba:'nba-in',ovr:'ovr-in',live:'live-in',news:'news-in',hk:'nhl-in',ncaah:'ncaah-in',khl:'khl-in',shl:'shl-in',liiga:'liiga-in',cl:'cl-in',pl:'pl-in',liga:'liga-in',bl:'bl-in',mls:'mls-in',ita:'ita-in',nla:'nla-in',extraliga:'extraliga-in'};
   const saId=saMap[sport]||'nba-sa';
   const navId=navMap[sport]||'nba-in';
   const mnId=sport==='nhl'?'mn2':sport==='nba'?'mn3':sport==='ovr'?'mn4':sport==='live'?'mn7':'mn3';
@@ -22389,6 +22416,7 @@ function T(sport,tabId){const D=window.__CV_DATA||{};
   document.querySelectorAll(`#${navId} .nb,#${mnId} .mb`).forEach(b=>b.classList.remove('act','ai','ap'));
   document.getElementById(`${sport}-tab-${tabId}`)?.classList.add('act');
   if(tabId==='locked'){try{_renderSportLocked(sport);}catch(e){}}
+  if(sport==='cbb'){try{window.cbbUI.view(tabId);}catch(e){}}
   // NBA/NHL used to get the 'ai' (blue) active-tab class here while every
   // other sport's own GAMES/PROPS/MODEL/CONFIG sub-nav got the standard
   // 'act' (cyan) -- explicit request, 2026-09-23, to make them consistent
@@ -23737,6 +23765,8 @@ setTimeout(loadNBASchedule,3000);setInterval(loadNBASchedule,10*60*1000);
 // Every sport's card builds its own HTML, so the game is read back from the card's own lock calls: lockH('HOME','AWAY',...) / lockOU(...) etc. (first two quoted arguments) or
 // lockAltKey('SPORT|DATE|HOME|AWAY|...'). Picks come from the ledger (getP()); nothing is fetched.
 function _lkGameOfCard(card){
+  const ds=card.dataset||{};
+  if(ds.lkSport)return{home:ds.lkHome,away:ds.lkAway,date:ds.lkDate,sport:ds.lkSport};
   const h=card.innerHTML;
   let m=h.match(/\block[A-Za-z]*\('([^'|]+)','([^']+)'/);
   if(m)return{home:m[1],away:m[2],date:null};
@@ -23748,7 +23778,7 @@ function _lockedStripHTML(g){
   let ps;try{ps=getP();}catch(e){return'';}
   if(!g||!Array.isArray(ps))return'';
   const today=_mtDateOf(Date.now()),cutoff=_mtDateOf(Date.now()-86400000);
-  let mine=ps.filter(p=>p&&p.hA===g.home&&p.awA===g.away&&p.outcome!=='_removed'&&(g.date?p.date===g.date:p.date>=cutoff));
+  let mine=ps.filter(p=>p&&p.hA===g.home&&p.awA===g.away&&p.outcome!=='_removed'&&(g.sport?_normSport(p)===g.sport:_normSport(p)!=='CBB')&&(g.date?p.date===g.date:p.date>=cutoff));
   if(!mine.length)return'';
   if(!g.date){const d0=mine.map(p=>p.date).sort()[0];mine=mine.filter(p=>p.date===d0);}   // a rematch later in the week is a different card
   const ord={ML:0,SPREAD:1,PL:1,RL:1,OU:2,PROP:3};
@@ -24374,6 +24404,7 @@ function _cvPaintCardScores(){
       .filter(g=>g&&(g.state==='in'||g.state==='post')&&!_lvIsVoid(g)&&g.homeScore!=null&&g.awayScore!=null&&!isNaN(g.homeScore)&&!isNaN(g.awayScore));
     document.querySelectorAll('.gc .gch').forEach(h=>{
       const np=h.querySelector('.np'),tm=h.querySelectorAll('.gtm'),gc=h.closest('.gc');
+      if(gc&&gc.hasAttribute('data-no-live'))return;   // college abbreviations repeat other leagues' (MIA, BOS): never borrow their scores
       let box=h.querySelector('.cvscore');
       let tb=h.querySelector('.gt-btn');
       if(!np||tm.length<2){if(box)box.remove();if(tb)tb.remove();_cvMarkFinal(gc,false);return;}
@@ -38439,11 +38470,9 @@ async function mlReceipt(email){
       <button onclick="SS('nba');T('nba','config');hideAllND()">Config</button>
     </div>
   </div>
-  <!-- WNBA and CBB were both fully retired 2026-09-08 -- removed from
-       app.html and this pipeline entirely (not merely dropped from this
-       quick-nav dropdown, which already happened 2026-09-03 for WNBA).
-       Neither has a sub-tab, render function, or lock button left
-       anywhere in the Basketball section. -->
+  <div class="ndl" data-cbb><button onclick="SS('nba');setSub('nba','cbb');hideAllND()">NCAAB</button></div>
+  <!-- WNBA was retired 2026-09-08 and stays retired. NCAAB came back 2026-12 as its own tab (cbb_ui.js);
+       it is NOT part of any subscriber product, email or public record. -->
 </div>
 <div id="navd-fb" class="nav-drop-fixed" onmouseenter="cancelHideND()" onmouseleave="startHideND()">
   <div class="ndl"><button onclick="SS('fb');setSub('fb','nfl');hideAllND()">NFL</button>

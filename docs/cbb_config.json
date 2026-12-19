@@ -1,0 +1,47 @@
+{
+  "_about": "NCAA Division I men's basketball (sport key CBB, label NCAAB). Read by scripts/fetch_cbb.py and docs/cbb_ui.js. Set enabled=false to switch the whole sport off.",
+  "enabled": true,
+  "season": 2027,
+  "seasonLabel": "2026-27",
+  "firstDate": "2026-11-01",
+  "lastDate": "2027-04-15",
+  "conferences": {
+    "primary": [
+      {"id": "23", "name": "SEC"},
+      {"id": "7", "name": "Big Ten"},
+      {"id": "8", "name": "Big 12"},
+      {"id": "2", "name": "ACC"},
+      {"id": "4", "name": "Big East"},
+      {"id": "9", "name": "Pac-12"}
+    ],
+    "secondary": [
+      {"id": "3", "name": "Atlantic 10"},
+      {"id": "44", "name": "Mountain West"},
+      {"id": "62", "name": "American"},
+      {"id": "29", "name": "West Coast"},
+      {"id": "18", "name": "Missouri Valley"}
+    ]
+  },
+  "tournament": {"includeAllParticipants": true, "tournamentId": "22"},
+  "gates": {"collectBelow": 4, "experimentalBelow": 7, "reviewBelow": 10},
+  "ratings": {"ridgeGames": 2, "tempoRidgeGames": 3, "hcaRidgeGames": 400},
+  "model": {
+    "version": "cbb-poss-1.0",
+    "defaultTrials": 10000,
+    "trialOptions": [10000, 50000, 100000, 250000, 500000],
+    "lateGameSeconds": 120,
+    "foulMargin": 10
+  },
+  "recommend": {
+    "allowLock": true,
+    "maxPriceAgeHours": 12,
+    "maxModelMarketGap": 0.12
+  },
+  "budgets": {
+    "_about": "Monthly ceilings across the WHOLE account, and the share NCAAB may use. 0 = never call. The Odds API and CollegeBasketballData are off unless an allocation and a key are both set.",
+    "oddsApi": {"accountMonthlyCeiling": 500, "cbbAllocation": 0, "reserveFraction": 0.1},
+    "cbbd": {"accountMonthlyCeiling": 1000, "cbbAllocation": 0, "reserveFraction": 0.1}
+  },
+  "trial": {"_about": "Paper record of what the tab would recommend. Starts on the day of its first pick; never enters the ledger, emails or landing page.", "enabled": true, "days": 21},
+  "upcomingDays": 7
+}
