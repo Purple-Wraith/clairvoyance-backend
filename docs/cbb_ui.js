@@ -682,7 +682,7 @@
   /* ── the trial record (docs/cbb_trial.json, written by the refresh job) ──────────────────────────────────────────── */
   function trialHTML() {
     var t = S.trial, tc = (S.cfg.trial || {});
-    var intro = '<div style="' + mono + ';margin-bottom:8px;line-height:1.6">A ' + (tc.days || 10) + '-day paper record: what this tab would have recommended, and separately the side the model likes in every priced market. Each is written down once, at the price seen then, and graded when the game ends. ' +
+    var intro = '<div style="' + mono + ';margin-bottom:8px;line-height:1.6">A ' + (tc.days || 21) + '-day paper record: what this tab would have recommended, and separately the side the model likes in every priced market. Each is written down once, at the price seen then, and graded when the game ends. ' +
       'These are not locked picks and appear in no email or public figure.</div>';
     if (!t || !t.start) return sh('TRIAL RECORD') + intro + '<div class="empty">The trial starts with the first recorded pick.</div>';
     var flat = function (kind) {

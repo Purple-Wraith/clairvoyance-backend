@@ -8,7 +8,7 @@ product, email, exported card or landing page figure, and nothing locks automati
 
 ## Trial run (started by the owner, 2026-12-14)
 
-Ten calendar days, counted from the first recorded entry after this is deployed (`trial.days` in `docs/cbb_config.json`). Each
+Twenty-one calendar days (the owner first asked for ten; extended on 2026-12-18 because ten days overlapped the holiday break, when few games are played), counted from the first recorded entry after this is deployed (`trial.days` in `docs/cbb_config.json`). Each
 refresh prices today's games with a fresh line and writes `docs/cbb_trial.json`, one entry per market at the first price seen:
 
 - **picks**: what the card would have recommended (passes every rule);

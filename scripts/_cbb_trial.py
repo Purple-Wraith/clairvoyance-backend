@@ -1,4 +1,4 @@
-"""The NCAAB trial record (owner, 2026-12-14: watch it for 10 days before it goes on the landing page or into any email).
+"""The NCAAB trial record (owner, 2026-12-14: watch it before it goes on the landing page or into any email; asked for 10 days, extended to 21 on 2026-12-18 because ten overlapped the holiday break).
 
 On each refresh, every game on today's slate with a fresh line is put through the same rules the card uses (docs/cbb_engine.js
 `assess`, run by cbb_node_runner.js).  Two lists are kept, each market written down once at the price seen then:
@@ -69,7 +69,7 @@ def due(doc: dict, sched_games: list[dict], teams: dict, cfg: dict, now: datetim
 
 def trial_update(doc: dict, sched_games: list[dict], teams: dict, cfg: dict, now: datetime, run_engine, closing=None) -> dict:
     tc = cfg.get("trial") or {}
-    doc = {"season": cfg["seasonLabel"], "days": tc.get("days", 10), "start": None, "end": None, "games": {}, **(doc or {})}
+    doc = {"season": cfg["seasonLabel"], "days": tc.get("days", 21), "start": None, "end": None, "games": {}, **(doc or {})}
     if not tc.get("enabled"):
         return doc
     games = doc["games"]
