@@ -61,7 +61,7 @@ JOBS: dict[str, tuple[list[str], list[str]]] = {
     # (read-modify-write, every other key untouched, atomic, fail-open) -- scheduled-refresh.yml lands 3x/day and 3-6h late, so without
     # this a lock pass inherits standings that can miss a quarter of the finished games. ~5-15 s, no browser. Writes data.json only
     # (never version.json / app.html), and stamps top-level `nhlCoreAt`; the full refresh's `generated` is left alone.
-    "data-nhl": (["scripts/clairvoyance_update.py", "--only-nhl-core"], ["docs/data.json"]),
+    "data-nhl": (["scripts/clairvoyance_update.py", "--only-nhl-core"], ["docs/data.json", "docs/nhl_team_games.json"]),
 }
 # Earliest-kickoff league first: if the total budget runs out, the leagues that matter soonest were refreshed.
 GROUPS: dict[str, list[str]] = {

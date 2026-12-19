@@ -51,7 +51,7 @@ class Fade(unittest.TestCase):
                    "2025": ({"AAA": {"name": "G", "sv": 0.92, "gaa": 2.5, "gp": 60}}, {"G": {"sv": 0.92, "gaa": 2.5, "gp": 60}})}
         with mock.patch.object(C, "_nhl_current_season_id", return_value="20262027"), \
              mock.patch.object(C, "_nhl_fetch_goalie_season", side_effect=lambda s: goalies[s[:4]]), \
-             mock.patch.object(C, "_nhl_fetch_team_percentages", side_effect=lambda s: {"AAA": 52.0} if s.startswith("2026") else {"AAA": 50.0}), \
+             mock.patch.object(C, "_nhl_fetch_team_zone_time", side_effect=lambda s: {"AAA": 41.5}), \
              mock.patch.object(C, "_nhl_fetch_team_summary", side_effect=lambda s: cur_t if s.startswith("2026") else pri_t):
             return C.fetch_nhl_edge()
 
@@ -70,8 +70,8 @@ class Fade(unittest.TestCase):
         self.assertEqual(late["goalies"]["AAA"]["sv"], 0.88)
         self.assertEqual(mid["goalies"]["AAA"]["sv"], 0.88)                               # a goalie with 15 starts: this season only (team rates at 15 games still carry 20%)
         self.assertEqual(mid["goalieFullGp"], 15)
-        self.assertEqual(late["zoneStart"]["AAA"], 52.0)
-        self.assertLess(early["zoneStart"]["AAA"], mid["zoneStart"]["AAA"])
+        self.assertEqual(early["zoneTime"]["AAA"], 41.5)                                 # offensive-zone TIME %: current season only, display only, never blended
+        self.assertNotIn("zoneStart", late)                                               # the zone-START feed died with the NHL stats API; nothing may pretend to be it
         self.assertEqual(early["priorFullGp"], 20)
 
     def test_a_team_with_no_current_games_uses_last_season_fully(self):

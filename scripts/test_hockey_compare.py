@@ -99,8 +99,8 @@ class Compare(unittest.TestCase):
           for (const [k, [D, br]] of Object.entries(cfg)) { const ids = Object.keys(D.teams), h = D.teams[ids[0]], a = D.teams[ids[1]];
             const html = _hkCompareRadarHTML('t_' + k, h.name, a.name, k, h, a, br(h), br(a), ids[0], ids[1]);
             o[k] = {stats: html.includes('>STATS<'), form: html.includes('>FORM<'), pp: html.includes('POWER PLAY %'), gf: html.includes('GOALS FOR /GAME'), lead: /leads \\d+/.test(html), pips: (html.match(/mom-pip/g) || []).length > 0}; }
-          const t = _nhlCompareTabs('COL', 'EDM'); const hasPP = ['COL', 'EDM'].every(x => NHL[x] && NHL[x].pp != null), hasZS = ['COL', 'EDM'].every(x => NHL[x] && NHL[x].edge && (NHL[x].edge.zone_off ?? NHL[x].edge.zoneOff) != null);   // a row with no data is dropped by design
-          o.NHL = {hasPP, hasZS, labels: t.map(x => x.label), stats: (!hasPP || t[0].svg.includes('POWER PLAY %')) && (!hasZS || t[0].svg.includes('OFFENSIVE-ZONE STARTS %')) && t[0].svg.includes('GOALS FOR') && /leads \\d+/.test(t[0].svg), pips: (t[1].svg.match(/mom-pip/g) || []).length > 0};
+          const t = _nhlCompareTabs('COL', 'EDM'); const hasPP = ['COL', 'EDM'].every(x => NHL[x] && NHL[x].pp != null), hasZS = ['COL', 'EDM'].every(x => NHL[x] && NHL[x].edge && NHL[x].edge.zone_time != null);   // a row with no data is dropped by design
+          o.NHL = {hasPP, hasZS, labels: t.map(x => x.label), stats: (!hasPP || t[0].svg.includes('POWER PLAY %')) && (!hasZS || t[0].svg.includes('OFFENSIVE-ZONE TIME %')) && t[0].svg.includes('GOALS FOR') && /leads \\d+/.test(t[0].svg), pips: (t[1].svg.match(/mom-pip/g) || []).length > 0};
           return o; }""")
         for k in ("SHL", "LIIGA", "NLA", "EXTRALIGA"):
             self.assertEqual(out[k], {"stats": True, "form": True, "pp": True, "gf": True, "lead": True, "pips": True}, (k, out[k]))

@@ -290,9 +290,10 @@ class DailyHealthCheck(unittest.TestCase):
         import daily_health_check as D
         import calibration_watch
         seen = {}
-        old = (D._report, D.check_lock_markers, D.check_data_freshness, D.check_odds_sanity, D.check_ledger_archive, D.GITHUB_TOKEN, sys.argv, calibration_watch.update_watch, D.check_unlocked_legs)
+        old = (D._report, D.check_lock_markers, D.check_data_freshness, D.check_odds_sanity, D.check_ledger_archive, D.GITHUB_TOKEN, sys.argv, calibration_watch.update_watch, D.check_unlocked_legs, D.check_nhl_feed)
         try:
             D.check_unlocked_legs = lambda *a, **k: []   # hermetic: never read the live watchdog record
+            D.check_nhl_feed = lambda *a, **k: []        # hermetic: never read the live docs/data.json (its NHL tables are what that check judges)
             D.GITHUB_TOKEN = ""
             D.check_lock_markers = lambda which="full": ["a real problem"]
             D.check_data_freshness = lambda *a, **k: []
@@ -305,7 +306,7 @@ class DailyHealthCheck(unittest.TestCase):
             self.assertEqual(seen["p"], ["a real problem"])
             self.assertTrue(any("calibration watch crashed" in n for n in seen["n"]))
         finally:
-            D._report, D.check_lock_markers, D.check_data_freshness, D.check_odds_sanity, D.check_ledger_archive, D.GITHUB_TOKEN, sys.argv, calibration_watch.update_watch, D.check_unlocked_legs = old
+            D._report, D.check_lock_markers, D.check_data_freshness, D.check_odds_sanity, D.check_ledger_archive, D.GITHUB_TOKEN, sys.argv, calibration_watch.update_watch, D.check_unlocked_legs, D.check_nhl_feed = old
 
     def test_early_and_late_passes_do_not_touch_the_watch(self):
         import daily_health_check as D

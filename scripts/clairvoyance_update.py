@@ -34,6 +34,7 @@ be scraping incomplete/prior data for anything that happened that day.
 """
 
 import argparse, csv, io, json, math, os, re, shutil, subprocess, sys, time
+import threading
 from datetime import datetime, timezone, timedelta, date
 from pathlib import Path
 
@@ -1881,92 +1882,91 @@ def _nhl_blend(current, prior, w_prior: float = _NHL_PRIOR_SEASON_WEIGHT):
     return round(current * (1 - w_prior) + prior * w_prior, 4)
 
 def _nhl_fetch_goalie_season(season: str) -> tuple[dict, dict]:
-    """One season's real goalie/summary: (best starter per team, every
-    goalie's stats by name). The by-name lookup is what lets a blend
-    find THIS SAME GOALIE's prior-season numbers even if he was on a
-    different team, or find nothing at all for a rookie -- never another
-    goalie's numbers standing in for his."""
-    try:
-        r = requests.get(
-            f"{NHL_STATS}/goalie/summary",
-            params={"isAggregate": "false", "isGame": "false", "start": 0, "limit": 200,
-                    "sort": "gamesPlayed", "cayenneExp": f"seasonId={season} and gameTypeId=2"},
-            headers=HEADERS, timeout=15,
-        )
-        rows = (r.json() or {}).get("data") or [] if r.ok else []
-    except Exception as exc:
-        log(f"NHL Edge goalies {season}: {exc}", "WARN")
-        rows = []
+    """One season's goalies from MoneyPuck (goalies.csv, "all" situations): (best starter per team, every goalie's stats by name).  The
+    by-name lookup lets a blend find THIS SAME GOALIE's prior-season numbers even if he was on another team, or find nothing for a rookie
+    -- never another goalie's numbers standing in for his.  Replaces the NHL stats REST goalie/summary call, which the NHL stopped
+    answering (HTTP 400) in mid-December 2026.  sv = save %, gaa = goals against per 60 minutes of ice time."""
     best_by_team: dict[str, dict] = {}
     by_name: dict[str, dict] = {}
-    for g in rows:
-        abbr = g.get("teamAbbrevs", "")
-        name = g.get("goalieFullName", "")
-        if not name:
+    for (name, situation), g in _mp_load_goalies(int(str(season)[:4])).items():
+        if situation != "all" or not name:
             continue
-        stat = {"sv": g.get("savePct"), "gaa": g.get("goalsAgainstAverage"), "gp": g.get("gamesPlayed", 0) or 0}
-        by_name.setdefault(name, stat)  # first row wins if a name repeats across a mid-season trade's split rows
-        # A goalie traded mid-season also gets a combined "EDM,PIT"-style
-        # row (confirmed live) -- skip only THAT one for the team map so
-        # it doesn't sit as a dead key matching no real 3-letter abbr;
-        # the by-name lookup above still benefits from his real per-team
-        # stint rows regardless.
-        if abbr and "," not in abbr:
-            if abbr not in best_by_team or stat["gp"] > best_by_team[abbr]["gp"]:
-                best_by_team[abbr] = {**stat, "name": name}
+        gp = g.get("gp") or 0
+        shots = g.get("shots") or 0
+        if gp <= 0 or shots <= 0:
+            continue
+        ice = g.get("icetime") or 0
+        gaa = (g["ga"] * 3600.0 / ice) if ice > 0 else (g["ga"] / gp)
+        stat = {"sv": round(g["savePct"], 4), "gaa": round(gaa, 3), "gp": gp}
+        by_name.setdefault(name, stat)
+        abbr = g.get("team") or ""
+        if abbr and "," not in abbr and (abbr not in best_by_team or gp > best_by_team[abbr]["gp"]):
+            best_by_team[abbr] = {**stat, "name": name}
     return best_by_team, by_name
 
-def _nhl_fetch_team_percentages(season: str) -> dict:
+# Shared state for the api-web cache within one process (docs/nhl_team_games.json, see _nhl_webfeed.py): loaded and topped up once per run.
+_NHL_WEB_STATE: dict = {"cache": None, "season": None, "write": True, "saved": None}
+
+def _nhl_web_save(cache: dict) -> None:
+    """Write the cache back only when its content changed since it was loaded or last saved (a new game, the retry watermark, a new zone read)."""
+    import _nhl_webfeed as W
+    if not _NHL_WEB_STATE["write"]:
+        return
+    text = json.dumps(cache, separators=(",", ":"), sort_keys=True)
+    if text != _NHL_WEB_STATE["saved"]:
+        W.save_cache(ROOT / "docs" / "nhl_team_games.json", cache)
+        _NHL_WEB_STATE["saved"] = text
+
+def _nhl_web_cache(season: str) -> dict:
+    """The per-game cache, topped up with every finished game it has not seen (once per run), and saved back when writing is allowed."""
+    import _nhl_webfeed as W
+    path = ROOT / "docs" / "nhl_team_games.json"
+    if _NHL_WEB_STATE["cache"] is None:
+        _NHL_WEB_STATE["cache"] = W.load_cache(path)
+        _NHL_WEB_STATE["saved"] = json.dumps(_NHL_WEB_STATE["cache"], separators=(",", ":"), sort_keys=True)
+    if _NHL_WEB_STATE["season"] != season:
+        _NHL_WEB_STATE["season"] = season
+        try:
+            added = W.update_games(season, _NHL_WEB_STATE["cache"], fetch_json, TODAY_ISO)
+            _nhl_web_save(_NHL_WEB_STATE["cache"])
+            vlog(f"  NHL web feed: {added} new finished game(s) added to the special-teams cache")
+        except Exception as exc:
+            log(f"NHL web feed {season}: {exc}", "WARN")
+    return _NHL_WEB_STATE["cache"]
+
+def _nhl_fetch_team_zone_time(season: str) -> dict:
+    """Offensive-zone TIME % (0-100, ~41 league-wide) per team from NHL Edge on api-web.  This is NOT the old zone-START share the stats REST
+    API served (~50); the model never reads it, the cards show it under its own label."""
+    import _nhl_webfeed as W
     try:
-        r = requests.get(
-            f"{NHL_STATS}/team/percentages",
-            params={"isAggregate": "false", "isGame": "false", "start": 0, "limit": 50,
-                    "cayenneExp": f"seasonId={season} and gameTypeId=2"},
-            headers=HEADERS, timeout=15,
-        )
-        rows = (r.json() or {}).get("data") or [] if r.ok else []
+        cache = _nhl_web_cache(season)
+        pct = W.zone_time(season, cache, fetch_json, _NHL_TEAM_ID_MAP, TODAY_ISO)
+        _nhl_web_save(cache)
+        return pct
     except Exception as exc:
-        log(f"NHL Edge zone starts {season}: {exc}", "WARN")
-        rows = []
-    out = {}
-    for t in rows:
-        abbr = _NHL_TEAM_ID_MAP.get(t.get("teamId"))
-        zs = t.get("zoneStartPct5v5")
-        if abbr and zs is not None:
-            out[abbr] = zs * 100
-    return out
+        log(f"NHL Edge zone time {season}: {exc}", "WARN")
+        return {}
 
 def _nhl_fetch_team_summary(season: str) -> dict:
-    """Real per-team goalsForPerGame/goalsAgainstPerGame/powerPlayPct/
-    penaltyKillPct -- gf60/ga60/pp/pk in this app's own naming. These were
-    never actually pipeline-fetched before this: nhlMC's own gf60/ga60
-    (its single dominant offense/defense term) and pp/pk came only from
-    the static, hand-typed NHL[] table in docs/app.html, refreshed by
-    hand or not at all. Real, live, all 32 teams, both seasons for the
-    25%-weight blend."""
+    """Per-team {gf60, ga60, pp, pk, gp} in this app's own naming.  gf60/ga60 = goals for / against PER GAME (the app's long-standing meaning;
+    nhlMC's dominant offense/defense terms), from MoneyPuck teams.csv "all" situations.  pp/pk (fractions) from the api-web box-score cache
+    (_nhl_webfeed): MoneyPuck has no power-play opportunities.  Replaces the NHL stats REST team/summary call (HTTP 400 since mid-December
+    2026).  A side with no data stays None, so the blend falls back to whichever season is real."""
+    import _nhl_webfeed as W
+    out: dict = {}
+    for abbr, sits in _mp_load_teams(int(str(season)[:4])).items():
+        a = sits.get("all") or {}
+        gp = a.get("gp") or 0
+        if gp > 0:
+            out[abbr] = {"gf60": round(a["gf"] / gp, 3), "ga60": round(a["ga"] / gp, 3), "pp": None, "pk": None, "gp": gp}
     try:
-        r = requests.get(
-            f"{NHL_STATS}/team/summary",
-            params={"isAggregate": "false", "isGame": "false", "start": 0, "limit": 50,
-                    "cayenneExp": f"seasonId={season} and gameTypeId=2"},
-            headers=HEADERS, timeout=15,
-        )
-        rows = (r.json() or {}).get("data") or [] if r.ok else []
+        current = season == _nhl_current_season_id()
+        cache = _nhl_web_cache(season) if current else (_NHL_WEB_STATE["cache"] or W.load_cache(ROOT / "docs" / "nhl_team_games.json"))
+        for abbr, st in W.special_teams(season, cache).items():
+            row = out.setdefault(abbr, {"gf60": None, "ga60": None, "pp": None, "pk": None, "gp": st["gp"]})
+            row["pp"], row["pk"] = st["pp"], st["pk"]
     except Exception as exc:
-        log(f"NHL Edge team rates {season}: {exc}", "WARN")
-        rows = []
-    out = {}
-    for t in rows:
-        abbr = _NHL_TEAM_ID_MAP.get(t.get("teamId"))
-        if not abbr:
-            continue
-        out[abbr] = {
-            "gf60": t.get("goalsForPerGame"),
-            "ga60": t.get("goalsAgainstPerGame"),
-            "pp":   t.get("powerPlayPct"),
-            "pk":   t.get("penaltyKillPct"),
-            "gp":   t.get("gamesPlayed"),
-        }
+        log(f"NHL special teams {season}: {exc}", "WARN")
     return out
 
 def fetch_nhl_edge() -> dict:
@@ -2013,7 +2013,7 @@ def fetch_nhl_edge() -> dict:
     prior_season = _nhl_prior_season_id(current_season)
     out: dict = {"season": current_season, "priorSeason": prior_season,
                  "priorFullGp": _NHL_PRIOR_FULL_GP, "goalieFullGp": _NHL_GOALIE_PRIOR_FULL_GP,
-                 "goalies": {}, "zoneStart": {}, "teamRates": {}}
+                 "goalies": {}, "zoneTime": {}, "teamRates": {}}
 
     # Goalies: blend by the SAME PERSON's prior-season row, not just
     # whichever goalie has the team's job this year vs. last year.
@@ -2036,14 +2036,9 @@ def fetch_nhl_edge() -> dict:
             pri = pri_g_team[abbr]
             out["goalies"][abbr] = {"name": pri["name"], "sv": pri["sv"], "gaa": pri["gaa"], "gp": 0}
 
-    # Zone starts and team rates: team-level, no identity-matching needed.
-    cur_zs, pri_zs = _nhl_fetch_team_percentages(current_season), _nhl_fetch_team_percentages(prior_season)
+    # Team rates (team-level, no identity-matching needed) and offensive-zone time (display only, current season).
     cur_tr, pri_tr = _nhl_fetch_team_summary(current_season), _nhl_fetch_team_summary(prior_season)
-    for abbr in set(cur_zs) | set(pri_zs):
-        w = _nhl_prior_weight((cur_tr.get(abbr) or {}).get("gp"))
-        blended = _nhl_blend(cur_zs.get(abbr), pri_zs.get(abbr), w)
-        if blended is not None:
-            out["zoneStart"][abbr] = round(blended, 1)
+    out["zoneTime"] = _nhl_fetch_team_zone_time(current_season)
 
     for abbr in set(cur_tr) | set(pri_tr):
         c, p = cur_tr.get(abbr, {}), pri_tr.get(abbr, {})
@@ -2058,7 +2053,7 @@ def fetch_nhl_edge() -> dict:
         }
 
     vlog(f"  NHL Edge ({current_season} + fading {prior_season}, zero from {_NHL_PRIOR_FULL_GP} games for team rates, {_NHL_GOALIE_PRIOR_FULL_GP} starts for goalies): {len(out['goalies'])} team goalies, "
-         f"{len(out['zoneStart'])} zone-starts, {len(out['teamRates'])} team rates")
+         f"{len(out['zoneTime'])} zone-times, {len(out['teamRates'])} team rates")
     return out
 
 
@@ -2074,7 +2069,31 @@ def _per60(total, ice_seconds) -> float:
         return 0.0
 
 
+# One NHL refresh reads each MoneyPuck CSV once, however many parts use it (the MoneyPuck block, the goalie rates and the team goals-for/against
+# rates all come from the same two files per season): switched on by the callers that run those parts together, off otherwise (tests patch the
+# fetch and expect a fresh read every call).
+_MP_MEMO: dict = {"on": False, "data": {}}
+_MP_MEMO_LOCK = threading.Lock()
+
+def _mp_memo(kind: str, year: int, load):
+    if not _MP_MEMO["on"]:
+        return load()
+    with _MP_MEMO_LOCK:
+        key = (kind, year)
+        if key not in _MP_MEMO["data"]:
+            val = load()
+            if not val:
+                return val                  # a failed read is not remembered
+            _MP_MEMO["data"][key] = val
+        return _MP_MEMO["data"][key]
+
 def _mp_load_teams(year: int) -> dict:
+    return _mp_memo("teams", year, lambda: _mp_load_teams_uncached(year))
+
+def _mp_load_goalies(year: int) -> dict:
+    return _mp_memo("goalies", year, lambda: _mp_load_goalies_uncached(year))
+
+def _mp_load_teams_uncached(year: int) -> dict:
     rows = fetch_csv_rows(f"{MP_BASE}/{year}/regular/teams.csv")
     out: dict = {}
     for row in rows:
@@ -2093,6 +2112,8 @@ def _mp_load_teams(year: int) -> dict:
                 "hdcfPct":   (lambda f, a: f / (f + a) if (f + a) > 0 else 0.0)(float(row.get("highDangerShotsFor") or 0), float(row.get("highDangerShotsAgainst") or 0)),
                 "gf":        float(row.get("goalsFor") or 0),
                 "ga":        float(row.get("goalsAgainst") or 0),
+                # games played; an "all" row's ice time is ~3,600 s per game, the fallback if a season's file ever drops the column
+                "gp":        int(float(row.get("games_played") or 0)) or (int(round(float(row.get("iceTime") or 0) / 3600.0)) if situation == "all" else 0),
                 "shots":     float(row.get("shotsOnGoalFor") or 0),
                 "hdgf":      float(row.get("highDangerGoalsFor") or 0),
                 "hdga":      float(row.get("highDangerGoalsAgainst") or 0),
@@ -2103,7 +2124,7 @@ def _mp_load_teams(year: int) -> dict:
             pass
     return out
 
-def _mp_load_goalies(year: int) -> dict:
+def _mp_load_goalies_uncached(year: int) -> dict:
     """Keyed by (name, situation) -- MoneyPuck's goalies.csv has one row
     per goalie per situation (all/5v5/4v5/...), same as teams.csv.
 
@@ -2157,6 +2178,7 @@ def _mp_load_goalies(year: int) -> dict:
             out[(name, situation)] = {
                 "team":      row.get("team",""),
                 "gp":        int(row.get("games_played") or 0),
+                "icetime":   float(row.get("icetime") or 0),          # seconds on ice (goals-against average = goals * 3600 / icetime)
                 "gsaa":      xga - goals,
                 "savePct":   _safe_div(shots - goals, shots),
                 "xSavePct":  _safe_div(shots - xga, shots),
@@ -2229,39 +2251,53 @@ def fetch_moneypuck() -> dict:
 #   The bundle keys below stay present-but-empty so any defensive reader keeps working.  NHL team-level shot/possession
 #   quality already comes from MoneyPuck (fetch_moneypuck) and the NHL stats API (fetch_nhl_edge) -- the live consumers.
 
+def _mp_load_skaters(year: int) -> list[dict]:
+    """MoneyPuck skaters.csv ("all" situation, one row per skater) in the shape _nhl_skaters.build_skater_value reads: positionCode,
+    skaterFullName, gamesPlayed, points.  Points come from I_F_points, or goals + both assists when that column is absent."""
+    def load() -> list[dict]:
+        out = []
+        for row in fetch_csv_rows(f"{MP_BASE}/{year}/regular/skaters.csv", timeout=60):
+            if (row.get("situation") or "all") != "all" or not row.get("name"):
+                continue
+            try:
+                pts = row.get("I_F_points")
+                if pts in (None, ""):
+                    pts = float(row.get("I_F_goals") or 0) + float(row.get("I_F_primaryAssists") or 0) + float(row.get("I_F_secondaryAssists") or 0)
+                out.append({"positionCode": row.get("position"), "skaterFullName": row["name"],
+                            "gamesPlayed": int(float(row.get("games_played") or 0)), "points": int(round(float(pts)))})
+            except (ValueError, TypeError):
+                continue
+        return out
+    return _mp_memo("skaters", year, load)
+
+
 def fetch_nhl_skater_value() -> dict:
     """Per-skater points-per-game table for the app's NHL injury adjustment (docs/app.html nhlMC / NHL_INJ_*).
 
-    One paginated walk per season (current + prior) of the NHL stats API's skater/summary (it caps every response at 100 rows, ~800-940 skaters per season).
-    Estimation/shrinkage rules are in scripts/_nhl_skaters.py's docstring.  Fail-open: any failure returns an empty
-    `players` dict and the app applies no skater adjustment."""
-    log("NHL skater value (stats API, current + prior season)…")
+    Built from MoneyPuck's skaters.csv for the current and prior season (the NHL stats REST API this used to page through stopped answering in
+    mid-December 2026).  Estimation/shrinkage rules are in scripts/_nhl_skaters.py's docstring.  The files are large and the table moves slowly, so
+    a table already built today (`asOf`) in docs/data.json is reused instead of downloading them on every refresh.  Fail-open: any failure returns an
+    empty `players` dict and the app applies no skater adjustment."""
+    log("NHL skater value (MoneyPuck skaters, current + prior season)…")
     current = _nhl_current_season_id()
     prior = _nhl_prior_season_id(current)
     out: dict = {"season": current, "priorSeason": prior, "shrinkGames": _nhl_skaters.SHRINK_GAMES, "players": {}}
-    def rows(season: str) -> list[dict]:
-        # The stats API caps EVERY response at 100 rows (limit=-1 included): walk `start` page by page (see _nhl_skaters.fetch_all_rows).
-        def get_page(start: int, limit: int, sort):
-            params = {"isAggregate": "false", "isGame": "false", "start": start, "limit": limit,
-                      "cayenneExp": f"seasonId={season} and gameTypeId=2"}
-            if sort:
-                params["sort"] = sort
-            try:
-                r = requests.get(f"{NHL_STATS}/skater/summary", params=params, headers=HEADERS, timeout=25)
-                return (r.json() or {}) if r.ok else None
-            except Exception as exc:
-                log(f"NHL skater value {season} (start={start}): {exc}", "WARN")
-                return None
-        got = _nhl_skaters.fetch_all_rows(get_page)
-        vlog(f"  NHL skater rows {season}: {len(got)}")
-        return got
-    cur_rows = rows(current)
+    try:
+        have = (json.loads((ROOT / "docs" / "data.json").read_text()).get("nhl") or {}).get("skaterValue") or {}
+        if have.get("asOf") == TODAY_ISO and have.get("season") == current and have.get("players"):
+            vlog(f"  NHL skater value: built today already ({len(have['players'])} skaters) -- reused")
+            return have
+    except Exception:
+        pass
+    cur_rows = _mp_load_skaters(int(current[:4]))
     time.sleep(0.5)
-    pri_rows = rows(prior)
+    pri_rows = _mp_load_skaters(int(prior[:4]))
+    vlog(f"  NHL skater rows: {len(cur_rows)} now, {len(pri_rows)} prior")
     if not pri_rows:          # no prior season = cannot anchor the shrinkage; ship nothing rather than a current-season-only table
         log("NHL skater value: prior season unavailable -- skipping (no skater injury adjustment)", "WARN")
         return out
     out["players"] = _nhl_skaters.build_skater_value(cur_rows, pri_rows)
+    out["asOf"] = TODAY_ISO
     vlog(f"  NHL skater value: {len(out['players'])} skaters ({current} now + {prior} prior)")
     return out
 
@@ -5216,6 +5252,7 @@ def git_push(summary: str = "") -> bool:
             "docs/index.html",
             "docs/app.html",
             "docs/data.json",
+            "docs/nhl_team_games.json",     # per-game power-play cache behind nhl.edge pp/pk (scripts/_nhl_webfeed.py)
             "docs/live_data.json",
             "docs/card.png",
             "docs/social_copy.json",
@@ -5400,6 +5437,8 @@ def run_nhl_core_refresh(path: Path | None = None, dry_run: bool = False) -> int
     except Exception as exc:
         log(f"NHL core: cannot read {path} ({exc}) -- leaving it untouched", "WARN")
         return 0
+    _MP_MEMO["on"] = True                       # the edge goalie/team rates and the MoneyPuck block read the same CSVs: once each
+    _NHL_WEB_STATE["write"] = not dry_run       # a dry run never touches docs/nhl_team_games.json
     jobs = {"standings": fetch_nhl_standings, "edge": fetch_nhl_edge, "mp": fetch_moneypuck,
             "skater_value": fetch_nhl_skater_value,
             "injuries": lambda: fetch_espn_injuries(ESPN_LEAGUE_PATHS["nhl"], "nhl")}
@@ -5523,6 +5562,7 @@ def main() -> None:
     nhl_standings        = fetch_nhl_standings()          if S in ("nhl","all") else {}
     nhl_roster           = fetch_nhl_roster()             if S in ("nhl","all") else {}
     nhl_bracket          = fetch_nhl_playoff_bracket()    if S in ("nhl","all") else {}
+    _MP_MEMO["on"] = True                                    # the edge goalie/team rates and the MoneyPuck block read the same CSVs: once each
     nhl_edge             = fetch_nhl_edge()               if S in ("nhl","all") else {}
     mp                   = fetch_moneypuck()              if S in ("nhl","all") else {}
     nhl_skater_value     = fetch_nhl_skater_value()       if S in ("nhl","all") else {}
