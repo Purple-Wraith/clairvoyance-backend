@@ -119,32 +119,34 @@ class Wiring(unittest.TestCase):
         cls.cu = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.cu)
 
-    def test_fetch_nhl_skater_value_walks_pages_for_both_seasons(self):
+    def test_fetch_nhl_skater_value_builds_the_table_from_moneypuck_for_both_seasons(self):
+        # The NHL stats REST API this used to page through stopped answering (HTTP 400, mid-December 2026): the same table is now built from MoneyPuck's
+        # skaters.csv, one file per season (more on the full path in test_nhl_edge_feed.py).  fetch_all_rows above stays as the generic pager.
+        import tempfile
+        from pathlib import Path
         cu = self.cu
-        cur, pri = make_rows(), make_rows()
+        mp = [{"name": r["skaterFullName"], "position": r["positionCode"], "situation": "all", "games_played": str(r["gamesPlayed"]), "I_F_points": str(r["points"])}
+              for r in make_rows()]
         seen = []
 
-        def fake_get(url, params=None, headers=None, timeout=None):
-            seen.append(dict(params or {}))
-            season = (params or {})["cayenneExp"].split("seasonId=")[1].split(" ")[0]
-            rows = cur if season == "20262027" else pri
-            start, limit = int(params["start"]), int(params["limit"])
-            lim = CAP if limit < 0 or limit > CAP else limit
-            body = {"data": rows[start:start + lim], "total": len(rows)}
-            return mock.Mock(ok=True, json=lambda: body)
+        def fake_csv(url, timeout=20):
+            seen.append(url)
+            return list(mp)
 
-        with mock.patch.object(cu.requests, "get", fake_get), mock.patch.object(cu.time, "sleep", lambda s: None), \
-                mock.patch.object(cu, "_nhl_current_season_id", lambda: "20262027"), mock.patch.object(cu, "_nhl_prior_season_id", lambda c: "20252026"):
+        with tempfile.TemporaryDirectory() as td, mock.patch.object(cu, "ROOT", Path(td)), mock.patch.object(cu, "fetch_csv_rows", fake_csv), \
+                mock.patch.object(cu.time, "sleep", lambda s: None), mock.patch.object(cu, "_nhl_current_season_id", lambda: "20262027"), \
+                mock.patch.object(cu, "_nhl_prior_season_id", lambda c: "20252026"):
+            (Path(td) / "docs").mkdir()
             out = cu.fetch_nhl_skater_value()
         self.assertEqual(len(out["players"]), N_SKATERS)
-        self.assertTrue(all(int(p["limit"]) > 0 for p in seen))
-        self.assertEqual(sorted({int(p["start"]) for p in seen}), [0, 100, 200])
+        self.assertEqual(sorted(u.split("/seasonSummary/")[1].split("/")[0] for u in seen), ["2025", "2026"])
 
-    def test_source_no_longer_sends_limit_minus_one(self):
+    def test_source_no_longer_calls_the_stats_api_for_skaters(self):
         src = (HERE / "clairvoyance_update.py").read_text()
         body = src.split("def fetch_nhl_skater_value", 1)[1].split("\ndef ", 1)[0]
-        self.assertNotIn('"limit": -1', body)
-        self.assertIn("fetch_all_rows", body)
+        self.assertNotIn("skater/summary", body)
+        self.assertNotIn("NHL_STATS", body)
+        self.assertIn("_mp_load_skaters", body)
 
 
 if __name__ == "__main__":

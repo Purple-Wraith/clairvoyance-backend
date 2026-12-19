@@ -8017,9 +8017,11 @@ function applyNHLEdgeData(edge){
     // deliberately-curated value.
     if(!NHL[abbr].g1&&g.name)NHL[abbr].g1=g.name;
   }
-  for(const[abbr,zs]of Object.entries(edge.zoneStart||{})){
-    if(!NHL[abbr])continue;
-    NHL[abbr].edge={...NHL[abbr].edge,zone_off:zs};
+  // Offensive-zone TIME % (NHL Edge, ~41 league-wide), display only. It is not the zone-START share (~50) this used to carry in zone_off -- the NHL's stats
+  // API that served that stopped answering (2026-12) -- so it lives in its own field and nhlMC (which reads zone_off) never sees it.
+  for(const[abbr,zt]of Object.entries(edge.zoneTime||{})){
+    if(!NHL[abbr]||zt==null)continue;
+    NHL[abbr].edge={...NHL[abbr].edge,zone_time:zt};
   }
   // gf60/ga60/pp/pk — nhlMC's own dominant offense/defense terms and
   // special-teams nudge — used to come only from this file's static,
@@ -8195,7 +8197,7 @@ async function renderNHLEdge(type){
       // Fallback: embedded static data
       el.innerHTML=`<div style="font-family:var(--mono);font-size:17px;color:var(--t3);margin-bottom:8px">SOURCE: EMBEDDED DATA · NHL EDGE (API offline)</div>
       <div style="overflow-x:auto"><table class="dt">
-        <thead><tr><th>TEAM</th><th>xGF%</th><th>CF%</th><th>HDCF%</th><th>SH%</th><th>SV%</th><th>SPD</th><th>OZ%</th><th>DZ%</th></tr></thead>
+        <thead><tr><th>TEAM</th><th>xGF%</th><th>CF%</th><th>HDCF%</th><th>SH%</th><th>SV%</th><th>SPD</th><th>OZ TIME%</th><th>DZ%</th></tr></thead>
         <tbody>${Object.entries(NHL).filter(([abbr])=>abbr!=='ANA').map(([abbr,t])=>{const e=t.edge||{};
           // Real bug, found live (uncaught TypeError on every page load):
           // this static fallback object only has full xgf5/cf5/hdcf/sv
@@ -8219,7 +8221,7 @@ async function renderNHLEdge(type){
           <td class="nv">${(e.sh_pct||11).toFixed(1)}%</td>
           <td style="color:${sv>=.920?'var(--nc)':'var(--hc)'}">${(sv*100).toFixed(1)}%</td>
           <td class="np">${(e.avg_spd||e.spd||20.5).toFixed(1)}</td>
-          <td style="color:${(e.zone_off||e.zoneOff||50)>=55?'var(--nc)':'var(--t)'}">${(e.zone_off||e.zoneOff||50).toFixed(1)}%</td>
+          <td style="color:${(e.zone_time||0)>=44?'var(--nc)':'var(--t)'}">${e.zone_time!=null?e.zone_time.toFixed(1)+'%':'--'}</td>
           <td>${(e.zone_def||e.zoneDef||50).toFixed(1)}%</td>
         </tr>`;}).join('')}</tbody>
       </table></div>`;
@@ -8254,7 +8256,7 @@ async function renderNHLEdge(type){
     el.innerHTML=Object.entries(NHL).map(([abbr,t])=>{const e=t.edge||{};return`<div class="hvw" style="margin-bottom:6px">
       <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-family:var(--orb);font-weight:700;color:var(--ic)">${abbr}</span><span style="font-family:var(--mono);font-size:18px;color:var(--t2)">${t.n}</span></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;font-family:var(--mono);font-size:18px">
-        <span>OZ: <span style="color:${(e.zone_off||e.zoneOff||50)>=55?'var(--nc)':'var(--vc)'}">${(e.zone_off||e.zoneOff||50).toFixed(1)}%</span></span>
+        <span>OZ TIME: <span style="color:${(e.zone_time||0)>=44?'var(--nc)':'var(--vc)'}">${e.zone_time!=null?e.zone_time.toFixed(1)+'%':'--'}</span></span>
         <span>DZ: <span style="color:${(e.zone_def||e.zoneDef||50)<=45?'var(--nc)':'var(--hc)'}">${(e.zone_def||e.zoneDef||50).toFixed(1)}%</span></span>
         <span>PP TIME: <span class="ngd">${e.ppTime||3.5}min</span></span>
         <span>PK TIME: <span class="nh">${e.pkTime||3.5}min</span></span>
@@ -8774,7 +8776,7 @@ function renderNHLTonight(){
       const _hLiveXgf=_nhlLiveCf(gh.h)?.xgfPct,_aLiveXgf=_nhlLiveCf(gh.a)?.xgfPct;
       const _hXGF=_hLiveXgf!=null?(_hLiveXgf*100).toFixed(1):'--',_aXGF=_aLiveXgf!=null?(_aLiveXgf*100).toFixed(1):'--';
       const _hGF60=h.gf60?.toFixed(2)||'--',_aGF60=aw.gf60?.toFixed(2)||'--';
-      const _hZone=(h.edge?.zone_off||h.edge?.zoneOff||50).toFixed(1),_aZone=(aw.edge?.zone_off||aw.edge?.zoneOff||50).toFixed(1);
+      const _hZone=h.edge?.zone_time!=null?h.edge.zone_time.toFixed(1):'--',_aZone=aw.edge?.zone_time!=null?aw.edge.zone_time.toFixed(1):'--';
       const _favXGF=hP>=.5?_hXGF:_aXGF,_dogXGF=hP>=.5?_aXGF:_hXGF;
       const _favGF60=hP>=.5?_hGF60:_aGF60,_dogGF60=hP>=.5?_aGF60:_hGF60;
       const _favZone=hP>=.5?_hZone:_aZone,_dogZone=hP>=.5?_aZone:_hZone;
@@ -8790,7 +8792,7 @@ function renderNHLTonight(){
       let explanation='';
       if(topTier===0){explanation=`No qualifying edge (best ML ${(favP*100).toFixed(1)}% vs implied ${(1/(_bm1.dec||1.91)*100).toFixed(1)}%). xGF: ${_favXGF}% vs ${_dogXGF}%. ${_gsaxStr}. Projected ${_projH1}–${_projA1}. Skip or monitor for line movement before ${gh.time}.`;}
       else{
-        const _nhlCtx=`xGF: ${_favXGF}% vs ${_dogXGF}% | GF/60: ${_favGF60} vs ${_dogGF60} | Zone%: ${_favZone} vs ${_dogZone} | ${_gsaxStr} | GSAx gap: ${_gaxDiff}`;
+        const _nhlCtx=`xGF: ${_favXGF}% vs ${_dogXGF}% | GF/60: ${_favGF60} vs ${_dogGF60} | OZ time %: ${_favZone} vs ${_dogZone} | ${_gsaxStr} | GSAx gap: ${_gaxDiff}`;
         const _nhlProj=`Projected: ${_projH1}–${_projA1} (O/U ${gh.ou}: ${(_mc1?.overP*100||50).toFixed(0)}% over, OT ${_otPct1}%)`;
         const _nhlEns=`${_ensStr1} (${_sigStr1})`;
         if(_bm1.side==='mlFav')explanation=`Best market: <strong style="color:var(--gc);font-size:1.08em;text-shadow:0 0 6px rgba(255,221,0,.6)">${favTeam} ML</strong> · ${topTierLabel} · ${_bp1}% · EV ${evPct}% · edge +${(_nhl1Edge*100).toFixed(1)}pp. `+`Goalies: ${_favGoalie} GSAx +${favGsax.toFixed(1)} vs ${_dogGoalie} GSAx ${dogGsax>=0?'+':''}${dogGsax.toFixed(1)} — ${parseFloat(_gaxDiff)>3?'decisive':'meaningful'} advantage. ${_nhlCtx}. ${_nhlProj}. ${_nhlEns}. Kelly ${_nhl1Kelly}%.${_nm1.secStr}`;
@@ -11642,8 +11644,8 @@ function _nhlRadarAxisValues(team,opp){
   const clamp=(v,lo,hi)=>v==null?50:Math.max(0,Math.min(100,((v-lo)/(hi-lo))*100));
   const hv=team.hv||{};
   const stAvg=(hv.pp!=null&&hv.pk!=null)?(hv.pp+hv.pk)/2:(hv.pp??hv.pk??null);
-  const spd=team.edge?.avg_spd||team.edge?.spd,zone=team.edge?.zone_off||team.edge?.zoneOff;
-  const spdZone=(spd!=null||zone!=null)?((spd!=null?clamp(spd,19,22):50)*.5+(zone!=null?clamp(zone,40,60):50)*.5):50;
+  const spd=team.edge?.avg_spd||team.edge?.spd,zone=team.edge?.zone_time;   // offensive-zone TIME %: ~41 league-wide, so the scale is 36-46 (the old zone-start share centred on 50)
+  const spdZone=(spd!=null||zone!=null)?((spd!=null?clamp(spd,19,22):50)*.5+(zone!=null?clamp(zone,36,46):50)*.5):50;
   // xG share: the two teams' expected-goals-for shares against each other. Used to read only the static xgf5 field, which 28 of 32 teams do not have, so the axis sat at 50 for nearly every
   // matchup; now falls back to MoneyPuck's live 5v5 xGF% (found 2026-10-17 auditing the spider charts).
   const _abOf=t=>{for(const k in NHL)if(NHL[k]===t)return k;return null;};
@@ -11908,7 +11910,7 @@ function _nhlCompareTabs(hn,an){
       {lbl:'xGOALS FOR %',a:n(aa.xg),h:n(ha.xg),fmt:fp,dir:1,scale:6},
       {lbl:'SHOT ATTEMPTS % (CORSI)',a:n(aa.cf),h:n(ha.cf),fmt:fp,dir:1,scale:6},
       {lbl:'HIGH-DANGER CHANCES %',a:n(aa.hd),h:n(ha.hd),fmt:fp,dir:1,scale:8},
-      {lbl:'OFFENSIVE-ZONE STARTS %',a:n(a.edge?.zone_off??a.edge?.zoneOff),h:n(h.edge?.zone_off??h.edge?.zoneOff),fmt:fp,dir:1,scale:8},
+      {lbl:'OFFENSIVE-ZONE TIME %',a:n(a.edge?.zone_time),h:n(h.edge?.zone_time),fmt:fp,dir:1,scale:4},
     ];
     const wk=t=>t.priorW!=null?Math.round((1-t.priorW)*100)+'%':'n/a';
     const note=`Rates (goals, PP%, PK%, save %, zone starts) blend last season and this one on the NHL curve — ${an} ${wk(a)} / ${hn} ${wk(h)} this season. Season-to-date; missing numbers are left out.`;

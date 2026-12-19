@@ -45,7 +45,7 @@ class LockPrepJob(unittest.TestCase):
     def test_job_registered(self):
         argv, files = LP.JOBS["data-nhl"]
         self.assertEqual(argv, ["scripts/clairvoyance_update.py", "--only-nhl-core"])
-        self.assertEqual(files, ["docs/data.json"])
+        self.assertEqual(files, ["docs/data.json", "docs/nhl_team_games.json"])      # + the per-game power-play cache behind nhl.edge pp/pk
         self.assertEqual(LP.expand("nhl,nfl,data-nhl"), ["nhl", "nfl", "data-nhl"])
         self.assertEqual(LP.expand("hockey,nhl,data-nhl")[-2:], ["nhl", "data-nhl"])
 

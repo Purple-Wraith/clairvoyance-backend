@@ -569,6 +569,42 @@ ODDS_FILES = ("nhl_schedule.json", "shl_schedule.json", "liiga_schedule.json", "
 ODDS_OVERROUND_OK = (1.0, 1.15)
 
 
+NHL_FEED_MIN_TEAMS = 24      # of 32: a partial read is tolerated, an (almost) empty one is an outage
+NHL_FEED_MONTHS = (10, 11, 12, 1, 2, 3, 4)
+
+
+def check_nhl_feed(docs_dir: Path | None = None, now_mt: datetime | None = None) -> list[tuple[str, str]]:
+    """In the NHL regular season (October-April) the model and cards need real goalie, team-rate and special-teams numbers.  When the NHL's stats REST API
+    stopped answering (mid-December 2026) nhl.edge went to {goalies: 0, teamRates: 0} and nothing said so for days.  -> [(level, message)]: an 'alert' for
+    every table that is (almost) empty, nothing when they are all filled or when the league is not in season.  Fail-open: unreadable data.json is a note."""
+    docs_dir = docs_dir or ROOT / "docs"
+    now_mt = now_mt or datetime.now(ZoneInfo("America/Denver"))
+    if now_mt.month not in NHL_FEED_MONTHS:
+        return []
+    try:
+        d = json.loads((docs_dir / "data.json").read_text())
+    except Exception as exc:
+        return [("note", f"NHL feed check skipped (data.json unreadable: {exc.__class__.__name__})")]
+    nhl = d.get("nhl") or {}
+    standings = nhl.get("standings") or {}
+    if len(standings) < 28 or sum((t.get("w") or 0) + (t.get("l") or 0) + (t.get("otl") or 0) for t in standings.values()) < 28 * 3:
+        return []                                  # no real standings yet (season not started): nothing to compare against
+    edge = nhl.get("edge") or {}
+    rates = edge.get("teamRates") or {}
+    low = []
+    for label, n, need in (("goalies", len(edge.get("goalies") or {}), NHL_FEED_MIN_TEAMS),
+                           ("team goals for/against", sum(1 for r in rates.values() if r.get("gf60") is not None and r.get("ga60") is not None), NHL_FEED_MIN_TEAMS),
+                           ("power play / penalty kill", sum(1 for r in rates.values() if r.get("pp") is not None and r.get("pk") is not None), NHL_FEED_MIN_TEAMS),
+                           ("skater points table", len((nhl.get("skaterValue") or {}).get("players") or {}), 400),
+                           ("MoneyPuck teams", len((d.get("mp") or {}).get("teams") or {}), NHL_FEED_MIN_TEAMS)):
+        if n < need:
+            low.append(f"{label}: {n} (expected {need}+)")
+    if not low:
+        return []
+    return [("alert", "NHL data feed is short: " + "; ".join(low) + " -- the model falls back to neutral values for the missing parts. "
+                      "Check the NHL core refresh log (clairvoyance_update.py --only-nhl-core) and MoneyPuck / api-web.nhle.com availability.")]
+
+
 def check_odds_sanity(docs_dir: Path | None = None) -> list[tuple[str, str]]:
     """The hockey price display (units / ROI on real-priced picks) is only as good as the scraped prices, so check them every day: for every game with odds in the schedule files, each two-way
     market (ML, puck line, the near-even O/U rung) must sum to an overround inside 1.00-1.15 and no price may be <= 1.0. Anything outside is an ALERT (a corrupt price would be locked and shown
@@ -689,6 +725,12 @@ def main() -> int:
             (problems if level == "alert" else notes).append(msg)
     except Exception as exc:  # fail-open
         notes.append(f"odds sanity check crashed ({exc})")
+
+    try:
+        for level, msg in check_nhl_feed():
+            (problems if level == "alert" else notes).append(msg)
+    except Exception as exc:  # fail-open
+        notes.append(f"NHL feed check crashed ({exc})")
 
     try:
         for level, msg in check_unlocked_legs():
