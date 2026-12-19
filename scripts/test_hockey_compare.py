@@ -106,7 +106,7 @@ class Compare(unittest.TestCase):
             self.assertEqual(out[k], {"stats": True, "form": True, "pp": True, "gf": True, "lead": True, "pips": True}, (k, out[k]))
         if not (out["NHL"]["hasPP"] and out["NHL"]["hasZS"]):
             import warnings
-            warnings.warn("NHL power-play / zone-start data is empty (api.nhle.com team/summary rejects the pipeline's request): those STATS rows were not checked")
+            warnings.warn("NHL power-play / zone-time data is empty in docs/data.json (filled by the next NHL core refresh): those STATS rows were not checked")
         self.assertEqual(out["NHL"]["labels"], ["STATS", "FORM"]); self.assertTrue(out["NHL"]["stats"], out["NHL"]); self.assertTrue(out["NHL"]["pips"], out["NHL"])
 
     def test_teams_without_data_degrade_instead_of_throwing(self):
