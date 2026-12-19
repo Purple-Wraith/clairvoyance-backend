@@ -78,8 +78,11 @@ class Anchor(Page):
             self.assertAlmostEqual(x["s0"], x["s1"], delta=0.11, msg=x)
 
     def test_only_a_real_posted_total_anchors(self):
-        r = self.ev("""()=>{const base=nbaEns('BOS','NY',null).mcD.avgT;
-          return{base,real:nbaEns('BOS','NY',{ou:base+10}).mcD.avgT,synth:nbaEns('BOS','NY',{ou:base+10,synth:true}).mcD.avgT,alt:nbaEns('BOS','NY',{overUnder:base+10}).mcD.avgT};}""")
+        # The anchor closes the gap to the posted total BEFORE the injury adjustment, so live injuries would shift "base + 5" by half their total effect: take them out for this check, then put them back.
+        r = self.ev("""()=>{const keep=window.computeInjuryImpact;window.computeInjuryImpact=()=>({penalty:0,flag:false,players:[]});
+          try{const base=nbaEns('BOS','NY',null).mcD.avgT;
+          return{base,real:nbaEns('BOS','NY',{ou:base+10}).mcD.avgT,synth:nbaEns('BOS','NY',{ou:base+10,synth:true}).mcD.avgT,alt:nbaEns('BOS','NY',{overUnder:base+10}).mcD.avgT};}
+          finally{window.computeInjuryImpact=keep;}}""")
         self.assertAlmostEqual(r["real"], r["base"] + 5, delta=0.2)
         self.assertAlmostEqual(r["alt"], r["base"] + 5, delta=0.2)                              # ESPN's own field name counts too
         self.assertAlmostEqual(r["synth"], r["base"], delta=0.05)                               # the card's made-up line (its own projection) never anchors
