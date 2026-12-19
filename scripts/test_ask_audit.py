@@ -55,7 +55,7 @@ def summarize(rows):
             ps += 1
         elif o == "pending":
             pe += 1
-    return w, l, ps, pe, round(u, 2)
+    return w, l, ps, pe, u          # unrounded: the app divides the exact profit, and rounding first moves a 2-pick ROI by 0.25 points
 
 
 class Audit(unittest.TestCase):

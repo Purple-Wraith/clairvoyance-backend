@@ -40,6 +40,9 @@ class Radar(unittest.TestCase):
             add('SOC ' + k + ' off', ['x', 'c', 'p', 'f', 'd', 'g'], names.map(n => _socOffenseRadarValues(n, k))); add('SOC ' + k + ' def', ['xa', 'ga', 'oc', 'gx', 'pp', 'da'], names.map(n => _socDefenseRadarValues(n, k))); }
           return out; }""")
         allow = {"NHL off / HDCF",          # MoneyPuck's high-danger share is empty until the scraper fix lands in the next refresh
+                 # edge.teamRates, edge.goalies and edge.zoneStart have been empty since ~12-16: api.nhle.com/stats/rest team/summary, goalie/summary and team/percentages now answer 400
+                 # "Unsupported request" to the pipeline's queries.  Restore the feed, then drop these four.
+                 "NHL off / PP", "NHL def / PK", "NHL def / GAA", "NHL mat / SPD",
                  "NFL mat / H"}             # home edge is one model-wide constant
         for k, v in r.items():
             self.assertEqual(v["bad"], 0, k)
