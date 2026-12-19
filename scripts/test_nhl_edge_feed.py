@@ -292,6 +292,18 @@ class MoneyPuckParts(unittest.TestCase):
             with mock.patch.object(C, "fetch_csv_rows", side_effect=AssertionError("built today: must not download again")):
                 self.assertEqual(C.fetch_nhl_skater_value(), out)
 
+    def test_skater_read_reports_what_the_file_contains(self):
+        # 2026-12-19: the table came back empty in Actions with no warning; the read now says rows, situations and any missing column.
+        sk = [{"name": "A", "position": "C", "situation": "all", "games_played": "30", "I_F_goals": "4"}]
+        with mock.patch.object(C, "fetch_csv_rows", side_effect=csv_for(skaters=sk)), mock.patch.object(C, "log") as lg:
+            C._mp_load_skaters(2025)
+        msg = " ".join(str(c.args[0]) for c in lg.call_args_list)
+        self.assertIn("skaters.csv 2025: 1 rows", msg)
+        self.assertIn("missing needed columns ['I_F_points']", msg)
+        with mock.patch.object(C, "fetch_csv_rows", return_value=[]), mock.patch.object(C, "log") as lg:
+            C._mp_load_skaters(2025)                                                    # an empty download must not raise
+        self.assertIn("0 rows", str(lg.call_args_list[-1].args[0]))
+
     def test_skater_table_stays_empty_when_the_prior_season_is_missing(self):
         with tempfile.TemporaryDirectory() as td, mock.patch.object(C, "ROOT", Path(td)), \
              mock.patch.object(C, "fetch_csv_rows", return_value=[]), mock.patch.object(C, "_nhl_current_season_id", return_value="20262027"):
