@@ -4038,7 +4038,8 @@ def _fetch_espn_games_for_date(path: str, date_str: str) -> list[dict]:
     try:
         r = _session.get(
             f"https://site.api.espn.com/apis/site/v2/sports/{path}/scoreboard",
-            params={"dates": date_str.replace("-", ""), "limit": 300}, timeout=15,
+            # college basketball defaults to ranked teams only; groups=50 = all of Division I
+            params={"dates": date_str.replace("-", ""), "limit": 300, **({"groups": 50} if path.endswith("mens-college-basketball") else {})}, timeout=15,
         )
         r.raise_for_status()
         events = r.json().get("events", [])

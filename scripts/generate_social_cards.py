@@ -216,15 +216,20 @@ def public_filter(page) -> dict:
     """Classify the headless page's whole ledger. -> {"ids": [known-late pick ids], "rows": [picks], "idx_size": n}.
     Raises if a known-late pick has no id (it could not be excluded), so a publish can never silently include one."""
     rows = page.evaluate("() => getP()")
+    # Trial leagues never reach a public figure: excluded from every list the renderers use, the landing page's included.
+    trial = [p for p in rows if lt.is_trial(p)]
+    if any(not p.get("id") for p in trial):
+        raise RuntimeError("trial-league pick without an id -- cannot exclude it from public figures")
+    rows = [p for p in rows if not lt.is_trial(p)]
     idx = lt.load_index()
     late = [p for p in rows if lt.is_known_late(p, idx)]
     if any(not p.get("id") for p in late):
         raise RuntimeError("known-late pick without an id -- cannot exclude it from public figures")
     # Adjusted-line picks of every kind count in every public figure, the landing page included (owner 2026-10-25: "make them applied"): the lean picks moved to an adjusted line AND the best-adjusted-line
     # locks (altLine.bestOfGame), the ones made before they were emailed (2026-10-24/25) as well. (Only the email catch-up still skips those older ones: they were never sent, so nothing is owed.)
-    internal: list = []
+    internal: list = sorted(p["id"] for p in trial)
     ids = sorted(set(p["id"] for p in late) | set(internal))
-    log(f"Public-figure basis: {len(late)} known-late pick(s) + {len(internal)} internal best-adjusted pick(s) excluded of {len(rows)} ({lt.BASIS}); "
+    log(f"Public-figure basis: {len(late)} known-late pick(s) + {len(internal)} trial-league pick(s) excluded of {len(rows)} ({lt.BASIS}); "
         f"{lt.summarize(rows, idx)['settled_unknown_timing_included']} settled unknown-timing pick(s) included")
     return {"ids": ids, "rows": rows, "idx": idx, "internal": internal}
 

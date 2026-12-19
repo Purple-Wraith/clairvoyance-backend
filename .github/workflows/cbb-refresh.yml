@@ -1,0 +1,72 @@
+name: NCAAB Refresh
+
+# NCAA Division I men's basketball (sport key CBB): scripts/fetch_cbb.py downloads the changed hoopR season files, reads ESPN's
+# scoreboard for the next week of DraftKings lines, and writes docs/cbb_*.json.  No key and no paid service is used.
+# Turn the whole sport off with "enabled": false in docs/cbb_config.json.  Outside 1 Nov - 15 Apr the script exits at once; the daily
+# run stays on all year so the health check's "last success" rule needs no season exception.
+#
+# UTC crons (MT = UTC-7 in winter): 13:37 = 6:37 AM MT (results + morning lines), then as listed below for fresh lines (the app
+# refuses a price older than 12 hours).
+
+on:
+  schedule:
+    - cron: '37 13 * * *'
+    # in season, every two hours 8:37 AM - 4:37 PM MT: the trial record takes a price only before tip-off and GitHub often starts runs hours late
+    - cron: '37 15-23/2 * 1-4,11,12 *'
+    - cron: '37 1 * 1-4,11,12 *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write      # the publish step dispatches pages-deploy.yml
+
+concurrency:
+  group: cbb-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      TZ: America/Denver
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up Node (the app's simulator writes the forward log)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: pip install -q requests pyarrow
+
+      # The season files are ~60 MB: keep them between runs so only a changed file is downloaded again (ETag / Last-Modified).
+      - name: Restore season files
+        uses: actions/cache@v4
+        with:
+          path: data/cbb_cache
+          key: cbb-cache-${{ github.run_id }}
+          restore-keys: cbb-cache-
+
+      - name: Git identity
+        run: |
+          git config user.name  "Clairvoyance Bot"
+          git config user.email "bot@clairvoyance"
+
+      - name: Refresh NCAAB
+        run: python3 scripts/fetch_cbb.py --push
+
+      - name: Publish (deploy Pages)
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/publish
+        with:
+          message: 'chore: refresh NCAAB data'

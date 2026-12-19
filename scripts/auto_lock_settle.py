@@ -1564,6 +1564,8 @@ def run_settle(page, live: bool, only_dates: list[str] | None = None) -> list[di
             try { if (typeof autoSettleNla === 'function') await autoSettleNla(targetDate); r.nla = 'ok'; } catch (e) { r.nla = 'err:' + e.message; }
             try { if (typeof autoSettleExtraliga === 'function') await autoSettleExtraliga(targetDate); r.extraliga = 'ok'; } catch (e) { r.extraliga = 'err:' + e.message; }
             try { if (typeof autoSettleNCAAH === 'function') await autoSettleNCAAH(targetDate); r.ncaah = 'ok'; } catch (e) { r.ncaah = 'err:' + e.message; }
+            // NCAAB (docs/cbb_ui.js): grades from docs/cbb_schedule.json, no request unless a CBB pick is pending.  Not a sold product, so it never reaches subscriber mail.
+            try { if (typeof autoSettleCBB === 'function') await autoSettleCBB(targetDate); r.cbb = 'ok'; } catch (e) { r.cbb = 'err:' + e.message; }
             results.perDate[targetDate] = r;
           }
           // BOX-SCORE BACKFILL (2026-10-28): settled NBA props still missing their stat (playerResult) or never checked for minutes (playerMin) get both filled from their own day's box score; a player who played under 10 minutes voids the prop.  The loop above only visits dates
@@ -1925,6 +1927,7 @@ def send_daily_settlement_digest(page, live: bool) -> None:
     )
     # Pre-start-locks-only (2026-10-02): drop picks KNOWN to be locked after their game started (shared classifier). They stay
     # in the ledger; they are just not listed or counted in this email, so its record matches every published figure.
+    rows = [r for r in rows if not lock_timing.is_trial(r)]   # trial leagues are in no email
     rows, late_rows = lock_timing.split_picks(rows, lock_timing.load_index())
     if late_rows:
         log(f"Digest for {yesterday}: {len(late_rows)} known-late (locked after game start) pick(s) left out of the email")

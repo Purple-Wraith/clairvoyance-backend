@@ -89,6 +89,14 @@ def is_parlay(p: dict) -> bool:
     return bt in ("PARLAY", "PL_PARLAY") or p.get("hA") in ("PARLAY", "NBA-PARLAY")
 
 
+# Leagues on a trial run (owner 2026-12-14, NCAAB): usable in the app, left out of the landing page figures, exported cards and every email until the owner says otherwise.
+TRIAL_CODES = frozenset({"CBB"})
+
+
+def is_trial(p: dict) -> bool:
+    return norm_sport(p) in TRIAL_CODES
+
+
 def is_internal_best_adjusted(p: dict) -> bool:
     """The owner's "best adjusted line of every game" locks made BEFORE they became part of the subscriber emails (2026-10-24/25): tagged altLine.bestOfGame but without altLine.product.
     They were never emailed, so the email catch-up never sends them (nothing is owed). They DO count in the published figures like any other pick (owner 2026-10-25)."""

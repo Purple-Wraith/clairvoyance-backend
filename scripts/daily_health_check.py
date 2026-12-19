@@ -306,6 +306,8 @@ REFRESH_MONITORED = [
     ("nfl-weekly-refresh.yml", "NFL weekly refresh (stats, standings, players; roster every 2 weeks)", 9 * 24, 1),
     # Scheduled every 30 min 12:00-05:00 UTC, but GitHub really starts it 2-3 times a day with gaps of 13h+ (observed Nov 2026): alert on no success in 26h, or 3 failures in a row.
     ("live-tracker.yml", "Live tracker (live_data.json)", 26, 3),
+    # NCAAB (2026-12): runs at least daily all year (the script itself exits outside its season), so no season exception is needed here.
+    ("cbb-refresh.yml", "NCAAB refresh", 36, 2),
 ]
 
 # (docs file, label, stamp key, warn hours, stale hours).  data.json / schedules / euro hockey = the app header line's _FRESH_SRC
@@ -330,6 +332,7 @@ FRESHNESS_FILES = [
     ("nfl_team_stats.json", "NFL team stats", "generated_at", 9 * 24, 16 * 24),
     ("nfl_standings.json", "NFL standings", "generated_at", 9 * 24, 16 * 24),
     ("nfl_player_stats.json", "NFL player stats", "generated_at", 9 * 24, 16 * 24),
+    ("cbb_schedule.json", "NCAAB schedule/lines", "generated_at", 24, 36),   # only checked in season (see _cbb_idle)
 ]
 # live_data.json is only rewritten while the live-tracker cron runs (12:00-05:00 UTC); off-window it is legitimately idle.
 LIVE_TRACKER_IDLE_UTC_HOURS = range(6, 12)
@@ -368,7 +371,7 @@ WORKFLOW_FOR_FILE = {
     "cfb_team_stats.json": "cfb-refresh.yml", "nfl_team_stats.json": "nfl-weekly-refresh.yml",
     "nfl_injuries.json": "nfl-weekly-refresh.yml", "nfl_transactions.json": "nfl-weekly-refresh.yml",
     "nfl_player_stats.json": "nfl-weekly-refresh.yml", "nfl_standings.json": "nfl-weekly-refresh.yml",
-    "cfb_power.json": "cfb-refresh.yml", "player_stats.json": "daily-player-stats-refresh.yml",
+    "cfb_power.json": "cfb-refresh.yml", "player_stats.json": "daily-player-stats-refresh.yml", "cbb_schedule.json": "cbb-refresh.yml",
 }
 
 
@@ -383,6 +386,15 @@ def _fmt_age(h: float) -> str:
     return f"{max(1, round(h * 60))}m" if h < 1 else (f"{round(h)}h" if h < 48 else f"{round(h / 24)}d")
 
 
+def _cbb_idle(docs_dir: Path, now: datetime) -> bool:
+    """NCAAB's files are only rewritten between the dates in cbb_config.json (and only while it is switched on)."""
+    try:
+        cfg = json.loads((docs_dir / "cbb_config.json").read_text())
+    except (OSError, ValueError):
+        return True
+    return not cfg.get("enabled") or not cfg.get("firstDate", "") <= now.strftime("%Y-%m-%d") <= cfg.get("lastDate", "")
+
+
 def check_data_freshness(docs_dir: Path | None = None, now: datetime | None = None, files=None) -> list[tuple[str, str]]:
     """-> [(level, message)], level 'alert' (older than the stale threshold) or 'note' (older than warn, or unreadable).
     Pure file reads (the checkout's docs/), never raises."""
@@ -390,6 +402,8 @@ def check_data_freshness(docs_dir: Path | None = None, now: datetime | None = No
     now = now or datetime.now(timezone.utc)
     out: list[tuple[str, str]] = []
     for fname, label, key, warn_h, stale_h in (files if files is not None else FRESHNESS_FILES):
+        if fname == "cbb_schedule.json" and _cbb_idle(docs_dir, now):
+            continue
         try:
             raw = (docs_dir / fname).read_text()
         except Exception as exc:
