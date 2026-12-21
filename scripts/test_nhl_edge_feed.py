@@ -300,13 +300,32 @@ class MoneyPuckParts(unittest.TestCase):
         msg = " ".join(str(c.args[0]) for c in lg.call_args_list)
         self.assertIn("skaters.csv 2025: 1 rows", msg)
         self.assertIn("missing needed columns ['I_F_points']", msg)
-        with mock.patch.object(C, "fetch_csv_rows", return_value=[]), mock.patch.object(C, "log") as lg:
+        with mock.patch.object(C, "fetch_csv_rows", return_value=[]), mock.patch.object(C, "log") as lg, mock.patch.object(C.time, "sleep"):
             C._mp_load_skaters(2025)                                                    # an empty download must not raise
         self.assertIn("0 rows", str(lg.call_args_list[-1].args[0]))
 
+    def test_skater_file_that_is_a_web_page_is_retried_and_the_table_falls_back_to_the_current_season(self):
+        # 2026-12-21: MoneyPuck answered the 2025 skaters.csv with a 6-line web page; the 2026 file was fine.
+        cur = [{"name": "Star %d" % i, "position": "C", "situation": "all", "games_played": "30", "I_F_points": "36"} for i in range(320)]
+        page = [{"<html>": "<head>"}, {"<html>": "<title>blocked</title>"}]
+        calls = []
+        def rows(url, timeout=20):
+            calls.append(url)
+            return list(cur if "/2026/" in url else page)
+        with tempfile.TemporaryDirectory() as td, mock.patch.object(C, "ROOT", Path(td)), mock.patch.object(C, "fetch_csv_rows", side_effect=rows), \
+             mock.patch.object(C, "_nhl_current_season_id", return_value="20262027"), mock.patch.object(C.time, "sleep") as sl, mock.patch.object(C, "log") as lg:
+            (Path(td) / "docs").mkdir()
+            out = C.fetch_nhl_skater_value()
+        self.assertEqual(sum("/2025/" in c for c in calls), 3)                          # tried three times, spaced out, then gave up
+        self.assertEqual([c.args[0] for c in sl.call_args_list if c.args[0] > 1], [5, 20])
+        self.assertTrue(out["players"]); self.assertTrue(out["priorMissing"]); self.assertNotIn("asOf", out)   # no asOf: the next refresh tries the prior season again
+        self.assertIn("first line of the reply", " ".join(str(c.args[0]) for c in lg.call_args_list))
+        self.assertAlmostEqual(out["players"]["star 1"][0][1], (36 + 20 * 0.30) / 50, places=3)   # shrunk toward the position default
+
     def test_skater_table_stays_empty_when_the_prior_season_is_missing(self):
         with tempfile.TemporaryDirectory() as td, mock.patch.object(C, "ROOT", Path(td)), \
-             mock.patch.object(C, "fetch_csv_rows", return_value=[]), mock.patch.object(C, "_nhl_current_season_id", return_value="20262027"):
+             mock.patch.object(C, "fetch_csv_rows", return_value=[]), mock.patch.object(C, "_nhl_current_season_id", return_value="20262027"), \
+             mock.patch.object(C.time, "sleep"):
             (Path(td) / "docs").mkdir()
             self.assertEqual(C.fetch_nhl_skater_value()["players"], {})
 
