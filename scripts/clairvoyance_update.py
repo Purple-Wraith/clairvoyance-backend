@@ -2251,12 +2251,24 @@ def fetch_moneypuck() -> dict:
 #   The bundle keys below stay present-but-empty so any defensive reader keeps working.  NHL team-level shot/possession
 #   quality already comes from MoneyPuck (fetch_moneypuck) and the NHL stats API (fetch_nhl_edge) -- the live consumers.
 
+def _mp_skaters_diag(year: int, raw: list[dict]) -> None:
+    """One INFO line per skaters.csv read: row count, the situations present and whether the columns the loader needs exist.  Added 2026-12-19
+    because the table came back empty in Actions with no warning; this says which part of the file is not what the loader expects."""
+    cols = list(raw[0].keys()) if raw else []
+    need = ("name", "position", "situation", "games_played", "I_F_points")
+    situations = sorted({(r.get("situation") or "") for r in raw[:5000]})[:8]
+    log(f"NHL skaters.csv {year}: {len(raw)} rows, {len(cols)} columns, situations {situations}, "
+        f"missing needed columns {[c for c in need if c not in cols]}, first columns {cols[:8]}")
+
+
 def _mp_load_skaters(year: int) -> list[dict]:
     """MoneyPuck skaters.csv ("all" situation, one row per skater) in the shape _nhl_skaters.build_skater_value reads: positionCode,
     skaterFullName, gamesPlayed, points.  Points come from I_F_points, or goals + both assists when that column is absent."""
     def load() -> list[dict]:
         out = []
-        for row in fetch_csv_rows(f"{MP_BASE}/{year}/regular/skaters.csv", timeout=60):
+        raw = fetch_csv_rows(f"{MP_BASE}/{year}/regular/skaters.csv", timeout=60)
+        _mp_skaters_diag(year, raw)
+        for row in raw:
             if (row.get("situation") or "all") != "all" or not row.get("name"):
                 continue
             try:
