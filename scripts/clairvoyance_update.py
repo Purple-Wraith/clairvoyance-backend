@@ -2269,13 +2269,8 @@ def _mp_load_skaters(year: int) -> list[dict]:
     skaterFullName, gamesPlayed, points.  Points come from I_F_points, or goals + both assists when that column is absent."""
     def load() -> list[dict]:
         out = []
-        for attempt in range(3):          # a reply that is not the CSV (a web page) is retried twice, spaced out, never hammered
-            raw = fetch_csv_rows(f"{MP_BASE}/{year}/regular/skaters.csv", timeout=60)
-            _mp_skaters_diag(year, raw)
-            if raw and "name" in raw[0]:
-                break
-            if attempt < 2:
-                time.sleep(5 * (attempt + 1) ** 2)       # 5 s, then 20 s
+        raw = fetch_csv_rows(f"{MP_BASE}/{year}/regular/skaters.csv", timeout=60)   # one request: a reply that is not the CSV is not retried
+        _mp_skaters_diag(year, raw)
         for row in raw:
             if (row.get("situation") or "all") != "all" or not row.get("name"):
                 continue
@@ -2294,14 +2289,15 @@ def _mp_load_skaters(year: int) -> list[dict]:
 def fetch_nhl_skater_value() -> dict:
     """Per-skater points-per-game table for the app's NHL injury adjustment (docs/app.html nhlMC / NHL_INJ_*).
 
-    Built from MoneyPuck's skaters.csv for the current and prior season (the NHL stats REST API this used to page through stopped answering in
-    mid-December 2026).  Estimation/shrinkage rules are in scripts/_nhl_skaters.py's docstring.  The files are large and the table moves slowly, so
-    a table already built today (`asOf`) in docs/data.json is reused instead of downloading them on every refresh.  Fail-open: any failure returns an
-    empty `players` dict and the app applies no skater adjustment."""
-    log("NHL skater value (MoneyPuck skaters, current + prior season)…")
+    Built from MoneyPuck's skaters.csv for the CURRENT season only.  Last season's file is deliberately not requested: from 2026-12-21 MoneyPuck
+    answered it with its "Data License" page, so it stays unrequested unless they give permission.  With no prior season,
+    scripts/_nhl_skaters.py shrinks each skater toward the position's replacement rate, which can only under-state a player (and early in a season
+    leaves few players in the table, so injuries then move the odds very little).  The table moves slowly, so one already built today (`asOf`) in
+    docs/data.json is reused.  Fail-open: any failure returns an empty `players` dict and the app applies no skater adjustment."""
+    log("NHL skater value (MoneyPuck skaters, current season)…")
     current = _nhl_current_season_id()
-    prior = _nhl_prior_season_id(current)
-    out: dict = {"season": current, "priorSeason": prior, "shrinkGames": _nhl_skaters.SHRINK_GAMES, "players": {}}
+    out: dict = {"season": current, "priorSeason": _nhl_prior_season_id(current), "priorMissing": True,
+                 "shrinkGames": _nhl_skaters.SHRINK_GAMES, "players": {}}
     try:
         have = (json.loads((ROOT / "docs" / "data.json").read_text()).get("nhl") or {}).get("skaterValue") or {}
         if have.get("asOf") == TODAY_ISO and have.get("season") == current and have.get("players"):
@@ -2310,23 +2306,12 @@ def fetch_nhl_skater_value() -> dict:
     except Exception:
         pass
     cur_rows = _mp_load_skaters(int(current[:4]))
-    time.sleep(0.5)
-    pri_rows = _mp_load_skaters(int(prior[:4]))
-    vlog(f"  NHL skater rows: {len(cur_rows)} now, {len(pri_rows)} prior")
-    if not pri_rows and len(cur_rows) < 300:    # nothing usable at all (a season has ~800 skater rows): ship nothing, no skater injury adjustment
-        log("NHL skater value: prior and current season unavailable -- skipping (no skater injury adjustment)", "WARN")
+    if len(cur_rows) < 200:    # not a real season file (a season has ~800 skaters): ship nothing, no skater injury adjustment
+        log(f"NHL skater value: only {len(cur_rows)} skater rows -- skipping (no skater injury adjustment)", "WARN")
         return out
-    if not pri_rows:
-        # 2026-12-21: MoneyPuck answered the 2025 file with a web page.  By December the current season (30+ games) carries the estimate on its own:
-        # build_skater_value then shrinks toward the position's replacement rate instead of last season's rate, which can only under-state a player
-        # (the conservative direction).  No `asOf`, so the next refresh tries the prior season again.
-        log("NHL skater value: prior season unavailable -- built from the current season only (prior rate = position default)", "WARN")
-        out["priorMissing"] = True
-        out["players"] = _nhl_skaters.build_skater_value(cur_rows, [])
-        return out
-    out["players"] = _nhl_skaters.build_skater_value(cur_rows, pri_rows)
+    out["players"] = _nhl_skaters.build_skater_value(cur_rows, [])
     out["asOf"] = TODAY_ISO
-    vlog(f"  NHL skater value: {len(out['players'])} skaters ({current} now + {prior} prior)")
+    vlog(f"  NHL skater value: {len(out['players'])} skaters ({current})")
     return out
 
 

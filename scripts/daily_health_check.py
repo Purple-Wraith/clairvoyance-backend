@@ -606,10 +606,13 @@ def check_nhl_feed(docs_dir: Path | None = None, now_mt: datetime | None = None)
     edge = nhl.get("edge") or {}
     rates = edge.get("teamRates") or {}
     low = []
+    # The skater table is built from the current season alone, so few players clear its cut until teams are ~20 games in: before that only "empty" alerts.
+    avg_gp = sum((t.get("w") or 0) + (t.get("l") or 0) + (t.get("otl") or 0) for t in standings.values()) / len(standings)
+    skater_need = 250 if avg_gp >= 20 else 1
     for label, n, need in (("goalies", len(edge.get("goalies") or {}), NHL_FEED_MIN_TEAMS),
                            ("team goals for/against", sum(1 for r in rates.values() if r.get("gf60") is not None and r.get("ga60") is not None), NHL_FEED_MIN_TEAMS),
                            ("power play / penalty kill", sum(1 for r in rates.values() if r.get("pp") is not None and r.get("pk") is not None), NHL_FEED_MIN_TEAMS),
-                           ("skater points table", len((nhl.get("skaterValue") or {}).get("players") or {}), 250),   # a table built from the current season alone (prior file unavailable) is smaller than a full one
+                           ("skater points table", len((nhl.get("skaterValue") or {}).get("players") or {}), skater_need),
                            ("MoneyPuck teams", len((d.get("mp") or {}).get("teams") or {}), NHL_FEED_MIN_TEAMS)):
         if n < need:
             low.append(f"{label}: {n} (expected {need}+)")
