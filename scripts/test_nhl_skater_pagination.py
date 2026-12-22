@@ -119,9 +119,9 @@ class Wiring(unittest.TestCase):
         cls.cu = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.cu)
 
-    def test_fetch_nhl_skater_value_builds_the_table_from_moneypuck_for_both_seasons(self):
+    def test_fetch_nhl_skater_value_builds_the_table_from_moneypuck_for_the_current_season(self):
         # The NHL stats REST API this used to page through stopped answering (HTTP 400, mid-December 2026): the same table is now built from MoneyPuck's
-        # skaters.csv, one file per season (more on the full path in test_nhl_edge_feed.py).  fetch_all_rows above stays as the generic pager.
+        # skaters.csv, this season's file only since 2026-12-22 (more on the full path in test_nhl_edge_feed.py).  fetch_all_rows above stays as the generic pager.
         import tempfile
         from pathlib import Path
         cu = self.cu
@@ -139,7 +139,7 @@ class Wiring(unittest.TestCase):
             (Path(td) / "docs").mkdir()
             out = cu.fetch_nhl_skater_value()
         self.assertEqual(len(out["players"]), N_SKATERS)
-        self.assertEqual(sorted(u.split("/seasonSummary/")[1].split("/")[0] for u in seen), ["2025", "2026"])
+        self.assertEqual([u.split("/seasonSummary/")[1].split("/")[0] for u in seen], ["2026"])          # last season's file is not requested
 
     def test_source_no_longer_calls_the_stats_api_for_skaters(self):
         src = (HERE / "clairvoyance_update.py").read_text()

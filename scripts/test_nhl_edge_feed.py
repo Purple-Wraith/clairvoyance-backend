@@ -273,7 +273,7 @@ class MoneyPuckParts(unittest.TestCase):
             C._mp_load_teams(2026); C._mp_load_teams(2026)
         self.assertEqual(len(calls), 2)                                                 # memo off (the default): every call reads fresh
 
-    def test_skater_table_rows_and_reuse_within_the_day(self):
+    def test_skater_rows_keep_only_all_situations_and_points_have_a_fallback(self):
         sk = [{"name": "Star Forward", "position": "C", "situation": "all", "games_played": "30", "I_F_points": "36"},
               {"name": "Star Forward", "position": "C", "situation": "5on5", "games_played": "30", "I_F_points": "20"},
               {"name": "No Points Col", "position": "D", "situation": "all", "games_played": "30", "I_F_goals": "4", "I_F_primaryAssists": "6", "I_F_secondaryAssists": "5"}]
@@ -282,52 +282,34 @@ class MoneyPuckParts(unittest.TestCase):
         self.assertEqual(rows[0], {"positionCode": "C", "skaterFullName": "Star Forward", "gamesPlayed": 30, "points": 36})
         self.assertEqual(rows[1]["points"], 15)                                         # goals + both assists when I_F_points is absent
         self.assertEqual(len(rows), 2)                                                  # only the all-situations rows
-        with tempfile.TemporaryDirectory() as td, mock.patch.object(C, "ROOT", Path(td)), \
-             mock.patch.object(C, "fetch_csv_rows", side_effect=csv_for(skaters=sk)), \
-             mock.patch.object(C, "_nhl_current_season_id", return_value="20262027"):
-            (Path(td) / "docs").mkdir()
-            out = C.fetch_nhl_skater_value()
-            self.assertTrue(out["players"]); self.assertEqual(out["asOf"], C.TODAY_ISO)
-            (Path(td) / "docs" / "data.json").write_text(json.dumps({"nhl": {"skaterValue": out}}))
-            with mock.patch.object(C, "fetch_csv_rows", side_effect=AssertionError("built today: must not download again")):
-                self.assertEqual(C.fetch_nhl_skater_value(), out)
 
-    def test_skater_read_reports_what_the_file_contains(self):
-        # 2026-12-19: the table came back empty in Actions with no warning; the read now says rows, situations and any missing column.
-        sk = [{"name": "A", "position": "C", "situation": "all", "games_played": "30", "I_F_goals": "4"}]
-        with mock.patch.object(C, "fetch_csv_rows", side_effect=csv_for(skaters=sk)), mock.patch.object(C, "log") as lg:
-            C._mp_load_skaters(2025)
-        msg = " ".join(str(c.args[0]) for c in lg.call_args_list)
-        self.assertIn("skaters.csv 2025: 1 rows", msg)
-        self.assertIn("missing needed columns ['I_F_points']", msg)
-        with mock.patch.object(C, "fetch_csv_rows", return_value=[]), mock.patch.object(C, "log") as lg, mock.patch.object(C.time, "sleep"):
-            C._mp_load_skaters(2025)                                                    # an empty download must not raise
-        self.assertIn("0 rows", str(lg.call_args_list[-1].args[0]))
-
-    def test_skater_file_that_is_a_web_page_is_retried_and_the_table_falls_back_to_the_current_season(self):
-        # 2026-12-21: MoneyPuck answered the 2025 skaters.csv with a 6-line web page; the 2026 file was fine.
+    def test_skater_table_asks_for_this_season_only_and_is_reused_within_the_day(self):
+        # 2026-12-22: MoneyPuck answers last season's skaters.csv with its Data License page, so that file is not requested.
         cur = [{"name": "Star %d" % i, "position": "C", "situation": "all", "games_played": "30", "I_F_points": "36"} for i in range(320)]
-        page = [{"<html>": "<head>"}, {"<html>": "<title>blocked</title>"}]
         calls = []
         def rows(url, timeout=20):
             calls.append(url)
-            return list(cur if "/2026/" in url else page)
+            return list(cur)
         with tempfile.TemporaryDirectory() as td, mock.patch.object(C, "ROOT", Path(td)), mock.patch.object(C, "fetch_csv_rows", side_effect=rows), \
-             mock.patch.object(C, "_nhl_current_season_id", return_value="20262027"), mock.patch.object(C.time, "sleep") as sl, mock.patch.object(C, "log") as lg:
+             mock.patch.object(C, "_nhl_current_season_id", return_value="20262027"):
             (Path(td) / "docs").mkdir()
             out = C.fetch_nhl_skater_value()
-        self.assertEqual(sum("/2025/" in c for c in calls), 3)                          # tried three times, spaced out, then gave up
-        self.assertEqual([c.args[0] for c in sl.call_args_list if c.args[0] > 1], [5, 20])
-        self.assertTrue(out["players"]); self.assertTrue(out["priorMissing"]); self.assertNotIn("asOf", out)   # no asOf: the next refresh tries the prior season again
-        self.assertIn("first line of the reply", " ".join(str(c.args[0]) for c in lg.call_args_list))
+            (Path(td) / "docs" / "data.json").write_text(json.dumps({"nhl": {"skaterValue": out}}))
+            self.assertEqual(C.fetch_nhl_skater_value(), out)                           # built today: no second download
+        self.assertEqual(calls, [f"{C.MP_BASE}/2026/regular/skaters.csv"])              # one request, never the 2025 file
+        self.assertTrue(out["priorMissing"]); self.assertEqual(out["asOf"], C.TODAY_ISO)
         self.assertAlmostEqual(out["players"]["star 1"][0][1], (36 + 20 * 0.30) / 50, places=3)   # shrunk toward the position default
 
-    def test_skater_table_stays_empty_when_the_prior_season_is_missing(self):
-        with tempfile.TemporaryDirectory() as td, mock.patch.object(C, "ROOT", Path(td)), \
-             mock.patch.object(C, "fetch_csv_rows", return_value=[]), mock.patch.object(C, "_nhl_current_season_id", return_value="20262027"), \
-             mock.patch.object(C.time, "sleep"):
+    def test_a_reply_that_is_not_the_file_is_reported_once_and_ships_no_table(self):
+        page = [{"<html>": "<head>"}, {"<html>": "<title>blocked</title>"}]
+        with tempfile.TemporaryDirectory() as td, mock.patch.object(C, "ROOT", Path(td)), mock.patch.object(C, "fetch_csv_rows", return_value=page) as f, \
+             mock.patch.object(C, "_nhl_current_season_id", return_value="20262027"), mock.patch.object(C, "log") as lg:
             (Path(td) / "docs").mkdir()
-            self.assertEqual(C.fetch_nhl_skater_value()["players"], {})
+            out = C.fetch_nhl_skater_value()
+        self.assertEqual(f.call_count, 1)                                               # not retried
+        self.assertEqual(out["players"], {}); self.assertNotIn("asOf", out)
+        msg = " ".join(str(c.args[0]) for c in lg.call_args_list)
+        self.assertIn("missing needed columns", msg); self.assertIn("first line of the reply", msg)
 
 
 class Health(unittest.TestCase):
@@ -343,6 +325,11 @@ class Health(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             (Path(td) / "data.json").write_text(json.dumps(data))
             return H.check_nhl_feed(Path(td), datetime(2026, month, 19, 8, 0, tzinfo=ZoneInfo("America/Denver")))
+
+    def test_a_small_skater_table_is_normal_early_in_a_season_but_not_later(self):
+        self.assertEqual(self.run_check(self.data(32, 32, 32, 60, played=8), month=10), [])
+        self.assertIn("skater points table: 0", self.run_check(self.data(32, 32, 32, 0, played=8), month=10)[0][1])
+        self.assertIn("skater points table: 60 (expected 250+)", self.run_check(self.data(32, 32, 32, 60))[0][1])
 
     def test_a_full_feed_is_quiet(self):
         self.assertEqual(self.run_check(self.data(32, 32, 32, 800)), [])
