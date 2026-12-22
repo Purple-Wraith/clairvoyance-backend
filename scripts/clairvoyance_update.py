@@ -2257,8 +2257,11 @@ def _mp_skaters_diag(year: int, raw: list[dict]) -> None:
     cols = list(raw[0].keys()) if raw else []
     need = ("name", "position", "situation", "games_played", "I_F_points")
     situations = sorted({(r.get("situation") or "") for r in raw[:5000]})[:8]
+    missing = [c for c in need if c not in cols]
     log(f"NHL skaters.csv {year}: {len(raw)} rows, {len(cols)} columns, situations {situations}, "
-        f"missing needed columns {[c for c in need if c not in cols]}, first columns {cols[:8]}")
+        f"missing needed columns {missing}, first columns {cols[:8]}")
+    if missing and raw:                  # not the CSV: say what came back instead (2026-12-21 the 2025 file answered with a 6-line web page)
+        log(f"NHL skaters.csv {year}: first line of the reply: {str(list(raw[0].items())[:1])[:200]}", "WARN")
 
 
 def _mp_load_skaters(year: int) -> list[dict]:
@@ -2266,8 +2269,13 @@ def _mp_load_skaters(year: int) -> list[dict]:
     skaterFullName, gamesPlayed, points.  Points come from I_F_points, or goals + both assists when that column is absent."""
     def load() -> list[dict]:
         out = []
-        raw = fetch_csv_rows(f"{MP_BASE}/{year}/regular/skaters.csv", timeout=60)
-        _mp_skaters_diag(year, raw)
+        for attempt in range(3):          # a reply that is not the CSV (a web page) is retried twice, spaced out, never hammered
+            raw = fetch_csv_rows(f"{MP_BASE}/{year}/regular/skaters.csv", timeout=60)
+            _mp_skaters_diag(year, raw)
+            if raw and "name" in raw[0]:
+                break
+            if attempt < 2:
+                time.sleep(5 * (attempt + 1) ** 2)       # 5 s, then 20 s
         for row in raw:
             if (row.get("situation") or "all") != "all" or not row.get("name"):
                 continue
@@ -2305,8 +2313,16 @@ def fetch_nhl_skater_value() -> dict:
     time.sleep(0.5)
     pri_rows = _mp_load_skaters(int(prior[:4]))
     vlog(f"  NHL skater rows: {len(cur_rows)} now, {len(pri_rows)} prior")
-    if not pri_rows:          # no prior season = cannot anchor the shrinkage; ship nothing rather than a current-season-only table
-        log("NHL skater value: prior season unavailable -- skipping (no skater injury adjustment)", "WARN")
+    if not pri_rows and len(cur_rows) < 300:    # nothing usable at all (a season has ~800 skater rows): ship nothing, no skater injury adjustment
+        log("NHL skater value: prior and current season unavailable -- skipping (no skater injury adjustment)", "WARN")
+        return out
+    if not pri_rows:
+        # 2026-12-21: MoneyPuck answered the 2025 file with a web page.  By December the current season (30+ games) carries the estimate on its own:
+        # build_skater_value then shrinks toward the position's replacement rate instead of last season's rate, which can only under-state a player
+        # (the conservative direction).  No `asOf`, so the next refresh tries the prior season again.
+        log("NHL skater value: prior season unavailable -- built from the current season only (prior rate = position default)", "WARN")
+        out["priorMissing"] = True
+        out["players"] = _nhl_skaters.build_skater_value(cur_rows, [])
         return out
     out["players"] = _nhl_skaters.build_skater_value(cur_rows, pri_rows)
     out["asOf"] = TODAY_ISO

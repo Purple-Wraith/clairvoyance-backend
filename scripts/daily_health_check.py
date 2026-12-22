@@ -609,7 +609,7 @@ def check_nhl_feed(docs_dir: Path | None = None, now_mt: datetime | None = None)
     for label, n, need in (("goalies", len(edge.get("goalies") or {}), NHL_FEED_MIN_TEAMS),
                            ("team goals for/against", sum(1 for r in rates.values() if r.get("gf60") is not None and r.get("ga60") is not None), NHL_FEED_MIN_TEAMS),
                            ("power play / penalty kill", sum(1 for r in rates.values() if r.get("pp") is not None and r.get("pk") is not None), NHL_FEED_MIN_TEAMS),
-                           ("skater points table", len((nhl.get("skaterValue") or {}).get("players") or {}), 400),
+                           ("skater points table", len((nhl.get("skaterValue") or {}).get("players") or {}), 250),   # a table built from the current season alone (prior file unavailable) is smaller than a full one
                            ("MoneyPuck teams", len((d.get("mp") or {}).get("teams") or {}), NHL_FEED_MIN_TEAMS)):
         if n < need:
             low.append(f"{label}: {n} (expected {need}+)")
