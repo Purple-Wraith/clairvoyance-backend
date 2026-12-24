@@ -16573,6 +16573,9 @@ function _generateNBAProps(games,statsData){
     // NBA PRESEASON (ESPN season type 1) never gets a player prop -- owner decision: nothing is done for the preseason. Found 2026-10-04: the automated lock pass
     // locked "Keyonte George UNDER AST 6.5" for a Utah-Denver PRESEASON game because only the game-line path skipped preseason. Also covers the Props tab (same generator).
     if(g.seasonType===1||g.preseason===true)return;
+    // A prop is stamped today() (Mountain). ESPN's slate is the US-EASTERN day, so from 10 PM MT it already holds TOMORROW's games: every prop locked then was dated a day early and could never settle
+    // (found 2026-12-24: 19 of 19 late-night locks stuck pending beside their next-day twins). A game that is not played today in Mountain time gets no prop; the morning pass locks it under its own date.
+    if(g.date&&_mtDateOf(Date.parse(g.date))&&_mtDateOf(Date.parse(g.date))!==today())return;
     // Featured players only (owner 2026-10-26: props were landing on bench / little-known players -- Cam Spencer AST 3.5, Brandon Williams PTS 7.5). A player is featured for a stat when he is
     // one of his OWN team's top NBA_PROP_RANK[stat] in it (ranked among everyone on the roster, injured included, so a star being Out never promotes a role player into his slot -- the
     // averages do not carry that usage bump) and plays real minutes. Scorers: top 3 per team; rebounders and passers: top 2.
@@ -23824,7 +23827,7 @@ function patchNBATonight(games){
         hML:g.homeML||-110,aML:g.awayML||110,
         ou:g.ou?parseFloat(_forceHalfLine(g.ou)):220.5,hL:g.spread||-1.5,
         ctx:g.seriesNote||g.away+' @ '+g.home,
-        state:g.state||'pre',id:g.id,seasonType:g.seasonType,
+        state:g.state||'pre',id:g.id,seasonType:g.seasonType,date:g.date,
         hScore:g.homeScore,aScore:g.awayScore});
     });
   }
