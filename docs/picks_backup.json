@@ -248803,10 +248803,10 @@
     "ml": "-266",
     "decOdds": 1.376,
     "wager": 0,
-    "outcome": "pending",
+    "outcome": "win",
     "lockedAt": 1798201655406,
-    "hScore": null,
-    "aScore": null,
+    "hScore": 131,
+    "aScore": 85,
     "source": "manual",
     "lockOrigin": "auto",
     "reasoning": "PICK: BOS -0.5 \u2014 ADJUSTED LINE (68.2% estimated win prob at this line)\nADJUSTED LINE: moved 6 pts from the posted BOS -6.5 to BOS -0.5 for a safer cover. The price is an estimate (fair price + vig), not a bookmaker quote, so no edge or EV is claimed.\nWHY: at the posted line the model rated this side 55.5%; the 6-pt cushion is priced from the historical margin curve for this market (about 68% to cover).\nBEST ADJUSTED LINE OF THE GAME: the highest-probability adjusted option among the total and spread, either side (the option marked with the magenta border on the card).",
@@ -248824,7 +248824,8 @@
     },
     "startMs": 1798227000000,
     "leadMin": 422,
-    "lockTiming": "pre"
+    "lockTiming": "pre",
+    "settledAt": 1798239088808
   },
   {
     "id": "2026-12-25_BOS_MIA_NBA_UNDER234.5",
@@ -248839,10 +248840,10 @@
     "ml": "-251",
     "decOdds": 1.399,
     "wager": 0,
-    "outcome": "pending",
+    "outcome": "win",
     "lockedAt": 1798201655805,
-    "hScore": null,
-    "aScore": null,
+    "hScore": 131,
+    "aScore": 85,
     "source": "manual",
     "lockOrigin": "auto",
     "reasoning": "PICK: UNDER 234.5 \u2014 ADJUSTED LINE (67.0% estimated win prob at this line)\nADJUSTED LINE: moved 8 pts from the posted UNDER 226.5 to UNDER 234.5 for a safer cover. The price is an estimate (fair price + vig), not a bookmaker quote, so no edge or EV is claimed.\nWHY: at the posted line the model rated this side 50.9%; the 8-pt cushion is priced from the historical margin curve for this market (about 67% to cover).\nBEST ADJUSTED TOTAL OF THE GAME: the highest-probability adjusted total, either side, locked alongside the game's best adjusted line (a spread).",
@@ -248860,7 +248861,8 @@
     },
     "startMs": 1798227000000,
     "leadMin": 422,
-    "lockTiming": "pre"
+    "lockTiming": "pre",
+    "settledAt": 1798239088809
   },
   {
     "id": "2026-12-25_CHI_GB_NFL_OVER41.5",
@@ -270989,7 +270991,7 @@
     "conf": 0.68,
     "ml": "-213",
     "lockedAt": 1798201658940,
-    "outcome": "pending",
+    "outcome": "loss",
     "date": "2026-12-25",
     "sport": "NBA",
     "league": "NBA",
@@ -271016,7 +271018,10 @@
         "AST": 6.2
       }
     },
-    "reasoning": "PICK: Derrick White OVER AST 4.5 \u2014 PREMIUM (68% model hit rate)\nMODEL: projection 5.61 AST (season average 5.2, last-5 form 6.2, opponent adjustment +0.4) vs the 4.5 line, spread \u03c3 2.29, from an exact normal distribution (not a simulation).\nWHY: Derrick White averages 5.2 apg across 28 games this season. Opp MIA DRtg 115.2 vs a 114.6 league average computed from every currently-loaded team, a 1% boost folded into the projection. Game pace 98.4 (+2.4%), BOS offense 117.6 vs a 114.6 league average. No head-to-head history vs MIA this season or historically is factored in yet \u2014 likelihood is directional (modeled variance assumption), not a market-calibrated probability.\nPRICE: the line is the player's own season average rounded to a half point (about where a book would post it) and the price is derived from the model's probability -- no sportsbook prop line or price is captured, so no edge or EV is claimed."
+    "reasoning": "PICK: Derrick White OVER AST 4.5 \u2014 PREMIUM (68% model hit rate)\nMODEL: projection 5.61 AST (season average 5.2, last-5 form 6.2, opponent adjustment +0.4) vs the 4.5 line, spread \u03c3 2.29, from an exact normal distribution (not a simulation).\nWHY: Derrick White averages 5.2 apg across 28 games this season. Opp MIA DRtg 115.2 vs a 114.6 league average computed from every currently-loaded team, a 1% boost folded into the projection. Game pace 98.4 (+2.4%), BOS offense 117.6 vs a 114.6 league average. No head-to-head history vs MIA this season or historically is factored in yet \u2014 likelihood is directional (modeled variance assumption), not a market-calibrated probability.\nPRICE: the line is the player's own season average rounded to a half point (about where a book would post it) and the price is derived from the model's probability -- no sportsbook prop line or price is captured, so no edge or EV is claimed.",
+    "settledAt": 1798239089577,
+    "playerResult": 2,
+    "playerMin": 23
   },
   {
     "id": "prop_2026-12-25_NBA_GiannisAntetokounmpo_PTS_32.5_U",
@@ -271027,7 +271032,7 @@
     "conf": 0.68,
     "ml": "-246",
     "lockedAt": 1798201659490,
-    "outcome": "pending",
+    "outcome": "win",
     "date": "2026-12-25",
     "sport": "NBA",
     "league": "NBA",
@@ -271065,7 +271070,10 @@
         "AST": 4.4
       }
     },
-    "reasoning": "PICK: Giannis Antetokounmpo UNDER PTS 27.5 \u2014 OPTIMAL (66% model hit rate)\nMODEL: projection 24.83 PTS (season average 27.4, last-5 form 25.4, opponent adjustment -2.6) vs the 27.5 line, spread \u03c3 6.31, from an exact normal distribution (not a simulation).\nWHY: Giannis Antetokounmpo averages 27.4 ppg across 28 games this season. Opp BOS DRtg 108.2 vs a 114.6 league average computed from every currently-loaded team, a -6% reduction folded into the projection. Game pace 98.4 (-2.3%), MIA offense 117.0 vs a 114.6 league average. No head-to-head history vs BOS this season or historically is factored in yet \u2014 likelihood is directional (modeled variance assumption), not a market-calibrated probability.\nPRICE: the line is the player's own season average rounded to a half point (about where a book would post it) and the price is derived from the model's probability -- no sportsbook prop line or price is captured, so no edge or EV is claimed."
+    "reasoning": "PICK: Giannis Antetokounmpo UNDER PTS 27.5 \u2014 OPTIMAL (66% model hit rate)\nMODEL: projection 24.83 PTS (season average 27.4, last-5 form 25.4, opponent adjustment -2.6) vs the 27.5 line, spread \u03c3 6.31, from an exact normal distribution (not a simulation).\nWHY: Giannis Antetokounmpo averages 27.4 ppg across 28 games this season. Opp BOS DRtg 108.2 vs a 114.6 league average computed from every currently-loaded team, a -6% reduction folded into the projection. Game pace 98.4 (-2.3%), MIA offense 117.0 vs a 114.6 league average. No head-to-head history vs BOS this season or historically is factored in yet \u2014 likelihood is directional (modeled variance assumption), not a market-calibrated probability.\nPRICE: the line is the player's own season average rounded to a half point (about where a book would post it) and the price is derived from the model's probability -- no sportsbook prop line or price is captured, so no edge or EV is claimed.",
+    "settledAt": 1798239089577,
+    "playerResult": 21,
+    "playerMin": 28
   },
   {
     "hA": "SA",
