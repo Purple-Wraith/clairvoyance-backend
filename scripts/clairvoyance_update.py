@@ -1563,9 +1563,12 @@ def fetch_basketball_reference() -> dict:
     shooting-team, per_game-opponent. Logs a WARN naming each table that is empty.
     """
     yr = nba_playoffs_year()
-    log(f"Basketball Reference playoff stats ({yr})…")
     result: dict = {"perGame": [], "per100": [], "advanced": [], "shooting": [], "opponentPerGame": [],
                     "fetchedAt": TODAY_ISO, "season": yr}
+    if not nba_in_playoff_window():          # last June's pages do not change, the site refuses the request (HTTP 403) and the app reads none of it
+        log("Basketball Reference playoff stats: outside the playoff window (April-June) -- not requested")
+        return {**result, "series": {}}
+    log(f"Basketball Reference playoff stats ({yr})…")
     base = f"https://www.basketball-reference.com/playoffs/NBA_{yr}.html"
     table_map = [
         ("perGame",        ("per_game-team",)),
@@ -6003,7 +6006,7 @@ def main() -> None:
             img = generate_card(bundle, social)
             img.save(str(ROOT/"docs"/"card.png"), format="PNG", optimize=True)
             note("card.png written")
-            top_pick = bundle.get("bestBets", [{}])[0]
+            top_pick = (bundle.get("bestBets") or [{}])[0]          # an empty slate has no best bets
             pick_summary = f"{top_pick.get('pick','—')}  EV {top_pick.get('ev','?')}%" if top_pick else "No picks today"
             _notify("Content Delivered", f"card.png + social copy ready · {pick_summary}")
     except Exception as exc:
