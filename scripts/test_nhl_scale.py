@@ -14,6 +14,8 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 
 SETUP = """() => {
   const T = Object.keys(NHL);
+  // no live injury report either: with a club's #1 goalie listed Out (COL, 2026-12-07) the model rightly ignores his gsax, so the faded-signals case below had nothing to fade
+  window._nhlInjAdj = () => ({frac: 0, players: [], goalie: {mp: 0, edge: 0}, any: false});
   // fixed league: every team gf60=ga60=3.0, neutral extras; real structure kept (hv/edge objects), live signals zeroed
   for (const t of T) { const n = NHL[t]; n.gf60 = 3.0; n.ga60 = 3.0; n.gp = 8; n.gsax = 0; n.hdsv = null; n.sv = .91; n.pp = _NHL_LG_PP; n.pk = _NHL_LG_PK; n.hv = {off:0, fin:0, def:0, pp:0, pk:0}; n.edge = {}; n.priorW = .3; n._syntheticEntry = true; }
   return T.length;

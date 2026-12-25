@@ -81,11 +81,10 @@ COLLECT = r"""async()=>{
     const odds={overUnder:g.ou!=null?g.ou:g.overUnder,homeTeamOdds:{moneyLine:g.homeML},awayTeamOdds:{moneyLine:g.awayML},details:g.spread!=null&&g.spread!==0?((g.spread<0?g.home:g.away)+' -'+Math.abs(g.spread)):''};
     const ev={id:g.id,date:g.date,season:{type:2},competitions:[{competitors:[{homeAway:'home',score:'0',team:{abbreviation:g.home,displayName:g.home}},{homeAway:'away',score:'0',team:{abbreviation:g.away,displayName:g.away}}],status:{type:{state:'pre'}},odds:[odds]}]};
     row('nba','NBA',g.home,g.away,g,()=>_nbaGameCard(ev),'ml',g.home,g.away);}
-  // NHL
+  // NHL: the SCHEDULE card (renderNHLUpcoming / Top Picks / the lock warm-up).  NOT _nhlGameCard: its containers (#nhl-games, #nhl-week-list) left the page 2026-09-16, and a fake ESPN event built from the schedule
+  // file handed it day-old prices as "live" ones, so this test failed whenever that file was older than the 18 h price cap (2026-12-07).  Fixed-data version: test_nhl_sim_card_fixture.py
   for(const g of _NHL_SCHEDULE_DATA.games.filter(g=>g.state==='pre'&&!tbd(g.home)&&!tbd(g.away))){
-    const odds={overUnder:g.overUnder,homeTeamOdds:{moneyLine:g.homeML},awayTeamOdds:{moneyLine:g.awayML},overOdds:g.ouOver,underOdds:g.ouUnder};
-    const ev={id:g.id||'x',date:g.date,competitions:[{competitors:[{homeAway:'home',score:'0',team:{abbreviation:g.home}},{homeAway:'away',score:'0',team:{abbreviation:g.away}}],status:{type:{state:'pre'}},odds:[odds]}]};
-    row('nhl','NHL',g.home,g.away,g,()=>_nhlGameCard(ev),'ml',g.home,g.away);}
+    row('nhl','NHL',g.home,g.away,g,()=>_nhlUpcomingCard(g,0),'ml',g.home,g.away);}
   // NFL / CFB (the lock-eligibility gate of the CFB capture is lifted for the test only, so every game's stated numbers can be read)
   const keepElig=window._cfbLockEligible;window._cfbLockEligible=()=>true;
   try{
